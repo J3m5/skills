@@ -5,6 +5,12 @@ description: Control a local Chrome or Chromium browser through Browser Harness 
 
 # Browser Harness
 
+Keep one Browser Harness daemon for an already-open local Chrome or Chromium
+session. If the sandbox blocks writes to `bu-*.spawnlock`, follow the
+[startup procedure](references/interaction-skills/connection.md) with the same
+daemon name and runtime directory. A fresh daemon opens another connection and
+can trigger another **Allow** prompt.
+
 Use the default sandbox for browser interactions, including after an approved
 daemon startup. The CLI takes Python on standard input with browser helpers
 preloaded. Use a Bash here-string for a quick command.

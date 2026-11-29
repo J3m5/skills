@@ -7,19 +7,31 @@ For installation, see the [Browser Harness package](https://pypi.org/project/bro
 Run a browser command first. The daemon starts on demand. Use
 `browser-harness --doctor` if the command fails.
 
+## Startup blocked by the sandbox
+
 An error writing `bu-*.spawnlock` means daemon startup needs write access to
-its runtime directory. A live daemon socket can still be reached when that
-directory is read-only. If startup requires approval, scope it to startup.
-Then check the existing connection from the default sandbox. This diagnostic
-leaves the daemon and tabs as they are.
+its runtime directory. A live daemon socket can still be reached from the
+default sandbox when that directory is read-only. Keep the original `BH_HOME`,
+`BH_RUNTIME_DIR`, and `BU_NAME`, including their defaults.
 
-```bash
-browser-harness doctor --json --require-existing-daemon
-```
+1. Check for a live connection from the default sandbox:
 
-If it reports a healthy connection, continue in the default sandbox. Reuse the
-same daemon name and runtime directory. For browser scripts that should use
-the existing connection or fail, set `BH_REQUIRE_EXISTING_DAEMON=1`.
+   ```bash
+   browser-harness doctor --json --require-existing-daemon
+   ```
+
+2. If the daemon is absent and the sandbox blocks startup, request approval
+   for startup only. Run this read-only probe to start the daemon in its usual
+   runtime directory:
+
+   ```bash
+   browser-harness <<< 'list_tabs(include_chrome=False)'
+   ```
+3. After startup, rerun the diagnostic from the default sandbox. Once it
+   reports a healthy connection, run the rest of the browser task in the
+   default sandbox with `BH_REQUIRE_EXISTING_DAEMON=1`.
+
+## Other connection failures
 
 - If Chrome requests remote debugging permission, keep the original command
   running and wait for the user to click **Allow**. If debugging is disabled,
