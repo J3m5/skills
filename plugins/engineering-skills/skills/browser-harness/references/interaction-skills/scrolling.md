@@ -5,9 +5,8 @@ position or the newly visible content before repeating the action.
 
 ## Hidden tabs
 
-Start with the normal `scroll(...)` helper. Chrome on Windows can leave a
-mouse-wheel command unanswered when the attached tab is hidden. If the
-scroll times out and bringing the tab forward is appropriate:
+If `scroll(...)` times out on a hidden tab and bringing the tab forward is
+appropriate:
 
 1. Call `activate_tab(current_tab())` so Chrome shows the attached tab.
 2. Retry the same `scroll(...)` once.

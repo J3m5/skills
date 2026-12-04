@@ -4,7 +4,12 @@
 
 That matters for two reasons:
 
-1. **Click coordinates are CSS pixels.** Don't read a target off the image and pass it to `click_at_xy()` directly without dividing by `devicePixelRatio`. The simplest workflow is to take the screenshot, look at it in a viewer that shows CSS coordinates, or measure relative positions and use `js("window.devicePixelRatio")` to convert.
+1. **Click coordinates are CSS pixels.** Prefer fresh CSS coordinates from the DOM.
+   For a viewport screenshot, multiply the image coordinates by the ratio of
+   the CSS viewport size to the final image size on each axis. This accounts
+   for device pixel ratio and resizing by `max_dim` or by the image viewer.
+   For a full-page screenshot, locate the target in the current viewport
+   before clicking.
 
 2. **Some LLMs reject images > 2000 px per side.** Long sessions on 2× displays will eventually hit this. Pass `max_dim=1800` to downscale the file before it gets into the conversation:
 

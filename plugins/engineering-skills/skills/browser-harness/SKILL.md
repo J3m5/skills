@@ -1,34 +1,53 @@
 ---
 name: browser-harness
-description: Control a local Chrome or Chromium browser through Browser Harness for UI interaction, signed-in sessions, screenshots, and browser uploads or downloads. Use web or fetch tools for ordinary public page retrieval.
+description: Control local Chrome or Chromium on Linux through Browser Harness for UI interaction, signed-in sessions, screenshots, and browser uploads or downloads. Use web or fetch tools for ordinary public page retrieval.
 ---
 
 # Browser Harness
 
-Keep one Browser Harness daemon for an already-open local Chrome or Chromium
-session. If the sandbox blocks writes to `bu-*.spawnlock`, follow the
-[startup procedure](references/interaction-skills/connection.md) with the same
-daemon name and runtime directory. A fresh daemon opens another connection and
-can trigger another **Allow** prompt.
+## Connect to the daemon
 
-Use the default sandbox for browser interactions, including after an approved
-daemon startup. The CLI takes Python on standard input with browser helpers
-preloaded. Use a Bash here-string for a quick command.
+Use `BU_NAME=default` for the shared local browser and `BH_OWNER` to distinguish
+parallel tasks. Keep any explicitly selected daemon name, runtime directory,
+and local DevTools endpoint consistent across startup and later calls.
+
+1. Before sending browser code, check for the existing daemon from the default
+   sandbox. If it reports `healthy: true` and `daemon.name` matches the selected
+   daemon, go straight to the browser workflow.
+
+   ```bash
+   BH_REQUIRE_EXISTING_DAEMON=1 browser-harness doctor --json --require-existing-daemon
+   ```
+
+2. If the daemon is absent, start it once in a context that lets it survive
+   command exit. If Codex's sandbox blocks startup or stops background processes
+   at command exit, request approval to run only this command outside the sandbox.
+   Preserve the selected daemon name and keep startup local.
+
+   ```bash
+   BU_AUTOSPAWN= BH_NAMED_LOCAL_DAEMON=1 BH_REQUIRE_EXISTING_DAEMON=0 \
+     browser-harness <<< 'print("Browser Harness connected")'
+   ```
+
+3. After startup exits, repeat the check in a separate call from the default
+   sandbox. Continue once the selected daemon reports `healthy: true`.
+
+For a missing CLI, an unready browser, or a daemon that exits after startup,
+see [Connection troubleshooting](references/interaction-skills/connection.md).
+
+## Work in the browser
+
+Run browser code from the default sandbox with `BH_REQUIRE_EXISTING_DAEMON=1`
+on every call. The CLI takes Python on standard input with browser helpers
+preloaded.
 
 ```bash
-browser-harness <<< 'print(current_tab())'
+BH_REQUIRE_EXISTING_DAEMON=1 browser-harness <<< 'print(current_tab())'
 ```
 
 `current_tab()` reports the active target for the task and can create a blank
-tab for a fresh owner. For a connection check, use the existing-daemon
-diagnostic in [Connection](references/interaction-skills/connection.md).
-
-Use a quoted heredoc to group actions whose inputs are already known, or
-`browser-harness < script.py` for an existing program. The first browser call
-starts the daemon. If the CLI is missing or a browser call fails to connect,
-see [Connection](references/interaction-skills/connection.md).
-
-## Work in the browser
+tab for a fresh owner. Use a quoted heredoc to group actions whose inputs are
+known. Run an existing program with `BH_REQUIRE_EXISTING_DAEMON=1 browser-harness < script.py`.
 
 1. Use `new_tab(url)` to start work on a page. The daemon remembers the
    current tab across calls. To work in a specific existing tab, find it
