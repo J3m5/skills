@@ -6,6 +6,11 @@ with `list_tabs(include_chrome=False)`. When selecting a specific existing
 tab, pass its full entry to `switch_tab(tab)` so the CLI can detect a URL
 change since inspection.
 
+For a control that may open a tab or require user activation, use
+`click_at_xy(x, y)` with fresh viewport coordinates. If the expected result
+is absent from the current page, check `list_tabs(include_chrome=False)` for
+a new tab with the expected destination before repeating the action.
+
 For parallel tasks in the same profile, set a distinct `BH_OWNER` for each
 task and reuse it on every invocation. They share the local daemon.
 `list_tabs()` reports ownership. If a tab is `taken`, use a tab you own.

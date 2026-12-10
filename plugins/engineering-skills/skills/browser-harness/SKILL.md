@@ -61,7 +61,7 @@ return the observed browser state before deciding how to continue.
    current tab across calls. To work in a specific existing tab, find it
    with `list_tabs(include_chrome=False)` and pass the matching tab to
    `switch_tab(tab)`. See [Tabs](references/interaction-skills/tabs.md) for
-   parallel tasks and visibility.
+   tabs opened by a page, ownership, and visibility.
 2. Verify the URL after navigation. For dynamic content in the current document,
    `wait_for_element(selector, timeout=10, visible=True)` returns `False` on
    timeout.
