@@ -19,18 +19,21 @@ and local DevTools endpoint consistent across startup and later calls.
    BH_REQUIRE_EXISTING_DAEMON=1 browser-harness doctor --json --require-existing-daemon
    ```
 
-2. If the daemon is absent, start it once in a context that lets it survive
-   command exit. If Codex's sandbox blocks startup or stops background processes
-   at command exit, request approval to run only this command outside the sandbox.
-   Preserve the selected daemon name and keep startup local.
+2. If `daemon.alive` is `false`, start the selected daemon once. When the
+   sandbox stops background processes at command exit, keep the launcher session
+   open. For Codex `exec_command`, run this in the default sandbox with
+   `tty: true` and a short yield so you can make further tool calls.
 
    ```bash
    BU_AUTOSPAWN= BH_NAMED_LOCAL_DAEMON=1 BH_REQUIRE_EXISTING_DAEMON=0 \
-     browser-harness <<< 'print("Browser Harness connected")'
+     browser-harness <<< 'print("Browser Harness connected")' &&
+     read -r bh_startup_done
    ```
 
-3. After startup exits, repeat the check in a separate call from the default
-   sandbox. Continue once the selected daemon reports `healthy: true`.
+3. After `Browser Harness connected` appears, repeat the health check in a
+   separate sandboxed call while the launcher is open. Continue once the
+   selected daemon reports `healthy: true`. Send a newline to the launcher
+   session after the final browser call.
 
 For a missing CLI, an unready browser, or a daemon that exits after startup,
 see [Connection troubleshooting](references/interaction-skills/connection.md).
@@ -54,12 +57,14 @@ known. Run an existing program with `BH_REQUIRE_EXISTING_DAEMON=1 browser-harnes
    with `list_tabs(include_chrome=False)` and pass the matching tab to
    `switch_tab(tab)`. See [Tabs](references/interaction-skills/tabs.md) for
    parallel tasks and visibility.
-2. Verify the URL after navigation. For dynamic content, check the result of
-   `wait_for_element(selector, timeout=10, visible=True)`.
-3. Find the control with `js(...)` or `cdp("Accessibility.getFullAXTree")`.
-   Use `fill_input(selector, text)` for text. For a coordinate click, get
-   fresh viewport coordinates and call `click_at_xy(x, y)`. Verify the
-   expected state before continuing or retrying an action.
+2. Verify the URL after navigation. For dynamic content in the current document,
+   `wait_for_element(selector, timeout=10, visible=True)` returns `False` on
+   timeout.
+3. Find the control with `js(...)`, or inspect `cdp("Accessibility.getFullAXTree")`
+   when a frame or shadow root may contain it. Pass CDP method parameters as
+   Python keyword arguments. Use `fill_input(selector, text)` for text. For a
+   coordinate click, get fresh viewport coordinates and call `click_at_xy(x, y)`.
+   Verify the expected state before continuing or retrying an action.
 4. Use the intended signed-in session. Pause for passwords, MFA, consent,
    or ambiguous account selection.
 

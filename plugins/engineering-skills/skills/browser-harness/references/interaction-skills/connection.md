@@ -7,10 +7,15 @@ For installation, see the [Browser Harness package](https://pypi.org/project/bro
 ## Connection failures
 
 - If a startup command succeeds but the daemon is absent on the next call,
-  check `BH_HOME`, `BH_RUNTIME_DIR`, and `BU_NAME` on both calls. If they match,
-  the launch context may have terminated the daemon when the command exited.
-  Use an available host execution context that keeps the daemon alive or
-  report the blocker.
+  compare `BU_NAME`, `BH_HOME`, and `BH_RUNTIME_DIR` across the calls. If the
+  settings match and the launcher exited, retry with a persistent sandboxed
+  launcher. If the sandbox still prevents startup or reachability, request
+  approval to run just the startup command outside the sandbox. Repeat `doctor`
+  from the default sandbox before sending browser code.
+- When inspecting daemon startup, check whether `bu-<name>.log` exists in
+  `BH_TMP_DIR` or, by default, the `tmp` directory under the Browser Harness home.
+  On Linux the home is `BH_HOME` (or `BROWSER_HARNESS_HOME`) when set, then
+  `$XDG_CONFIG_HOME/browser-harness`, then `~/.config/browser-harness`.
 - If Chrome requests remote debugging permission, keep the original command
   running and wait for the user to click **Allow**. If debugging is disabled,
   direct the user to `chrome://inspect/#remote-debugging`. Repeated attach
