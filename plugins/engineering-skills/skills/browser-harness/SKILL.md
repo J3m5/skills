@@ -7,9 +7,10 @@ description: Control local Chrome or Chromium on Linux through Browser Harness f
 
 ## Connect to the daemon
 
+Choose the daemon name, runtime directory, and any explicit local DevTools
+endpoint before the first health check. Use those settings for every call.
 Use `BU_NAME=default` for the shared local browser and `BH_OWNER` to distinguish
-parallel tasks. Keep any explicitly selected daemon name, runtime directory,
-and local DevTools endpoint consistent across startup and later calls.
+parallel tasks.
 
 1. Before sending browser code, check for the existing daemon from the default
    sandbox. If it reports `healthy: true` and `daemon.name` matches the selected
@@ -49,8 +50,12 @@ BH_REQUIRE_EXISTING_DAEMON=1 browser-harness <<< 'print(current_tab())'
 ```
 
 `current_tab()` reports the active target for the task and can create a blank
-tab for a fresh owner. Use a quoted heredoc to group actions whose inputs are
-known. Run an existing program with `BH_REQUIRE_EXISTING_DAEMON=1 browser-harness < script.py`.
+tab for a fresh owner. Run an existing program with `BH_REQUIRE_EXISTING_DAEMON=1 browser-harness < script.py`.
+
+When the inputs and expected effects are known, use a quoted heredoc to group
+actions with their verification. Use a bounded wait within the same call when
+completion is asynchronous. If the next action depends on what you discover,
+return the observed browser state before deciding how to continue.
 
 1. Use `new_tab(url)` to start work on a page. The daemon remembers the
    current tab across calls. To work in a specific existing tab, find it
