@@ -16,9 +16,10 @@ For installation, see the [Browser Harness package](https://pypi.org/project/bro
   direct the user to `chrome://inspect/#remote-debugging`. Repeated attach
   attempts may produce additional prompts.
 - `BH_CHROME_PATH` can select the Chrome or Chromium executable used at launch.
-  Use `BU_CDP_URL` or `BU_CDP_WS` before starting a daemon when the task
-  specifies a local DevTools endpoint. Choose a fresh daemon name if another
-  daemon already serves a different endpoint.
+  When the task specifies a local DevTools endpoint, set `BU_CDP_URL` for HTTP
+  or `BU_CDP_WS` for WebSocket before starting the daemon. Pass the complete URL
+  with any access query parameters. Choose a fresh daemon name if another daemon
+  already serves a different endpoint.
 - If a daemon dedicated to the task stays unresponsive, run
   `browser-harness --reload` with the original daemon name, then reconnect.
   Restart a shared daemon only when its other users can reconnect safely.
