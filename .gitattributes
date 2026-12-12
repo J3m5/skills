@@ -1,2 +1,5 @@
 # Preserve the line endings in the original Microsoft license.
 /plugins/engineering-skills/skills/playwright-cli/LICENSE -text whitespace=cr-at-eol
+
+# Preserve the final blank line in the upstream Odoo notice.
+/plugins/odoo-skills/COPYRIGHT whitespace=-blank-at-eof
