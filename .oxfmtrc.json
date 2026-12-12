@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "ignorePatterns": [
+    "plugins/odoo-skills/skills/**/*.md",
     "plugins/engineering-skills/skills/browser-harness/references/interaction-skills/**",
     "plugins/engineering-skills/skills/gitlab-ci-skill/**",
     "plugins/engineering-skills/skills/glab/references/**",

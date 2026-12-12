@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "odoo-skills",
+  "version": "0.1.0",
+  "description": "Odoo addon development and review with Odoo 19 adaptations and version-specific references for upstream Odoo 20.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Odoo Skills"
+      }
+    }
+  }
+}

@@ -6,9 +6,12 @@ Skills are self-contained folders with instructions, scripts, and supporting ass
 
 ## Install in Codex
 
+Add the marketplace once, then install either plugin or both.
+
 ```bash
 codex plugin marketplace add J3m5/skills
 codex plugin add engineering-skills@j3m5-skills
+codex plugin add odoo-skills@j3m5-skills
 ```
 
 Open a new Codex session to use the skills. Use `codex plugin marketplace upgrade j3m5-skills` to refresh an existing installation from GitHub.
@@ -21,7 +24,13 @@ codex plugin remove playwright-cli@j3m5-skills
 codex plugin remove browser-harness@j3m5-skills
 ```
 
-## Included skills
+## Odoo Skills
+
+The [Odoo plugin](plugins/odoo-skills/README.md) groups addon and web guidelines,
+code review and access control guidance. It includes Odoo 19 adaptations and
+links to the pinned upstream skills for Odoo 20.
+
+## Engineering Skills
 
 | Area                             | Skills                                                             |
 | -------------------------------- | ------------------------------------------------------------------ |
@@ -40,7 +49,7 @@ setup and how to refresh the bundled skills.
 
 ## Package a skill
 
-Add packaged skills under `plugins/engineering-skills/skills/<skill-name>/`
+Add packaged skills under `plugins/<plugin-name>/skills/<skill-name>/`
 with a `SKILL.md` and any resources they use. The [marketplace
 manifest](./.agents/plugins/marketplace.json) lists the plugin.
 
