@@ -1,64 +1,34 @@
-# mdzilla Export
+# mdzilla export
 
-Use `mdzilla --export` directly for new Markdown mirrors. Choose the
-destination from [mirror-storage.md](mirror-storage.md).
+Use `mdzilla` for browsable Markdown exports. For exact source structure,
+prefer [Git import](git-import.md) when upstream files are available.
 
-## Sources
+| Source                  | Example                             |
+| ----------------------- | ----------------------------------- |
+| Local file or directory | `/absolute/path/to/docs`            |
+| Pinned GitHub subtree   | `gh:owner/repo/path/to/docs#v1.2.3` |
+| npm                     | `npm:package-name`                  |
+| HTTP                    | `https://example.com/docs/`         |
 
-| Source                  | Example                                      |
-| ----------------------- | -------------------------------------------- |
-| Local directory or file | `mdzilla ./docs`, `mdzilla README.md`        |
-| GitHub repository       | `mdzilla gh:owner/repo`                      |
-| Pinned GitHub subtree   | `mdzilla gh:owner/repo/path/to/docs#v1.2.3`  |
-| Pinned GitHub commit    | `mdzilla gh:owner/repo/path/to/docs#4f3c2ab` |
-| npm package             | `mdzilla npm:package-name`                   |
-| HTTP documentation      | `mdzilla https://example.com`                |
+Pin a GitHub tag or commit when matching a version. An HTTP section URL can
+export a wider graph via `llms.txt`. Check scope and compare representative
+headings, code fences, tables and links with upstream. Successful exports can
+flatten Markdown or contain only repository metadata. Preserve raw HTML, XML
+or JSON when conversion loses meaning.
 
-For HTTP sources, `mdzilla` tries `llms.txt`, Markdown negotiation, then HTML
-conversion. A section URL does not necessarily restrict the exported graph.
+For a new [managed mirror](mirror-storage.md), set `SOURCE_TYPE` to `github`,
+`http`, `npm` or `local`. Absolute local paths allow refreshes from other
+directories.
 
-GitHub refs and subpaths are forwarded to `giget`. A bare repository source is
-not version-aligned. Use the verified tag or commit when exact matching matters.
-The CLI's Git routing uses `gh:`; other providers may require the
-[Git fallback](git-import.md).
-
-## Export and inspect
-
-```bash
-mdzilla <source> --export <snapshot-root>
+```sh
+mdzilla "$SOURCE" --export "$SNAPSHOT"
+python3 scripts/write_manifest.py --output-dir "$SNAPSHOT" \
+  --name "$NAME" --kind project-dependency --installed-version "$VERSION" \
+  --source-type "$SOURCE_TYPE" --chosen-docs-source "$SOURCE" \
+  --fetch-date "$FETCH_DATE"
+python3 scripts/verify_snapshot.py --snapshot-dir "$SNAPSHOT"
 ```
 
-Inspect entrypoints and representative pages, not just the file count. Compare
-headings, code fences, tables and link targets with the upstream source: an
-export can exit successfully while flattening Markdown into plain text. Use the
-Git fallback when this loses structure needed by the snapshot, or when a
-non-Markdown source exports only repository metadata. Keep normative HTML, XML
-or JSON raw when conversion would lose meaning. Record the concrete reason for
-changing exporters.
-
-For a managed system-tool or dependency snapshot, add provenance with:
-
-```bash
-python3 scripts/write_manifest.py \
-  --output-dir <snapshot-root> --name <docs-name> \
-  --kind project-dependency --installed-version <version> \
-  --source-type <github|http|npm|local> --chosen-docs-source <source> \
-  --fetch-date <YYYY-MM-DD>
-python3 scripts/verify_snapshot.py --snapshot-dir <snapshot-root>
-```
-
-Use absolute paths for local sources so a later refresh works from another
-working directory. Record version granularity and any fallback in `--notes`;
-use `--selected-ref` and `--source-repo` when applicable. Ad hoc `project/`
-material does not require managed manifests.
-
-## Refresh
-
-```bash
-python3 scripts/refresh_snapshot.py --snapshot-dir <snapshot-root>
-```
-
-The script supports `github`, `http`, `npm`, and `local`, plus existing
-`mdzilla` and `mdzilla-github` manifests. Git snapshots use their recorded Git
-source and ref. See [snapshot-lifecycle.md](snapshot-lifecycle.md) for history,
-dry runs, and changing versions.
+Add `--selected-ref`, `--source-repo` and `--notes` when applicable.
+[Refresh](snapshot-lifecycle.md) also supports legacy `mdzilla` and
+`mdzilla-github` manifests.

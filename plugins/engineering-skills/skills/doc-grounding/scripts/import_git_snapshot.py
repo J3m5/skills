@@ -15,6 +15,7 @@ from common import (
     preserve_history,
     replace_tree,
     run,
+    verify_content,
     write_json,
 )
 
@@ -44,7 +45,7 @@ def parse_args() -> argparse.Namespace:
         "--min-files",
         type=int,
         default=1,
-        help="Fail if fewer than this number of files are imported.",
+        help="Minimum active files, excluding root metadata and retained history.",
     )
     return parser.parse_args()
 
@@ -97,12 +98,7 @@ def import_snapshot(args: argparse.Namespace) -> dict:
         if git_dir.exists():
             shutil.rmtree(git_dir)
 
-        file_count = count_files(staging_dir)
-        if file_count < args.min_files:
-            raise SystemExit(
-                f"Imported snapshot looks incomplete: {file_count} files found in staged snapshot for {dest}"
-            )
-
+        verify_content(staging_dir, args.min_files)
         preserve_history(dest, staging_dir)
         file_count = count_files(staging_dir) + int(
             not (staging_dir / "manifest.json").exists()

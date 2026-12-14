@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from common import count_files, load_json, manifest_kind, manifest_name
+from common import load_json, manifest_kind, manifest_name, verify_content
 
 
 def parse_args() -> argparse.Namespace:
@@ -14,7 +14,12 @@ def parse_args() -> argparse.Namespace:
         description="Verify a docs snapshot directory and its manifest."
     )
     parser.add_argument("--snapshot-dir", required=True)
-    parser.add_argument("--min-files", type=int, default=1)
+    parser.add_argument(
+        "--min-files",
+        type=int,
+        default=1,
+        help="Minimum active files, excluding root metadata and retained history.",
+    )
     parser.add_argument("--expect-name")
     parser.add_argument("--expect-kind", choices=["system-tool", "project-dependency"])
     # Backward-compatible alias for older callers.
@@ -38,10 +43,9 @@ def main() -> None:
     manifest = load_json(manifest_path)
     name = manifest_name(manifest, snapshot_dir)
     kind = manifest_kind(manifest, snapshot_dir)
-    file_count = count_files(snapshot_dir)
     payload = {
         "snapshot_dir": str(snapshot_dir),
-        "file_count": file_count,
+        **verify_content(snapshot_dir, args.min_files),
         "manifest_name": name,
         "manifest_kind": kind,
         "manifest_installed_version": manifest.get("installed_version"),
@@ -50,10 +54,6 @@ def main() -> None:
         "manifest_selected_subdir": manifest.get("selected_subdir"),
     }
 
-    if file_count < args.min_files:
-        raise SystemExit(
-            f"Snapshot {snapshot_dir} contains only {file_count} files; expected at least {args.min_files}"
-        )
     expectations = {
         "name": args.expect_name or args.expect_dependency,
         "kind": args.expect_kind,

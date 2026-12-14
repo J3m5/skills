@@ -4,19 +4,21 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 from datetime import date
 from pathlib import Path
 
 from common import (
+    copy_tree_contents,
     count_files,
     load_json,
     manifest_kind,
     manifest_name,
     preserve_history,
     replace_tree,
+    run,
+    verify_content,
     write_json,
 )
 
@@ -47,7 +49,7 @@ def parse_args() -> argparse.Namespace:
         "--min-files",
         type=int,
         default=1,
-        help="Fail if the staged snapshot has fewer files than this.",
+        help="Minimum active files, excluding root metadata and retained history.",
     )
     parser.add_argument(
         "--keep-temp",
@@ -62,26 +64,10 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def run(cmd: list[str]) -> None:
-    subprocess.run(cmd, check=True)
-
-
 def infer_ref_from_source(source: str) -> str | None:
     if not source.startswith("gh:") or "#" not in source:
         return None
     return source.rsplit("#", 1)[1] or None
-
-
-def copy_tree_contents(source: Path, dest: Path) -> None:
-    if not source.exists():
-        raise SystemExit(f"Requested source path does not exist: {source}")
-    dest.mkdir(parents=True, exist_ok=True)
-    for item in source.iterdir():
-        target = dest / item.name
-        if item.is_dir():
-            shutil.copytree(item, target, dirs_exist_ok=True)
-        else:
-            shutil.copy2(item, target)
 
 
 def stage_mdzilla(source: str, staged: Path) -> str | None:
@@ -164,12 +150,7 @@ def refresh(args: argparse.Namespace) -> dict:
                 repo, selected_ref, manifest.get("selected_subdir"), temp_root, staged
             )
 
-        file_count_without_manifest = count_files(staged)
-        if file_count_without_manifest < args.min_files:
-            raise SystemExit(
-                f"Staged snapshot looks incomplete: {file_count_without_manifest} files in {staged}; expected at least {args.min_files}"
-            )
-
+        verify_content(staged, args.min_files)
         preserve_history(dest, staged)
         payload = {
             "name": manifest_name(manifest, dest),

@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> None:
-    subprocess.run(cmd, cwd=cwd, check=True)
+    subprocess.run(cmd, cwd=cwd, check=True, stdout=sys.stderr)
 
 
 def clear_directory(path: Path) -> None:
@@ -22,6 +23,37 @@ def ensure_parent(path: Path) -> None:
 
 def count_files(path: Path) -> int:
     return sum(1 for item in path.rglob("*") if item.is_file())
+
+
+def snapshot_counts(root: Path) -> dict[str, int]:
+    """Keep the original total while separating active content from managed files."""
+    active = history = metadata = 0
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(root)
+        if relative.parts[0] == "history":
+            history += 1
+        elif relative.as_posix() in {"manifest.json", "catalog.json"}:
+            metadata += 1
+        else:
+            active += 1
+    return {
+        "file_count": active + history + metadata,
+        "active_file_count": active,
+        "history_file_count": history,
+        "metadata_file_count": metadata,
+    }
+
+
+def verify_content(root: Path, minimum: int) -> dict[str, int]:
+    counts = snapshot_counts(root)
+    active = counts["active_file_count"]
+    if active < minimum:
+        raise SystemExit(
+            f"Snapshot {root} contains only {active} active files, expected at least {minimum}"
+        )
+    return counts
 
 
 def copy_tree_contents(source: Path, dest: Path) -> None:

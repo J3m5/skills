@@ -1,33 +1,25 @@
-# Mirror Storage
+# Mirror storage and provenance
 
-Use the destination specified for the task or documented by the project.
-Otherwise, reuse an existing mirror when its scope and version fit. If a new
-mirror is needed, choose a root that fits its intended use.
+Use the requested or project-defined location. Reuse an existing mirror or
+retained version when its coverage and revision match. Common roots are
+`.agents/docs/` within a project and `~/.agents/docs/` for shared sources.
+Resolve `scripts/` relative to the skill, and project paths relative to the
+project root. Absolute paths avoid ambiguity between the two.
 
-- `~/.agents/docs/` is an example root for mirrors reused across projects.
-- `.agents/docs/` at the current project's root is an example for mirrors
-  scoped to that project.
+Managed mirrors use `system-tool` or `project-dependency`. Record the source,
+revision or URL, installed version, fetch date and limitations in
+`manifest.json`. Check the package-to-tag mapping separately. Ad hoc project
+material can use a provenance note outside this schema.
 
-Use the existing layout within the chosen root. Inspect the active snapshot
-and its `history/` before exporting another copy. Keep the current snapshot
-at a stable path and intentionally retained versions in
-`history/<version-or-ref>/`.
+Keep raw upstream pages separate from local guidance. Refreshing a snapshot
+replaces its tree, so preserve or regenerate local indexes and checksums.
+For a root that maintains a catalog, regenerate it after installation.
 
-For managed system-tool and dependency snapshots, use the scripts to record
-source, selected ref or URL, dependency version, fetch date, and relevant
-limitations in `manifest.json`. Verify the correspondence between those fields;
-the manifest writer does not establish it. Record an exporter fallback and its
-concrete reason so future refreshes can reuse it.
+```sh
+python3 scripts/update_catalog.py --docs-root "$CATALOG_ROOT"
+```
 
-The managed scripts support `system-tool` and `project-dependency` kinds.
-Cross-project and repository-specific source material does not require that
-schema; retain its source and capture identity in a suitable provenance note.
-
-Keep raw upstream files separate from local navigation and project conventions.
-When refreshing a mirror with local indexes or checksums, inspect how those
-files are maintained and preserve or regenerate them deliberately. Refreshing
-the upstream snapshot alone does not update that local navigation.
-
-In the acquisition references, resolve `scripts/` against the skill directory
-and project-local destinations against the project root. Use absolute paths
-when invoking the scripts from a different working directory.
+The catalog supports direct snapshots and one grouping level. Staging and
+backup directories are excluded. A ready snapshot with no active files is
+reported as `empty`. [Verification](snapshot-lifecycle.md) checks content
+counts and the expected manifest fields.

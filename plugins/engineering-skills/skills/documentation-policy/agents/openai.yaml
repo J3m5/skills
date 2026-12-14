@@ -1,4 +1,4 @@
 interface:
   display_name: "Documentation Policy"
-  short_description: "Govern and audit repository documentation"
-  default_prompt: "Use $documentation-policy to make the requested repository documentation changes, preserve important knowledge, and validate the result."
+  short_description: "Audit repository docs, ownership and AGENTS.md rules."
+  default_prompt: "Use $engineering-skills:documentation-policy to review which repository instructions belong in AGENTS.md."
