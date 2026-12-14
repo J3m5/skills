@@ -1,7 +1,7 @@
 interface:
   display_name: "Git Core"
-  short_description: "Manage Git changes, dependent branches, and performance"
-  default_prompt: "Use $git-core to complete this Git change while preserving unrelated local work."
+  short_description: "Manage local Git changes, worktrees and dependent branches"
+  default_prompt: "Use $engineering-skills:git-core to commit the staged changes while preserving my unstaged edits."
 
 policy:
   allow_implicit_invocation: true

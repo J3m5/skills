@@ -20,6 +20,41 @@ def failing_check(run_id: str, job_id: str, name: str = "test") -> dict[str, str
 
 
 class InspectPrChecksTests(unittest.TestCase):
+    def test_fetch_checks_uses_supported_fields_in_one_call(self) -> None:
+        source = [failing_check("100", "1"), {"name": "build", "bucket": "cancel"}]
+        with patch.object(
+            checks,
+            "run_gh_command",
+            return_value=checks.GhResult(0, json.dumps(source), ""),
+        ) as run:
+            result = checks.fetch_checks("42", Path("."))
+        run.assert_called_once()
+        args = run.call_args.args[0]
+        self.assertEqual(args[:4], ["pr", "checks", "42", "--json"])
+        self.assertEqual(set(args[4].split(",")), {"name", "state", "bucket", "link"})
+        self.assertEqual(result, source)
+        self.assertEqual(checks.summarize_checks(result)["failing"], 2)
+
+    def test_failed_inventory_is_not_a_clean_pr(self) -> None:
+        with (
+            patch.object(
+                checks,
+                "run_gh_command",
+                return_value=checks.GhResult(1, "", "missing PR"),
+            ) as run,
+            redirect_stderr(io.StringIO()) as stderr,
+        ):
+            self.assertIsNone(checks.fetch_checks("42", Path(".")))
+        run.assert_called_once()
+        self.assertIn("missing PR", stderr.getvalue())
+
+    def test_incomplete_inventory_never_reports_all_clear(self) -> None:
+        for source in ([], [{"name": "unrecognized", "state": "unknown"}]):
+            with self.subTest(source=source), redirect_stdout(io.StringIO()) as output:
+                checks.render_results("42", checks.summarize_checks(source), [])
+                self.assertNotIn("all checks clear", output.getvalue())
+                self.assertIn(f"{len(source)} unknown", output.getvalue())
+
     def test_summary_distinguishes_pending_from_all_clear(self) -> None:
         summary = checks.summarize_checks(
             [
@@ -183,7 +218,7 @@ class InspectPrChecksTests(unittest.TestCase):
         with (
             patch.object(sys, "argv", ["inspect_pr_checks.py", "--json", "--pr", "7"]),
             patch.object(checks, "find_git_root", return_value=Path(".")),
-            patch.object(checks, "ensure_gh_available", return_value=True),
+            patch.object(checks, "which", return_value="/usr/bin/gh"),
             patch.object(checks, "resolve_pr", return_value="7"),
             patch.object(checks, "fetch_checks", return_value=[pending]),
             redirect_stdout(stdout),

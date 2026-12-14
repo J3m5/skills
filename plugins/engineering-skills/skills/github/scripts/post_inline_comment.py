@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 import argparse
 import json
-import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 
@@ -20,18 +18,14 @@ def read_body(args: argparse.Namespace) -> str:
 
 
 def run_gh_api(endpoint: str, payload: dict, timeout: int) -> int:
-    tmp_path = None
     try:
-        with tempfile.NamedTemporaryFile(
-            "w", suffix=".json", delete=False, encoding="utf-8"
-        ) as tmp:
-            json.dump(payload, tmp, ensure_ascii=False)
-            tmp.flush()
-            tmp_path = tmp.name
-
-        cmd = ["gh", "api", "-X", "POST", endpoint, "--input", tmp_path]
         proc = subprocess.run(
-            cmd, check=False, capture_output=True, text=True, timeout=timeout
+            ["gh", "api", "-X", "POST", endpoint, "--input", "-"],
+            input=json.dumps(payload, ensure_ascii=False),
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
         )
 
         if proc.returncode != 0:
@@ -46,12 +40,6 @@ def run_gh_api(endpoint: str, payload: dict, timeout: int) -> int:
     except subprocess.TimeoutExpired:
         print(f"gh api command timed out after {timeout} seconds.", file=sys.stderr)
         return 124
-    finally:
-        if tmp_path:
-            try:
-                os.unlink(tmp_path)
-            except OSError:
-                pass
 
 
 def parse_args() -> argparse.Namespace:
@@ -126,8 +114,8 @@ def build_single_inline_comment(args: argparse.Namespace, comment_body: str) -> 
         raise ValueError("--commit is required")
     if not args.path:
         raise ValueError("--path is required")
-    if args.line is None:
-        raise ValueError("--line is required")
+    if args.line is None or args.line <= 0:
+        raise ValueError("--line must be a positive integer")
 
     payload = {
         "body": comment_body,

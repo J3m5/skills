@@ -27,7 +27,7 @@ FAILURE_STATES = {
     "action_required",
 }
 
-FAILURE_BUCKETS = {"fail"}
+FAILURE_BUCKETS = {"fail", "cancel"}
 
 PENDING_STATES = {
     "pending",
@@ -182,7 +182,8 @@ def main() -> int:
         return 1
 
     command_timeout = max(0.1, args.command_timeout)
-    if not ensure_gh_available(repo_root, timeout_seconds=command_timeout):
+    if which("gh") is None:
+        print("Error: gh is not installed or not on PATH.", file=sys.stderr)
         return 1
 
     pr_value = resolve_pr(args.pr, repo_root, timeout_seconds=command_timeout)
@@ -241,23 +242,6 @@ def find_git_root(start: Path) -> Path | None:
     return Path(result.stdout.strip())
 
 
-def ensure_gh_available(
-    repo_root: Path,
-    timeout_seconds: float = DEFAULT_COMMAND_TIMEOUT_SECONDS,
-) -> bool:
-    if which("gh") is None:
-        print("Error: gh is not installed or not on PATH.", file=sys.stderr)
-        return False
-    result = run_gh_command(
-        ["auth", "status"], cwd=repo_root, timeout_seconds=timeout_seconds
-    )
-    if result.returncode == 0:
-        return True
-    message = (result.stderr or result.stdout or "").strip()
-    print(message or "Error: gh not authenticated.", file=sys.stderr)
-    return False
-
-
 def resolve_pr(
     pr_value: str | None,
     repo_root: Path,
@@ -291,59 +275,21 @@ def fetch_checks(
     repo_root: Path,
     timeout_seconds: float = DEFAULT_COMMAND_TIMEOUT_SECONDS,
 ) -> list[dict[str, Any]] | None:
-    primary_fields = [
-        "name",
-        "state",
-        "conclusion",
-        "detailsUrl",
-        "startedAt",
-        "completedAt",
-    ]
     result = run_gh_command(
-        ["pr", "checks", pr_value, "--json", ",".join(primary_fields)],
+        ["pr", "checks", pr_value, "--json", "name,state,bucket,link"],
         cwd=repo_root,
         timeout_seconds=timeout_seconds,
     )
     if result.returncode != 0:
-        message = "\n".join(filter(None, [result.stderr, result.stdout])).strip()
-        available_fields = parse_available_fields(message)
-        if available_fields:
-            fallback_fields = [
-                "name",
-                "state",
-                "bucket",
-                "link",
-                "startedAt",
-                "completedAt",
-                "workflow",
-            ]
-            selected_fields = [
-                field for field in fallback_fields if field in available_fields
-            ]
-            if not selected_fields:
-                print(
-                    "Error: no usable fields available for gh pr checks.",
-                    file=sys.stderr,
-                )
-                return None
-            result = run_gh_command(
-                ["pr", "checks", pr_value, "--json", ",".join(selected_fields)],
-                cwd=repo_root,
-                timeout_seconds=timeout_seconds,
-            )
-            if result.returncode != 0:
-                message = (result.stderr or result.stdout or "").strip()
-                print(message or "Error: gh pr checks failed.", file=sys.stderr)
-                return None
-        else:
-            print(message or "Error: gh pr checks failed.", file=sys.stderr)
-            return None
+        message = (result.stderr or result.stdout).strip()
+        print(message or "Error: gh pr checks failed.", file=sys.stderr)
+        return None
     try:
-        data = json.loads(result.stdout or "[]")
+        data = json.loads(result.stdout)
     except json.JSONDecodeError:
         print("Error: unable to parse checks JSON.", file=sys.stderr)
         return None
-    if not isinstance(data, list):
+    if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
         print("Error: unexpected checks JSON shape.", file=sys.stderr)
         return None
     return data
@@ -736,24 +682,6 @@ def normalize_field(value: Any) -> str:
     return str(value).strip().lower()
 
 
-def parse_available_fields(message: str) -> list[str]:
-    if "Available fields:" not in message:
-        return []
-    fields: list[str] = []
-    collecting = False
-    for line in message.splitlines():
-        if "Available fields:" in line:
-            collecting = True
-            continue
-        if not collecting:
-            continue
-        field = line.strip()
-        if not field:
-            continue
-        fields.append(field)
-    return fields
-
-
 def is_log_pending_message(message: str) -> bool:
     lowered = message.lower()
     return any(marker in lowered for marker in PENDING_LOG_MARKERS)
@@ -805,16 +733,12 @@ def render_results(
     summary: dict[str, int],
     results: Iterable[dict[str, Any]],
 ) -> None:
-    results_list = list(results)
-    if not results_list:
-        print(f"PR #{pr_number}: all checks clear ({summary['passing']} passing).")
-        return
     print(
         f"PR #{pr_number}: {summary['failing']} failing, {summary['pending']} pending, "
-        f"{summary['passing']} passing, {summary['skipping']} skipped; "
+        f"{summary['passing']} passing, {summary['skipping']} skipped, {summary['other']} unknown, "
         f"{summary['failingRuns']} failing GitHub Actions runs."
     )
-    for result in results_list:
+    for result in results:
         print("-" * 60)
         print(f"Check: {result.get('name', '')}")
         if result.get("detailsUrl"):
