@@ -1,85 +1,39 @@
-# CI and coding agents
+# CI and agent integration
 
-## Tool-provided skills
+## What the result covers
 
-hk releases may expose `hk-configure` for adding or changing checks and
-`hk-debug` for failures, skipped steps and staged-file diagnosis. With a mise
-packslip installation, `mise skills ls --json` discovers the skills of the hk
-version active in the project and returns their paths. Their presence on disk
-does not establish availability in the host's skill catalog; follow its
-invocation policy or an explicit request to inspect them.
+CI can validate and run `hk check --check --all` without registering hooks.
+Fetch enough history for `--from-ref <base> --to-ref HEAD`. These flags
+select paths but check current checkout contents. A changed shared config
+can warrant broader coverage. Steps receiving `HK_FROM_REF` and `HK_TO_REF`
+get the supplied refs and may need to compute their own merge base.
 
-Read the relevant upstream skill when available. Keep this local skill for
-additional configuration, hook-installation, Pkl, CI/MCP and recovery details;
-check the installed CLI and pinned schema when versions differ. Do not edit the
-publisher's installed files or synchronize skills merely to run a check.
-For requested mise discovery or synchronization setup, see
-[tool-provided skills](../../mise/references/tool-skills.md).
+`--check` selects check commands. Custom checks can write files.
+`--safe` rejects unknown or destructive declared effects. Declarations do
+not constrain the actual filesystem, network or Pkl evaluation.
+Review custom commands and their fallbacks before changing effects.
 
-## Choose execution scope
+Read the final status and failure in `--format json` or the event sequence
+in `--format jsonl`. A configuration failure can leave zero steps.
+An empty diagnostics array can indicate a missing parser. Check raw output
+and truncation. For CI integration, 2.15+ supports `--github-annotations`
+and `--gitlab-code-quality PATH` alongside SARIF and JUnit reports.
 
-CI can invoke hk validate and `hk check --check --all` without installing hooks.
-Install declared tools and language dependencies. Call `hk` directly if the job's PATH selects it, or run the project's existing check task. Use `mise exec -- hk …` when the job has mise but lacks the configured tool environment.
-Keep executable versions and Pkl imports consistent with repository policy.
-Inspect custom check effects and report commands; --check cannot prevent writes.
+## Host integration
 
-For branch checks use --from-ref <base> --to-ref HEAD with fetched references and
-enough history. --pr detects the default branch. These select paths and run on
-the current checkout, not historical contents; shared config/dependency changes
-may justify a full check.
+`mise skills ls --json` reports tool-provided skills on disk. Check the
+agent's catalog independently. For a requested sync, match the active hk
+version and scope before linking. Publisher files belong to that installation.
 
-From 2.13, steps can consume `{{from_ref}}` / `{{to_ref}}` or
-`HK_FROM_REF` / `HK_TO_REF`. They hold the supplied refs, which can be empty
-outside a range. A downstream comparison must compute the merge base if it
-needs the same starting point as hk. [Ref range](https://github.com/jdx/hk/releases/tag/v2.13.0)
+`hk agent instructions`, `hk agent hooks` and `hk agent mcp` with
+`--target codex` print snippets. Registration is a separate choice.
+The stop hook can run checks after unrelated tasks. Individual checks
+need no persistent integration.
 
-For agent edits use explicit files or --unstaged, which excludes staged files.
---files0-from <path> (or - for stdin where allowed) preserves exact filenames.
-Preview with --plan --json or --why; these can evaluate Pkl and executable
-conditions. Choose fix/staging behavior from the task, then review the diff.
+`hk mcp --root PATH` binds the stdio server to a project at startup.
+Its `start_check` lacks the effect check of `start_safe_check` and
+`start_safe_fix`. Confirm file scope, which defaults to all. A staged path
+selection can still see working-tree contents.
 
-## Declared effects and output
-
---safe refuses unknown/destructive effects before executing a run. Declare a
-supported actual effect with CommandSpec, for example:
-
-```pkl
-check = new CommandSpec {
-  command = new Command { argv = List("my-linter", "{{files}}") }
-  effect = "read"
-}
-```
-
-Plain strings, Scripts and Commands have unknown effects; builtins commonly
-supply declarations. The gate covers fallback/recheck commands and, in tested
-2.5.0, hook report. The tag's security page incorrectly says report is unchecked;
-its schema, agents guide and runtime agree it is checked. Recheck on other versions.
-
-Effects are assertions, not a sandbox or permission grant. hk does not constrain
-filesystem, network or environment, and the gate does not restrict Pkl evaluation.
-Do not relabel an unknown/destructive command merely to pass the gate.
-
---format json reports results; jsonl emits execution events. Parse final status
-and failure/cancellation. Since 2.11, many builtins parse their tool's native output automatically.
-For a custom step, choose a parser matching its output. Empty diagnostics do
-not prove success. Read raw output/parser warnings;
-retained output can be capped. --sarif exports supported diagnostics; --junit-xml
-exports step results. --no-fail-fast collects failures when that suits the workflow.
-
-## Requested host integration
-
-hk agent instructions/hooks/mcp --target codex emit snippets to stdout. Review
-and merge only the requested integration; generators do not install it. Do not
-change host config or add stop hooks merely to run project checks. Since 2.6,
-the agent stop hook passes when there is no config or check hook. A config
-that fails to load still blocks.
-
-hk mcp --root <project> is a STDIO server with startup-fixed roots. start_check
-does not pass the effect gate; start_safe_check/start_safe_fix do. Scope defaults
-to all; choose changed/unstaged/staged when appropriate. Changed disables stashing;
-staged still reads worktree contents; HK_STASH_UNTRACKED=0 can omit untracked files.
-Dashboard support depends on the host; structured CLI works without enabling MCP.
-
-- [CI](https://github.com/jdx/hk/blob/v2.13.0/docs/ci.md)
-- [Agents](https://github.com/jdx/hk/blob/v2.13.0/docs/agents.md)
-- [Security model](https://github.com/jdx/hk/blob/v2.13.0/docs/security.md)
+See [agent support](https://hk.jdx.dev/agents.html) and
+[continuous integration](https://hk.jdx.dev/ci.html).

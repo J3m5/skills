@@ -1,4 +1,4 @@
 interface:
-  display_name: "hk"
-  short_description: "Configure and troubleshoot hk hooks and checks"
-  default_prompt: "Use $hk to configure or diagnose this project's hooks and checks."
+  display_name: "hk integration"
+  short_description: "Resolve hk staging, launcher, Pkl and CI issues"
+  default_prompt: "Use $engineering-skills:hk to explain why our pre-commit hook behaves differently from CI."

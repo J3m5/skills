@@ -1,8 +1,6 @@
 ---
 name: mise
-description: >-
-  Set up mise in a new project or maintain its tools, environments, tasks and
-  daemons. Use when changing or diagnosing mise itself.
+description: Configure or diagnose mise tool selection, project environments, tasks, daemons and agent skill distribution.
 metadata:
   required_tools:
     - mise
@@ -10,21 +8,20 @@ metadata:
 
 # mise
 
-Release coverage through [mise 2026.11.9](https://github.com/jdx/mise/releases/tag/v2026.11.9).
+A tool being installed, selected by mise, and reached by the caller are
+separate facts. Compare `mise config ls`, `mise which <executable>` and the
+caller's actual executable in the affected directory. A working shell can
+hide an IDE, Git hook or agent using another environment.
 
-## Equip a new project
+Match changes to the owning config and the project's pinned versions. The
+references cover mise 2026.12.6. For version-sensitive options, check the
+installed subcommand's help.
 
-Start with a project tool and a task that uses it. The [first-project example](references/install-tools.md#first-project) covers installing mise, activating a shell, declaring the tool and checking the result. Add [lockfiles](references/lockfiles.md) when the project needs reproducible artifacts.
-
-## Work on an existing project
-
-From the target directory, inspect `mise config ls` and the relevant declaration. Check `mise which <executable>` and the tool's own version when selection matters. Run the tool directly with activation or shims on PATH. Use the existing `mise run <task>` for a project workflow. A process without that environment can use `mise exec -- <command>`. See [shell activation](references/shell-activation.md) for diagnosis.
-
-Change the owning configuration and verify the affected behavior, such as running the changed task or checking daemon readiness. Match version-sensitive options to `mise --version`, subcommand help and the [versioned documentation](https://github.com/jdx/mise/tree/v2026.11.9/docs).
-
-## References by operation
-
-- Toolchains: [selection](references/search-tools.md), [install and execute](references/install-tools.md), [updates](references/tool-updates.md), [updating mise itself](references/self-update.md), [plugins and backends](references/plugins-and-backends.md).
-- Project setup: [configuration and write targets](references/configuration.md), [environments](references/environments.md), [package dependencies](references/dependencies.md), [tool-provided skills](references/tool-skills.md).
-- Tasks: [definitions and validation](references/tasks.md), [execution](references/task-execution.md), [results](references/task-results.md), [caching](references/task-caching.md), [secrets](references/secrets.md).
-- Operations: [daemons](references/daemons.md), [machine bootstrap](references/machine-setup.md), [diagnostics](references/diagnostics.md), [trust and security](references/security.md), [command selection](references/usage.md).
+- [Configuration](references/configuration.md), [environments](references/environments.md)
+  and [trust](references/trust.md) for scope, overrides and side effects.
+- [Toolchains](references/toolchains.md) and [lockfiles](references/lockfiles.md)
+  for installation, upgrades and reproducibility.
+- [Tasks](references/tasks.md), [results](references/task-results.md)
+  and [caching](references/caching.md) for selection and execution evidence.
+- [Daemons](references/daemons.md) for readiness, ownership and worktrees.
+- [Agents](references/agent-integration.md) for skills, non-interactive shells and MCP.

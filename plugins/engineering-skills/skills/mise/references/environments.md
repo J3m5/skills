@@ -1,69 +1,55 @@
-# Project environments
+# Environment resolution
 
-Use for mise-managed values, env files, scripts or Python environments. Config
-write targets and overlay precedence belong to [configuration](configuration.md);
-shell activation and executable conflicts use [shell activation](shell-activation.md).
+Run the tool by name when activation or shims select the project version. This applies inside mise tasks and in scripts or CI that already inherit the right environment. If unsure, compare `command -v <executable>`, `mise which <executable>` and the version printed by the direct command. A shim and the binary it dispatches to normally have different paths.
+
+Activation updates the calling shell's PATH and project variables. A shim selects the tool for its working directory and supplies the project environment to that child. The shim cannot export variables into the parent shell. Use `mise exec -- <command>` for a process that needs the project environment but lacks it, or `mise exec <tool>@<version> -- <command>` for a one-off override. For a declared workflow, use `mise run <task>`.
+
+Use `mise reshim` for newly installed executables missing a shim. It cannot displace an earlier
+PATH entry or clear a shell's cached command location. Check `mise env --paths`
+and the actual child process in the failing context. A compound shell command
+can change directories without running an activation hook in between.
 
 ## Values and files
 
-`[env]` sets process variables; `[vars]` supplies template values without exporting
+`[env]` sets process variables. `[vars]` supplies template values without exporting
 them. `false` unsets an env variable, so use a string for literal `"false"` or
 `"0"`. `default` preserves a non-empty existing value. `required` checks a value
-supplied by the environment or another config, and can include help text; it
+supplied by the environment or another config, and can include help text. It
 cannot be combined with `value` or `default`. A missing required value fails
 commands but only warns at an activated shell's prompt.
 
 `_.file` loads env files. Missing matches are optional, and file values can replace
-ambient variables. Extensions matter: `.json`, `.yaml` and `.toml` are structured
+ambient variables. Files ending in `.json`, `.yaml` and `.toml` are structured
 formats, while `.yml` is treated as dotenv. Values from those
-structured files are literal unless `expand = true`. Use the env guide for
-expansion and ordering rather than assuming shell evaluation. Entries that need
-resolved tool values use `tools = true`; ordinary `[env]` resolves before tools.
+structured files are literal unless `expand = true`. Directives that need
+resolved tools use `tools = true`. Ordinary `[env]` resolves before tools.
 
-Since 2026.11.6, `mise env --dotenv` quotes values as needed for reloading
-with `_.file`. Check the consumer before using that output as an interchange
-format. Docker `--env-file`, for example, retains literal quotes.
-[Dotenv round trips](https://github.com/jdx/mise/releases/tag/v2026.11.6)
+`_.file` with `find_up` searches from the config root. Several names within
+one entry favor the nearest directory and the later matching name there.
+Separate entries search independently, so a parent's file can win.
+Dotenv quoting depends on the consumer. Docker's `--env-file` can retain
+quotes intended for mise.
 
-`_.source` runs a script with Bash regardless of its shebang, each time mise
-computes the environment. Keep it repeatable and inspect its effects before
-using it to load values. Source scripts can prepend PATH entries; mise ignores
-other PATH rewrites. `_.path` prepends by default;
-an entry can set `position = "append"` for fallback paths without
-shadowing managed tools. `mise env --paths` inspects managed paths
-without dumping unrelated environment values.
-
-`_.file` supports `find_up`, searching from the config root. A single entry with
-several names chooses the nearest directory,
-then the later matching name there. Separate entries search independently and
-can let a parent file override a nearer one; choose that behavior deliberately.
-
-Verify a targeted value in the process that consumes it. To inspect a configured child from an unactivated shell, use `mise exec`. Avoid dumping unrelated secret values.
-`MISE_*` variables generally configure the current process before `[env]` loads,
-so setting them there does not reconfigure that mise process. For encrypted env
-files use the SOPS guide; fnox task grants use [task secrets](secrets.md).
-
-`env_cache_redacted` is an opt-in performance tradeoff, not an
-ordinary repair for slow commands: cached secret values are encrypted on disk
-with a key inherited by the activated shell's children. Keep it off unless the
-requested caching workflow accepts that exposure; redaction is not isolation.
+`_.source` evaluates a script with Bash when computing the environment,
+regardless of shebang. Scripts can prepend PATH entries. For a fallback
+directory, `_.path` supports `position = "append"`. Inspect only the variable
+needed in the affected child. A `MISE_*` setting in `[env]` can reach a
+subprocess too late to configure the current invocation.
 
 ## Python virtualenvs
 
 Use `_.python.venv` for existing environments or requested creation (`create = true`).
 For uv projects, `python.uv_venv_auto` uses `"source"` or `"create|source"` and
-requires an existing `uv.lock`; its environment follows `UV_PROJECT_ENVIRONMENT`.
+requires an existing `uv.lock`. Its environment follows `UV_PROJECT_ENVIRONMENT`.
 Preserve the project's existing environment owner instead of creating another
-venv beside one uv manages. Creation is not package installation; `[deps.uv]`
+venv beside one uv manages. Creation is not package installation. `[deps.uv]`
 or the package manager performs that separate step.
 
-Activation applies in an activated shell, `mise exec` and tasks; shims alone do
+Activation applies in an activated shell, `mise exec` and tasks. Shims alone do
 not put the venv on the shell's PATH. Verify `sys.executable` and `VIRTUAL_ENV`
-in the affected process. A uv-created venv has no pip unless seeded; do not infer
+in the affected process. A uv-created venv has no pip unless seeded. Do not infer
 failure from pip's absence. Tool-dependent `UV_PYTHON` can select mise's interpreter
-when uv otherwise chooses its own; read the Python guide for the matching setup.
+when uv otherwise chooses its own.
 
-- [Values, files, sources and PATH](https://github.com/jdx/mise/blob/v2026.11.9/docs/environments/index.md)
-- [Python environment mechanisms](https://github.com/jdx/mise/blob/v2026.11.9/docs/lang/python.md)
-- [Encrypted SOPS env files](https://github.com/jdx/mise/blob/v2026.11.9/docs/environments/secrets/sops.md)
-- [Environment directives](https://github.com/jdx/mise/blob/v2026.11.4/docs/environments/index.md)
+See [environment directives](https://mise.jdx.dev/environments/) and
+[agent shells](agent-integration.md).

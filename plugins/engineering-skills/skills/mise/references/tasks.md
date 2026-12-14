@@ -1,39 +1,21 @@
-# Task definitions and watch mode
+# Task selection and execution
 
-Inspect TOML tasks and file tasks with `mise tasks ls --extended` and
-`mise tasks info <task>` before adding or moving one. Default task directories
-include `mise-tasks/`, `.mise-tasks/`, `mise/tasks/`, `.mise/tasks/`, and
-`.config/mise/tasks/`. File tasks must be executable on Unix. Preserve the
-project's convention and existing build-system dependency graph.
-Global tasks also use the default task directories under `MISE_GLOBAL_CONFIG_ROOT`
-(the home directory by default). Changing `MISE_CONFIG_DIR` alone does not
-isolate task discovery; use an isolated global root for fixture-based evaluation.
+## Definitions
 
-After changing definitions, `mise tasks validate <task>` checks dependency
-references, cycles, scripts, globs, shells and related config without running
-the task. It does not prove the task's command succeeds. Validate the affected
-tasks, then run the requested functional check when appropriate.
-Use `mise tasks validate --json <task>` for structured diagnostics; errors exit 1,
-while warnings do not fail validation. `--errors-only` hides warnings.
-For a task that requires daemons, or a long-running task supervised as a daemon,
-use the [daemon reference](daemons.md).
-
-## Editing tasks
-
-`mise tasks add`, `set` and `rm` accept `--path`, `--env` and `--global` to
-select the owning file, plus `--dry-run` and `--json`. `set` changes only supplied
-fields and preserves comments; `--unset FIELD` removes a property. When several
-files define a task, select the intended file explicitly. `rm` can delete a file
-task's script; it refuses inferred package tasks and tasks from includes. Edit
-the source that owns those definitions instead.
+`mise tasks ls --extended` and `mise tasks info <task>` distinguish TOML,
+executable file tasks and inherited definitions. Global file tasks can still
+come from `MISE_GLOBAL_CONFIG_ROOT` when `MISE_CONFIG_DIR` changes. In tests
+isolate the home directory too. `mise tasks validate --json <task>` checks
+definitions, dependency cycles and scripts. Warnings can coexist with exit 0.
+Removing a file task through `tasks rm` can delete its script.
 
 ## Arguments and reusable definitions
 
 Use `usage` on TOML tasks or `#USAGE` on file tasks when arguments need names,
 choices, validation or help. Resolved values reach scripts as `usage_*` variables
-and templates as `usage.NAME`; quote shell expansions. Without a spec, extra
+and templates as `usage.NAME`. Quote shell expansions. Without a spec, extra
 arguments are forwarded. For a wrapper that owns its argument parser, use the
-task's `raw_args = true` or a one-off `--` separator; mise flags still belong
+task's `raw_args = true` or a one-off `--` separator. Mise flags still belong
 before the task name.
 
 Use `[task_templates.NAME]` and `extends` for shared definitions. A template is
@@ -43,56 +25,46 @@ lists are replaced when non-empty. An empty `depends = []` inherits the template
 dependencies rather than clearing them. Inspect `mise tasks info <task>` after
 merging. Templates cannot extend templates or grant task secrets.
 
-## Ordering and watch mode
+## Selection
 
-`depends` schedules prerequisites; `wait_for` only orders tasks already scheduled.
-`depends_post` runs after a task that started, even on failure, but not when an
-earlier prerequisite prevented it starting. A task listed before and after runs
-twice. Inspect the graph with `mise tasks deps` when order is unclear.
+Quote task patterns to avoid shell
+expansion. `*` stays within one colon group, `**` crosses groups. Repeated
+`--tag` filters select **any** matching tag. A name pattern narrows the set.
+Dependencies still run regardless of tags. A listing with `--no-global`
+does not constrain a subsequent run.
 
-`mise watch <task>` reruns tasks with watchexec when task/dependency sources
-change; without declared sources it watches the current directory. Pass task
-arguments after `--`. Select queue, restart or signal behavior according to the
-process; the default ignores events while it is busy. Use `--print-events` to
-diagnose a trigger before widening watched paths. Readiness-managed persistent
-services use [daemons](daemons.md), rather than replacing that lifecycle with watch.
-Do not install watchexec globally if a project-scoped setup meets the request.
-`mise watch --once <task>` waits for the first matching change,
-runs once and exits with the run's status; it does not run immediately.
-`--exit-on-error` stops an ordinary watch after failure and needs watchexec >= 2.5.0.
+In monorepos, `//path:task` resolves from the monorepo root and `:task`
+from the nearest config root. `mise tasks graph --explain` exposes the
+workspace graph. Preview changes with `mise run --affected --affected-json <task>`.
+The default can include unstaged, staged and untracked changes in addition to
+commits. Use `--affected-committed` for a committed range only.
+Outside monorepos, selection includes changes to task definitions and
+scripts. Tasks without static sources may match any change.
 
-`skip_if` can skip work based on state outside source files.
-Exit 0 skips successfully; another exit status runs the task. It runs after
-prerequisites, without stdin or task secret grants. Startup errors, signals and
-timeouts fail the task. `--force` bypasses it; `--dry-run` only displays it.
-A required prerequisite that must fail the run belongs in `run`, not `skip_if`.
+## Ordering and failure
 
-For automatic package providers, use [project dependencies](dependencies.md).
-`--no-deps` skips those providers; `--skip-deps` skips task dependencies (and their
-daemon startup), so these flags are not interchangeable. For requested task
-restrictions, use [security controls](security.md).
+`depends` schedules work. `wait_for` orders tasks already selected.
+`depends_post` can clean up after a started task fails. It cannot run for
+a task blocked by an earlier prerequisite. `--continue-on-error` can
+schedule dependents even after their prerequisites fail.
 
-## Optional integrations
+`--skip-deps` skips task dependencies and daemon startup. `--no-deps`
+skips package providers. `skip_if` runs after prerequisites. Exit zero
+means a successful skip, ordinary nonzero means execute. Startup errors
+and timeouts fail the run. Use the body for mandatory failing checks.
 
-For requested shared task catalogs, use `task_config.includes` with local paths
-or Git/OCI sources, plus HTTP(S) `zip::` archives. Remote task
-sources require `experimental`. Config `include` cannot hold `[tasks]`; its
-ZIP trust and refresh rules are covered in [configuration](configuration.md).
+A task lock (`lock = true`) serializes the task across repository worktrees.
+Named locks share capacity across projects. Locks are taken after dependency
+and freshness checks. `--lock-timeout` bounds lock waiting separately from
+the task timeout. Pools can request several slots atomically.
 
-For tags, affected selection and resource locks, read
-[task execution](task-execution.md). Use [task results](task-results.md) for
-summary output, JSON reports, history and logs, and [task caching](task-caching.md)
-for freshness versus artifact restoration and cache-key diagnosis.
-Use OpenTelemetry guidance only for requested task observability, not as a
-default verification step.
+## Repeat runs
 
-- [Task discovery and precedence](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/task-discovery.md)
-- [File tasks](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/file-tasks.md)
-- [Task arguments and Usage](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/task-arguments.md)
-- [Task templates and merge rules](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/templates.md)
-- [Dependency ordering and task properties](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/task-configuration.md)
-- [Watch command and events](https://github.com/jdx/mise/blob/v2026.11.9/docs/cli/watch.md)
-- [Validation](https://github.com/jdx/mise/blob/v2026.11.9/docs/cli/tasks/validate.md)
-- [Artifact cache and freshness](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/caching.md)
-- [Remote cache](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/remote-cache.md)
-- [OpenTelemetry](https://github.com/jdx/mise/blob/v2026.11.9/docs/tasks/opentelemetry.md)
+`mise watch --once` waits for a matching change before executing. Without
+sources it watches the current directory. For long-running dependencies
+see [daemons](daemons.md). A comparison with `mise run --at REV` executes
+the revision's config in a temporary worktree, without ignored dependencies.
+External services remain shared. Check the project's worktree conventions.
+
+See [run options](https://mise.jdx.dev/cli/run.html) and
+[task configuration](https://mise.jdx.dev/tasks/task-configuration.html).

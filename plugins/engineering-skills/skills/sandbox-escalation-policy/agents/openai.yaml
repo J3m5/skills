@@ -1,7 +1,0 @@
-interface:
-  display_name: "Sandbox Escalation and Authentication"
-  short_description: "Resolve sandbox access, sudo, and masked password prompts"
-  default_prompt: "Use $sandbox-escalation-policy to resolve the permissions or authentication needed for this command."
-
-policy:
-  allow_implicit_invocation: true

@@ -1,29 +1,25 @@
 ---
 name: hk
-description: >-
-  Set up hk in a new Git repository or maintain its checks, file selection,
-  partial-commit behavior and CI integration. Use when the hook setup itself
-  needs changing or diagnosis.
+description: Resolve hk hook installation, partial commits, recovery, Pkl compatibility, CI and interactions between steps or workspaces.
 metadata:
   required_tools:
     - hk
     - git
 ---
 
-# hk
+# hk integration
 
-## Equip a new project
+The official `hk-configure` and `hk-debug` skills cover routine setup and
+diagnosis when available in the agent catalog. This guide covers integration
+details through hk 2.16.0 and Git 2.56.
 
-Choose one check the project needs and decide whether a commit should reject or fix a failing file. The [first-hook example](references/hooks.md#first-hook) installs hk, configures a builtin and exercises both outcomes through Git. Use the project's tool manager for any external linter. Installing the executable and registering a Git hook are separate operations.
+For an unfamiliar project, identify the installed launcher, hk version
+and selected config. Check `HK_FILE` and local Pkl overrides. Compare
+`hk validate --json` with a plan for the original hook and file scope,
+such as `hk run pre-commit --plan --why NAME`. A check on all files
+cannot reproduce a partial commit by itself.
 
-## Work on an existing project
-
-Check `hk --version`, the installed Git launcher and the effective [Pkl configuration](references/configuration.md). Check `HK_FILE`, then the nearest configuration and its `amends` chain. Keep Config.pkl and Builtins.pkl aligned with the project pin. hk 2.x embeds the Pkl evaluator.
-
-Change the relevant [step](references/steps.md) in that configuration. Run `hk validate`, preview selection with `hk check --plan <file>` and run the affected check. For a glob change, also preview a file that should be skipped. When behavior depends on the index, exercise the [installed hook](references/hooks.md) in a disposable checkout. Inspect both diffs after a fix. `--check` selects a command. `--safe` relies on its declared effects.
-
-Use direct `hk` commands when PATH selects the project tool. Git launched from an IDE or CI can have a different PATH. Configure the [launcher](references/hooks.md#install-the-requested-scope) for that environment.
-
-Release coverage through [hk 2.13.0](https://github.com/jdx/hk/releases/tag/v2.13.0), including version-specific notes for 2.5.0. For version differences, check CLI help, the [versioned documentation](https://github.com/jdx/hk/tree/v2.13.0/docs) and the matching schema.
-
-For automation or upgrades, see [CI and agent integration](references/ci-and-agents.md) or [migration and diagnosis](references/migration-and-diagnosis.md).
+- [Hooks and staging](references/hooks-and-staging.md) for Git launchers, index contents and recovery.
+- [Advanced steps](references/advanced-steps.md) for selection, concurrency, caching and tests.
+- [Compatibility](references/compatibility.md) for imports, overlays and migrations.
+- [CI and agents](references/ci-and-agents.md) for reports, effects and host integration.
