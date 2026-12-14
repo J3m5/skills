@@ -32,20 +32,32 @@ links to the pinned upstream skills for Odoo 20.
 
 ## Engineering Skills
 
-| Area                             | Skills                                                             |
-| -------------------------------- | ------------------------------------------------------------------ |
-| Version control                  | `git-core`, `github`, `glab`, `hk`                                 |
-| Documentation and version checks | `documentation-policy`, `doc-grounding`, `version-first-grounding` |
-| Tooling and permissions          | `mise`, `sandbox-escalation-policy`                                |
-| Automated testing                | `test-engineering`                                                 |
-| Continuous integration           | `gitlab-ci-skill`                                                  |
-| Browser automation               | `playwright-cli`, `browser-harness`                                |
-| Web platform guidance            | `modern-web-guidance`                                              |
-| Collaboration and publishing     | `write-and-publish`                                                |
+[Engineering Skills 0.7.0](plugins/engineering-skills/CHANGELOG.md#070) includes
+13 skills. If you use explicit prompts or project-specific settings, review
+the renamed skills and the GitLab CLI migration before upgrading.
+
+| Area                             | Skills                                  |
+| -------------------------------- | --------------------------------------- |
+| Version control                  | `git-core`, `github`, `hk`              |
+| Documentation and version checks | `documentation-policy`, `doc-grounding` |
+| Tooling and authentication       | `mise`, `interactive-authentication`    |
+| Automated testing                | `test-engineering`                      |
+| Continuous integration           | `gitlab-ci-skill`                       |
+| Browser automation               | `playwright-cli`, `browser-harness`     |
+| Web platform guidance            | `modern-web-guidance`                   |
+| Collaboration and publishing     | `write-and-publish`                     |
 
 Browser automation requires the corresponding Playwright CLI or Browser Harness
 executable. See the [plugin guide](./plugins/engineering-skills/README.md) for
 setup and how to refresh the bundled skills.
+
+For GitLab CLI operations, use the [project-scoped skill bundled with glab](plugins/engineering-skills/README.md#gitlab-cli-and-ci).
+
+## Standalone skills
+
+[Browse](standalone/browse/SKILL.md) works with an existing Anomaly Browse
+MCP connection. Install it separately on clients that use Browse. Configure
+the relay in the client environment. The shared plugin does not include it.
 
 ## Package a skill
 
@@ -58,6 +70,46 @@ manifest](./.agents/plugins/marketplace.json) lists the plugin.
 These skills rely on [`mise`](https://mise.jdx.dev) to provision the command-line tools they use.
 The repository includes a root [`mise.toml`](./mise.toml) so the required toolchain can be installed consistently.
 Source code for `mise` is available at <https://github.com/jdx/mise>.
+
+### Privacy before publication
+
+Run `mise install` and `mise run --raw privacy-install` once per clone
+with Python 3.11 or newer. This installs a Git pre-push hook and creates
+a private, ignored `.privacy.local.toml`. Existing custom hooks are preserved.
+Add case-insensitive literal substrings for private names and endpoints.
+Use identifiers only. Never put passwords or keys in this file.
+
+```toml
+literals = ["sample-workstation", "team.example.invalid"]
+```
+
+Run `mise run --raw privacy-check` to check tracked and non-ignored new
+files in the working tree. The main check also runs `privacy-test` against
+temporary local Git repositories. [Betterleaks](https://github.com/betterleaks/betterleaks)
+scans locally without live credential validation. Additional checks cover
+home paths, email addresses, private IPv4 addresses and internal DNS names.
+Diagnostics omit matching values.
+
+The hook checks outgoing objects, including intermediate commits, file names
+and annotated tags. For new branches it uses the destination's remote-tracking
+refs when available. Keep these refs current. A new remote without known
+history triggers a full history check. Fix findings in every affected
+unpublished commit. A later deletion leaves the earlier version in history.
+
+The hook applies to pushes from the configured clone. Other clones, direct
+uploads and the contents of images require separate review.
+
+### Markdown checks
+
+Run `mise install` to provision the project tools, then `mise run --raw docs-check`
+for an offline check of Markdown structure, relative links and anchors. This
+also runs as part of `mise run --raw check`.
+
+[rumdl](https://rumdl.dev/) reads the working tree, including new files outside
+Git's ignore rules. [Its configuration](.rumdl.toml) excludes bundled upstream
+material and leaves line wrapping and list spacing to Oxfmt. The check never
+rewrites Markdown. Keep the upstream exclusions aligned with
+[Oxfmt](.oxfmtrc.json) when adding imported material.
 
 ## License
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "engineering-skills",
-  "version": "0.6.7",
-  "description": "Workflows for Git, GitHub, GitLab, automated testing, browser automation, web platform guidance, project tooling, technical documentation, sandbox permissions, and publishing.",
+  "version": "0.7.0",
+  "description": "Engineering workflows for version control, CI, testing, browser automation, web platform guidance, tooling, interactive authentication, documentation and publishing.",
   "author": {
     "name": "J3m5"
   },

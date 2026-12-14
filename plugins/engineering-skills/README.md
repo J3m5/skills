@@ -1,25 +1,34 @@
 # Engineering Skills
 
-See the [marketplace instructions](../../README.md) to install the plugin.
-The two browser skills require their respective executables.
+See the [marketplace instructions](../../README.md) to install the plugin
+and the [0.7.0 migration notes](CHANGELOG.md#070) to update existing setups.
+
+For existing local Chromium tabs, use Browser Harness when native access is
+unavailable. Use Playwright for repeatable test workflows.
+
+For explicit invocation in Codex CLI, use `$engineering-skills:<skill-name>`.
+The skill picker also supports linked selections.
 
 ## Playwright CLI
 
 Install the executable using the [Playwright CLI guide](https://playwright.dev/agent-cli/introduction).
 In Codex, use `engineering-skills:playwright-cli`.
 
-From the marketplace repository root, sync the official skill from the upstream
-default branch's HEAD and review the diff before releasing the plugin:
+Keep the entrypoint local. Sync the [Microsoft references](skills/playwright-cli/UPSTREAM.md)
+and [license](skills/playwright-cli/LICENSE) from the recorded commit.
+Check for drift without changing the packaged files with the first command.
+For an upgrade, choose a published tag matching the CLI and review the diff.
 
 ```sh
-mise run --raw sync:playwright-cli
 mise run --raw sync:playwright-cli -- --check
+mise run --raw sync:playwright-cli -- --ref v0.1.26
 ```
 
-The copy includes the [upstream license](skills/playwright-cli/LICENSE) and
-[source commit](skills/playwright-cli/UPSTREAM.md). Use `--ref <commit>` to
-restore or verify a specific revision. With `--check`, the task reports drift
-without changing the packaged files.
+Omit `--ref` to restore the recorded revision. Add `--checkout /path/to/playwright-cli`
+to use Git objects in a local clone offline. Sync replaces `references/`,
+`UPSTREAM.md` and upstream license and notice files. Store local changes
+outside those paths. The project test runner remains the source of truth
+for its test suite.
 
 ## Browser Harness
 
@@ -34,31 +43,44 @@ identifies the upstream release used as the baseline. Keep the
 
 ## Modern Web Guidance
 
-Invoke `$modern-web-guidance` explicitly in Codex for web platform guidance.
-The [skill](skills/modern-web-guidance/SKILL.md) uses Node.js 22 or newer to run
-the upstream CLI with telemetry disabled on every call. The guide catalog is
-provided by the CLI. [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)
+Select the [skill](skills/modern-web-guidance/SKILL.md) in Codex or type
+`$engineering-skills:modern-web-guidance` to invoke it explicitly. It stays
+out of the automatic skill catalog.
+
+The [upstream CLI](https://github.com/GoogleChrome/modern-web-guidance)
+requires Node.js 22+. Install it once with
+`mise use --global npm:modern-web-guidance@latest` or use the npx fallback.
+The CLI supplies the guides. Pass `--telemetry=false` even on fallback calls.
+Fetching a missing npm package requires network access.
+
+Run `mise run --raw web-test` to check the installed CLI with synthetic files.
+Run `mise run --raw plugin-test` from the marketplace repository to check the
+packaged skills with an isolated Codex CLI and a local model stub.
 
 ## GitLab CLI and CI
 
-Use `engineering-skills:glab` for GitLab operations through the [GitLab CLI](https://docs.gitlab.com/cli/).
-Use `engineering-skills:gitlab-ci-skill` to author and debug pipelines. The CI
-skill uses [glci](https://gitlab.com/gitlab-org/ci-cd/runner-tools/glci)
-for local verification and offers `glab ci lint` as a fallback.
+Use the [official GitLab CLI skill](https://docs.gitlab.com/cli/skills/install/)
+in each GitLab repository that needs it. Run `glab skills get glab` to inspect
+the skill shipped with the active CLI, or `glab skills install glab` for a new
+project installation. Check for an existing skill first. After a CLI change,
+compare against the new bundled file. The [update command](https://docs.gitlab.com/cli/skills/update/)
+can also overwrite the user-level copy.
 
-Sync and validate from the marketplace repository root:
+This plugin supplies [gitlab-ci-skill](skills/gitlab-ci-skill/SKILL.md) for
+pipeline authoring and diagnosis. For project-only use, disable the plugin
+entry for this skill and install the skill directory under `.agents/skills/`
+in the target repository. Standalone installations use `$gitlab-ci-skill`
+in place of the plugin-qualified name in the suggested prompt.
+Codex stops discovery at nested repository roots.
+Use a locally ignored link per checkout when sharing a managed copy. Keep
+one active provider per skill name.
 
-```sh
-mise run --raw sync:glab -- --check
-mise run --raw sync:gitlab-ci -- --check
-```
+Run `mise run --raw gitlab-test` to exercise the verification script and
+discovery. Integration tests use installed tools when available and report
+skips. Set `GLAB_BIN` and `GLCI_BIN` to test specific executable paths.
+The tests use synthetic repositories and never submit a pipeline.
 
-Both tasks default to the exact upstream commit recorded in their skill.
-Run without `--check` to regenerate the bundled files. Pass `--ref <revision>`
-to select a new commit or tag and review the diff before release. For `glab`,
-choose the revision corresponding to the CLI release you intend to support.
-Use `--checkout <path>` to use a Git checkout containing the revision offline.
-
-The synchronizer preserves the maintained [glab entrypoint](skills/glab/SKILL.md)
-and regenerates its five references. It copies the official CI verification script
-and documentation, with the create-pipeline and add-job workflows in separate files.
+The [GitLab CI Skill upstream revision](https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill/-/tree/c3fb60fa982cf5db3510b8b65300a0f23a3c6e34)
+supplies the MIT license, both shell scripts in `scripts/` and
+`tests/verify-auto.sh`. Update these together after reviewing the diff.
+The entrypoint, references and Python tests are maintained here.
