@@ -6,11 +6,18 @@ node = "lts"
 pnpm = "latest"
 "npm:oxfmt" = "latest"
 ruff = "latest"
+rumdl = "latest"
+betterleaks = "1.10.1"
 
 [tasks.oxfmt]
 run = "oxfmt"
 
+[tasks.docs-check]
+description = "Check Markdown structure, local links and anchors offline"
+run = "rumdl check --no-cache --deny-config-warnings ."
+
 [tasks.check]
+depends = ["docs-check", "privacy-check", "privacy-test"]
 run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
 
 [tasks.fix]
@@ -26,10 +33,29 @@ run = "ruff format ."
 description = "Sync the Playwright CLI skill from Microsoft's Git repository"
 run = "python3 -B plugins/engineering-skills/scripts/sync_playwright_cli.py"
 
-[tasks."sync:glab"]
-description = "Sync the bundled GitLab CLI skill and split its references"
-run = "python3 -B plugins/engineering-skills/scripts/sync_gitlab_skills.py glab"
+[tasks.gitlab-test]
+description = "Test GitLab CI validation and repository-scoped skill discovery"
+run = [
+  "bash plugins/engineering-skills/skills/gitlab-ci-skill/tests/verify-auto.sh",
+  "python3 -B plugins/engineering-skills/skills/gitlab-ci-skill/tests/test_gitlab.py",
+]
 
-[tasks."sync:gitlab-ci"]
-description = "Sync the official GitLab CI skill and split its workflows"
-run = "python3 -B plugins/engineering-skills/scripts/sync_gitlab_skills.py gitlab-ci-skill"
+[tasks.privacy-check]
+description = "Scan publishable files for secrets and private information"
+run = "python3 -B scripts/privacy.py"
+
+[tasks.privacy-test]
+description = "Test privacy checks with synthetic data and local Git remotes"
+run = "python3 -B scripts/test_privacy.py"
+
+[tasks.privacy-install]
+description = "Enable the local Git pre-push check for this clone"
+run = "python3 -B scripts/privacy.py --install"
+
+[tasks.web-test]
+description = "Check Modern Web Guidance behavior with the installed CLI"
+run = "python3 -B plugins/engineering-skills/skills/modern-web-guidance/tests/test_modern_web_guidance.py"
+
+[tasks.plugin-test]
+description = "Verify Codex plugin discovery and explicit invocation in a temporary home"
+run = "python3 -B scripts/test_plugin_invocations.py"

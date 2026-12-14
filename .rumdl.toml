@@ -1,0 +1,15 @@
+[global]
+# Oxfmt owns line wrapping and list spacing.
+disable = ["MD013", "MD076"]
+
+# Keep upstream exclusions aligned with .oxfmtrc.json.
+exclude = [
+  "plugins/engineering-skills/skills/browser-harness/references/interaction-skills/**",
+  "plugins/engineering-skills/skills/playwright-cli/references/**",
+  "plugins/engineering-skills/skills/test-engineering/assets/vitest/shared/**",
+  "plugins/engineering-skills/skills/test-engineering/assets/vitest/v*/**",
+]
+
+[per-file-ignores]
+# Imported Odoo guidelines use a top-level heading for each topic.
+"plugins/odoo-skills/skills/*/guidelines/*.md" = ["MD025"]

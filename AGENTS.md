@@ -14,6 +14,8 @@ Repository tree:
 ├── mise.toml
 ├── .oxfmtrc.json
 ├── .gitignore
+├── scripts/  # publication checks and tests
+├── standalone/  # optional skills installed independently
 ├── plugins/
 │   ├── engineering-skills/
 │   └── odoo-skills/
@@ -23,6 +25,11 @@ Repository tree:
 ```
 
 `backup/` is intentionally local-only and ignored by Git. Do not place publishable skill content there.
+Treat every tracked file, including tests and examples, as public. Use
+synthetic fixtures and reserved example domains. Keep personal preferences,
+account details, machine names, private endpoints, installation paths and
+deployment settings in local configuration outside the repository.
+
 Only packages listed in the marketplace manifest are offered for installation through Codex.
 
 ## Build, Test, and Development Commands
@@ -57,17 +64,21 @@ Run skill-specific commands from the relevant skill directory when examples in `
 
 ## Coding Style & Naming Conventions
 
-Use Markdown for documentation and keep instructions concise, imperative, and task-focused. Prefer ASCII unless the file already uses another language or character set. Name skills with kebab-case directories such as `version-first-grounding`. Keep supporting paths predictable: `agents/openai.yaml`, `assets/templates/`, `references/`.
+Use Markdown for documentation and keep instructions concise, imperative, and task-focused. Prefer ASCII unless the file already uses another language or character set. Name skills with kebab-case directories such as `doc-grounding`. Keep supporting paths predictable: `agents/openai.yaml`, `assets/templates/`, `references/`.
 
 Repository formatting is managed by `oxfmt` and Python formatting by `ruff format`. When adding tooling, declare it in `mise.toml`; use `node = "lts"` and `pnpm = "latest"` for npm-backed `mise` tools, and prefer `latest` unless the repository intentionally pins otherwise.
 Keep this `AGENTS.md` in sync with the actual repository state and with durable user preferences, recommendations, and workflow instructions that should continue to guide future work in this repo.
 
 ## Testing Guidelines
 
-This repository does not currently have a conventional automated test suite. Validate changes by:
+Use `mise run --raw privacy-install` once per clone to enable the pre-push
+check. Keep private patterns in the ignored `.privacy.local.toml`. Use
+synthetic data for regression tests. Follow the [privacy guide](README.md#privacy-before-publication).
+
+Validate changes by:
 
 - running `mise run --raw check`
-- checking Markdown for broken relative paths when editing docs or skills
+- using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync between `.rumdl.toml` and `.oxfmtrc.json`
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples
 - running the affected skill's tests and an installed skill validator when available
