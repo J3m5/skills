@@ -1,7 +1,0 @@
-interface:
-  display_name: "Versions and Documentation"
-  short_description: "Check compatibility and maintain versioned documentation."
-  default_prompt: "Use $engineering-skills:doc-grounding to check why the deployed API behaves differently from the local version."
-
-policy:
-  allow_implicit_invocation: true

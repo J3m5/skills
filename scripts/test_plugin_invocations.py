@@ -1,19 +1,35 @@
-"""Test the installed marketplace plugin, using only an isolated local Responses stub."""
+"""Test the installed marketplace plugins, using only an isolated local Responses stub."""
 
 import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import yaml
+
 REPO = Path(__file__).resolve().parents[1]
-PLUGIN = "engineering-skills"
-EXPLICIT = {"modern-web-guidance"}
+EXPECTED = {
+    "git": ["git-core"],
+    "github": ["gh"],
+    "gitlab": ["glab", "gitlab-ci"],
+    "docs": ["doc-grounding", "documentation-policy"],
+    "auth": ["interactive-authentication"],
+    "testing": ["test-engineering"],
+    "tooling": ["mise", "hk"],
+    "browser": ["browser-harness", "playwright-cli"],
+    "web": ["modern-web-guidance"],
+    "validation": ["valibot"],
+    "writing": ["write-and-publish"],
+    "odoo": ["odoo-guidelines", "odoo-review", "odoo-security", "odoo-web-guidelines"],
+}
+EXPLICIT = {"web:modern-web-guidance"}
 
 
 class LocalModel(BaseHTTPRequestHandler):
@@ -69,14 +85,19 @@ class PluginTests(unittest.TestCase):
             "TMPDIR": str(home),
         }
         cls.codex("plugin", "marketplace", "add", str(REPO))
-        installed = json.loads(
-            cls.codex("plugin", "add", PLUGIN + "@j3m5-skills", "--json")
-        )
-        cls.path = Path(installed["installedPath"])
-        cls.bodies = {
-            f.parent.name: f.read_text().split("---\n", 2)[-1].strip()[:90]
-            for f in (REPO / "plugins" / PLUGIN / "skills").glob("*/SKILL.md")
-        }
+        cls.env["PATH"] = os.pathsep.join([str(Path(cls.cli).parent), os.defpath])
+        cls.install(*EXPECTED)
+        cls.paths = {}
+        cls.bodies = {}
+        for plugin, names in EXPECTED.items():
+            source = REPO / "plugins" / plugin
+            version = json.loads((source / "plugin.json").read_text())["version"]
+            installed = home / ".codex/plugins/cache/j3m5-skills" / plugin / version
+            for name in names:
+                key = f"{plugin}:{name}"
+                cls.paths[key] = installed / "skills" / name
+                file = source / "skills" / name / "SKILL.md"
+                cls.bodies[key] = file.read_text().split("---\n", 2)[-1].strip()[:90]
         cls.stub = ThreadingHTTPServer(("127.0.0.1", 0), LocalModel)
         cls.stub.inputs = []
         cls.addClassCleanup(cls.stub.server_close)
@@ -122,71 +143,118 @@ class PluginTests(unittest.TestCase):
         ]
         return "\n".join(texts)
 
-    def test_catalog(self):
-        self.assertEqual(
-            {p.parent.name for p in (self.path / "skills").glob("*/SKILL.md")},
-            set(self.bodies),
+    @classmethod
+    def install(cls, *names):
+        return subprocess.check_output(
+            [
+                sys.executable,
+                "-B",
+                str(REPO / "scripts/plugins.py"),
+                "install",
+                "--apply",
+                *names,
+            ],
+            cwd=cls.project,
+            env=cls.env,
+            stderr=subprocess.PIPE,
+            timeout=60,
+            text=True,
         )
-        prompt = self.invoke("Build a confirmation dialog")
+
+    def catalog(self, cwd):
+        prompt = self.invoke("Check this project", cwd=cwd)
         self.assertEqual(self.loaded, [])
-        names = re.findall(
-            r"^- engineering-skills:([^:]+): \(file:", prompt, re.MULTILINE
+        return re.findall(r"^- ([\w-]+:[\w-]+): \(file:", prompt, re.MULTILINE)
+
+    def test_catalog(self):
+        for plugin, names in EXPECTED.items():
+            with self.subTest(plugin=plugin):
+                folder = self.paths[f"{plugin}:{names[0]}"].parent
+                self.assertCountEqual(
+                    [p.parent.name for p in folder.glob("*/SKILL.md")], names
+                )
+        self.assertCountEqual(self.catalog(self.project), self.bodies.keys() - EXPLICIT)
+        self.assertLessEqual(
+            len((self.paths["gitlab:glab"] / "SKILL.md").read_text().split()), 150
         )
-        self.assertCountEqual(names, set(self.bodies) - EXPLICIT)
 
     def test_explicit_invocations(self):
-        for name in sorted(self.bodies):
-            with self.subTest(skill=name):
-                config = self.path / "skills" / name / "agents/openai.yaml"
-                prompt = f"${PLUGIN}:{name} Check this example"
-                if config.exists():
-                    match = re.search(
-                        r"^  default_prompt: (.+)$", config.read_text(), re.MULTILINE
+        for key, path in self.paths.items():
+            with self.subTest(skill=key):
+                prompt = f"${key} Check this example"
+                interface = path / "agents/openai.yaml"
+                if interface.exists():
+                    prompt = (
+                        yaml.safe_load(interface.read_text())
+                        .get("interface", {})
+                        .get("default_prompt", prompt)
                     )
-                    if match:
-                        prompt = match[1].strip('"')
                 self.invoke(prompt)
-                self.assertEqual(self.loaded, [name])
+                self.assertEqual(self.loaded, [key])
 
     def test_picker(self):
-        for name in sorted(EXPLICIT):
-            with self.subTest(skill=name):
-                path = self.path / "skills" / name / "SKILL.md"
-                self.invoke(f"[${name}]({path})")
-                self.assertEqual(self.loaded, [name])
+        for key in EXPLICIT:
+            path = self.paths[key] / "SKILL.md"
+            self.invoke(f"[${path.parent.name}]({path})")
+            self.assertEqual(self.loaded, [key])
 
-    def test_glab_catalog(self):
-        skill = self.path / "skills/glab/SKILL.md"
-        self.assertLessEqual(len(skill.read_text().split()), 150)
-        prompt = self.invoke("Inspect merge request !42")
-        self.assertIn(f"- {PLUGIN}:glab: (file:", prompt)
-        self.assertEqual(self.loaded, [])
-        self.invoke(f"${PLUGIN}:glab Inspect merge request !42")
-        self.assertEqual(self.loaded, ["glab"])
-
-    def test_project_only_glab(self):
+    def test_project_activation(self):
         config = Path(self.env["CODEX_HOME"]) / "config.toml"
         original = config.read_text()
         self.addCleanup(config.write_text, original)
-        config.write_text(
-            original + f'\n[[skills.config]]\nname = "{PLUGIN}:glab"\nenabled = false\n'
-        )
+        scoped = {"github", "gitlab", "validation", "odoo"}
+        profile = original
+        for name in scoped:
+            section = f'[plugins."{name}@j3m5-skills"]\n'
+            self.assertIn(section + "enabled = true", profile)
+            profile = profile.replace(
+                section + "enabled = true", section + "enabled = false"
+            )
         with tempfile.TemporaryDirectory(dir=self.env["HOME"]) as tmp:
-            project = Path(tmp) / "gitlab"
-            skills = project / ".agents/skills"
-            skills.mkdir(parents=True)
-            (skills / "glab").symlink_to(REPO / "plugins" / PLUGIN / "skills/glab")
-            for cwd in (project, self.project):
-                with self.subTest(cwd=cwd):
-                    prompt = self.invoke("Check this project", cwd=cwd)
-                    self.assertNotIn(f"- {PLUGIN}:glab:", prompt)
-                    self.assertIn(f"- {PLUGIN}:git-core:", prompt)
-                    self.assertEqual(
-                        prompt.count("- glab: (file:"), int(cwd == project)
+            gitlab = Path(tmp) / "gitlab"
+            child = gitlab / "app"
+            src = gitlab / "src"
+            src.mkdir(parents=True)
+            github = Path(tmp) / "github"
+            untrusted = Path(tmp) / "untrusted"
+            cases = [
+                (gitlab, ["gitlab", "validation"], "trusted"),
+                (child, [], "trusted"),
+                (github, ["github", "odoo"], "trusted"),
+                (untrusted, ["gitlab"], "untrusted"),
+            ]
+            for repo, enabled, trust in cases:
+                subprocess.run(
+                    ["git", "init", "-q", str(repo)], check=True, env=self.env
+                )
+                profile += f'\n[projects."{repo}"]\ntrust_level = "{trust}"\n'
+                (repo / ".codex").mkdir()
+                (repo / ".codex/config.toml").write_text(
+                    "".join(
+                        f'[plugins."{name}@j3m5-skills"]\nenabled = true\n'
+                        for name in enabled
                     )
-                    self.assertEqual(self.loaded, [])
-            self.invoke("$glab Inspect merge request !42", cwd=project)
-            self.assertEqual(self.loaded, ["glab"])
+                )
+            config.write_text(profile)
+            self.install("github", "gitlab")
+            self.assertEqual(config.read_text(), profile)
+            for cwd, enabled in [
+                (gitlab, {"gitlab", "validation"}),
+                (src, {"gitlab", "validation"}),
+                (github, {"github", "odoo"}),
+                (child, set()),
+                (untrusted, set()),
+                (self.project, set()),
+            ]:
+                with self.subTest(cwd=cwd):
+                    expected = [
+                        key
+                        for key in self.bodies.keys() - EXPLICIT
+                        if key.split(":")[0] not in scoped - enabled
+                    ]
+                    self.assertCountEqual(self.catalog(cwd), expected)
+            self.invoke("$gitlab:glab Inspect merge request !42", cwd=gitlab)
+            self.assertEqual(self.loaded, ["gitlab:glab"])
 
 
 if __name__ == "__main__":

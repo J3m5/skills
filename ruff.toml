@@ -1,8 +1,8 @@
 [format]
 # Keep imported skill documentation byte-for-byte identical to upstream.
 exclude = [
-  "plugins/odoo-skills/skills/**/*.md",
-  "plugins/engineering-skills/skills/browser-harness/references/interaction-skills/**",
-  "plugins/engineering-skills/skills/playwright-cli/SKILL.md",
-  "plugins/engineering-skills/skills/playwright-cli/references/**",
+  "plugins/odoo/skills/**/*.md",
+  "plugins/browser/skills/browser-harness/references/interaction-skills/**",
+  "plugins/browser/skills/playwright-cli/SKILL.md",
+  "plugins/browser/skills/playwright-cli/references/**",
 ]

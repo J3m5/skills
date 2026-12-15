@@ -1,4 +1,0 @@
-interface:
-  display_name: "Test Engineering"
-  short_description: "Design regression tests and audit what assertions detect."
-  default_prompt: "Use $engineering-skills:test-engineering to check which realistic failures these tests would miss."

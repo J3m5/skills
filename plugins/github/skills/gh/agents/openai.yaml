@@ -1,0 +1,7 @@
+interface:
+  display_name: "GitHub"
+  short_description: "Work with GitHub issues, PRs, Actions and releases using gh."
+  default_prompt: "Use $github:gh to diagnose failing checks on the current branch's pull request."
+
+policy:
+  allow_implicit_invocation: true

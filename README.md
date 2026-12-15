@@ -1,76 +1,122 @@
 # Agent Skills
 
-This repository publishes reusable Agent Skills through a Codex marketplace.
+The `j3m5-skills` marketplace contains 12 independently installable plugins.
+Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
+remains a standalone skill.
 
-Skills are self-contained folders with instructions, scripts, and supporting assets that help agents execute recurring tasks consistently.
+## Plugins
+
+| Plugin                                                          | Skills in Codex                                                                              |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [git](plugins/git/skills/git-core/SKILL.md)                     | `git:git-core`                                                                               |
+| [github](plugins/github/skills/gh/SKILL.md)                     | `github:gh`                                                                                  |
+| [gitlab](plugins/gitlab/README.md)                              | `gitlab:glab`, `gitlab:gitlab-ci`                                                            |
+| [docs](plugins/docs/skills/)                                    | `docs:doc-grounding`, `docs:documentation-policy`                                            |
+| [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                   |
+| [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                            |
+| [tooling](plugins/tooling/skills/)                              | `tooling:mise`, `tooling:hk`                                                                 |
+| [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                          |
+| [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                         |
+| [validation](plugins/validation/skills/valibot/SKILL.md)        | `validation:valibot`                                                                         |
+| [writing](plugins/writing/skills/write-and-publish/SKILL.md)    | `writing:write-and-publish`                                                                  |
+| [odoo](plugins/odoo/README.md)                                  | `odoo:odoo-guidelines`, `odoo:odoo-web-guidelines`, `odoo:odoo-review`, `odoo:odoo-security` |
 
 ## Install in Codex
 
-Add the marketplace once, then install either plugin or both.
+Add the marketplace once per profile, then choose plugins. For an
+unpublished checkout, use `mise run --raw plugins:test` to try it in a
+temporary profile without changing your installation.
 
 ```bash
 codex plugin marketplace add J3m5/skills
-codex plugin add engineering-skills@j3m5-skills
-codex plugin add odoo-skills@j3m5-skills
+codex plugin add git@j3m5-skills
+codex plugin add gitlab@j3m5-skills
 ```
 
-Open a new Codex session to use the skills. Use `codex plugin marketplace upgrade j3m5-skills` to refresh an existing installation from GitHub.
+For an existing Git marketplace, refresh it with
+`codex plugin marketplace upgrade j3m5-skills`. Review the [migration](#migration)
+when upgrading from Engineering Skills or Odoo Skills.
 
-Version 0.4.0 includes Playwright CLI and Browser Harness. After updating,
-remove the former standalone plugins if you previously installed them:
+From this repository, preview a batch or install the missing plugins from
+the configured marketplace. The installer checks all names before the
+first install, skips existing plugins even when disabled and stops on
+the first CLI failure. Rerun after correcting the error.
 
 ```bash
-codex plugin remove playwright-cli@j3m5-skills
-codex plugin remove browser-harness@j3m5-skills
+mise run --raw plugins:install -- git docs gitlab
+mise run --raw plugins:install -- --apply git docs gitlab
 ```
 
-## Odoo Skills
+## Project activation
 
-The [Odoo plugin](plugins/odoo-skills/README.md) groups addon and web guidelines,
-code review and access control guidance. It includes Odoo 19 adaptations and
-links to the pinned upstream skills for Odoo 20.
+Install a plugin once in the profile. To limit it to selected projects,
+set its entry in the user profile's `config.toml` to disabled. Edit existing
+tables in place to avoid duplicate TOML keys.
 
-## Engineering Skills
+```toml
+[plugins."gitlab@j3m5-skills"]
+enabled = false
+```
 
-[Engineering Skills 0.8.1](plugins/engineering-skills/CHANGELOG.md#081) includes
-15 skills. This update clarifies when to use Valibot for type narrowing and parsing.
+Enable it in the trusted project's `.codex/config.toml`.
 
-| Area                             | Skills                                  |
-| -------------------------------- | --------------------------------------- |
-| Version control                  | `git-core`, `github`, `glab`, `hk`      |
-| Documentation and version checks | `documentation-policy`, `doc-grounding` |
-| Tooling and authentication       | `mise`, `interactive-authentication`    |
-| Automated testing                | `test-engineering`                      |
-| TypeScript data validation       | `valibot`                               |
-| Continuous integration           | `gitlab-ci-skill`                       |
-| Browser automation               | `playwright-cli`, `browser-harness`     |
-| Web platform guidance            | `modern-web-guidance`                   |
-| Collaboration and publishing     | `write-and-publish`                     |
+```toml
+[plugins."gitlab@j3m5-skills"]
+enabled = true
+```
 
-Browser automation requires the corresponding Playwright CLI or Browser Harness
-executable. See the [plugin guide](./plugins/engineering-skills/README.md) for
-setup and how to refresh the bundled skills.
+Start a new session in that project. Its ordinary subdirectories inherit
+the setting. A nested Git repository opened separately has its own
+configuration boundary. Codex does not select a plugin based on the remote.
+For explicit invocation, use a qualified name such as `$gitlab:glab`.
 
-See [GitLab CLI and CI](plugins/engineering-skills/README.md#gitlab-cli-and-ci)
-to limit discovery to selected GitLab projects.
+## Migration
 
-## Standalone skills
+- Select replacements for `engineering-skills` from the [table](#plugins).
+  The former GitHub skill becomes `github:gh` and the former GitLab CI skill
+  becomes `gitlab:gitlab-ci`. Replace the namespace for the remaining skills.
+  The four skills from `odoo-skills` move together to `odoo`.
+- Update saved prompts, profile rules, project instructions, plugin settings
+  and any pinned paths. Old plugin IDs and individual disable rules do not
+  automatically transfer. Check links to old checkout paths **before**
+  updating a checkout used for standalone skills.
+- Back up the profile and project settings, the marketplace revision and
+  any local links. Refresh the marketplace and install the selected plugins.
+  Keep the old caches until you have tested the replacement. On Codex CLI
+  0.177.3, a retired ID can disappear from `codex plugin list` while its
+  skills remain active in new sessions.
+- Set the old plugins to `enabled = false` in the profile. Apply project
+  overrides and set aside redundant links after checking for local edits.
+  Check the actual catalog in a new session at each project root and in
+  an unrelated repository. Each skill should appear once where needed.
+- To roll back before retiring the caches, disable the new IDs and restore
+  the old plugin settings, project overrides and links. Verify the original
+  catalog. After accepting the migration, remove retired IDs explicitly
+  with `codex plugin remove` using the full `name@marketplace` selector.
+  The batch installer never removes plugins or links.
 
-[Browse](standalone/browse/SKILL.md) works with an existing Anomaly Browse
-MCP connection. Install it separately on clients that use Browse. Configure
-the relay in the client environment. The shared plugin does not include it.
+See the [release notes](CHANGELOG.md) for previous changes.
 
-## Package a skill
+To rehearse the transition, run `mise run --raw plugins:migration-test`
+from a clone containing the 0.7.0 and 0.8.1 commits. It creates local Git
+origins and temporary profiles and exercises upgrade, rollback and removal.
 
-Add packaged skills under `plugins/<plugin-name>/skills/<skill-name>/`
-with a `SKILL.md` and any resources they use. The [marketplace
-manifest](./.agents/plugins/marketplace.json) lists the plugin.
+## Development
 
-## Tooling
+The [marketplace manifest](.agents/plugins/marketplace.json) lists each
+`plugins/<name>/plugin.json`. Keep skill directories self-contained under
+`plugins/<name>/skills/`. Update the catalog tests when changing the inventory.
 
-These skills rely on [`mise`](https://mise.jdx.dev) to provision the command-line tools they use.
-The repository includes a root [`mise.toml`](./mise.toml) so the required toolchain can be installed consistently.
-Source code for `mise` is available at <https://github.com/jdx/mise>.
+Install the repository tools with [mise](https://mise.jdx.dev) and
+`mise install`. The plugin tasks use uv to provide PyYAML in isolation.
+
+| Task                                                | Coverage                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `mise run --raw check`                              | Formatting, Markdown, privacy and marketplace validation                                                   |
+| `mise run --raw plugins:check`                      | Manifest consistency, skill names, metadata, references and regression tests                               |
+| `mise run --raw plugins:test` (alias `plugin-test`) | Local installation, catalog, explicit invocation and project overrides with Codex CLI and a loopback model |
+| `mise run --raw gitlab-test`                        | GitLab CLI and pipeline validation                                                                         |
+| `mise run --raw web-test`                           | Modern Web Guidance CLI                                                                                    |
 
 ### Privacy before publication
 

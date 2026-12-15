@@ -2,7 +2,12 @@
 
 ## Project Structure & Module Organization
 
-This repository packages Agent Skills for reuse. The Codex marketplace at `.agents/plugins/marketplace.json` publishes `engineering-skills` and `odoo-skills`. Put skills in `plugins/<plugin-name>/skills/<skill-name>/`. Each skill should be self-contained and centered on a `SKILL.md`, with supporting material in `agents/`, `assets/`, and `references/` as needed. Follow the [Engineering Skills](plugins/engineering-skills/README.md) or [Odoo Skills](plugins/odoo-skills/README.md) guide when updating bundled upstream material.
+This repository publishes independently versioned plugins in the
+[Codex marketplace](.agents/plugins/marketplace.json). Keep plugin names,
+their local paths and the [inventory](README.md#plugins) aligned. Each
+skill belongs under `plugins/<plugin-name>/skills/<skill-name>/`. Preserve
+the [browser](plugins/browser/README.md), [GitLab](plugins/gitlab/README.md)
+and [Odoo](plugins/odoo/README.md) source and licensing instructions.
 
 Repository tree:
 
@@ -17,8 +22,7 @@ Repository tree:
 ├── scripts/  # publication checks and tests
 ├── standalone/  # optional skills installed independently
 ├── plugins/
-│   ├── engineering-skills/
-│   └── odoo-skills/
+│   └── <plugin-name>/  # plugin.json, skills and supporting files
 ├── docs/
 │   └── agentsskills/   # local upstream reference clone, ignored by Git
 └── backup/
@@ -77,7 +81,8 @@ synthetic data for regression tests. Follow the [privacy guide](README.md#privac
 
 Validate changes by:
 
-- running `mise run --raw check`
+- running `mise run --raw check` (includes `plugins:check`)
+- running `mise run --raw plugin-test` after packaging changes in an isolated Codex profile
 - using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync between `.rumdl.toml` and `.oxfmtrc.json`
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples

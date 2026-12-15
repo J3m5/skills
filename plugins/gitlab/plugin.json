@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gitlab",
+  "version": "0.1.0",
+  "description": "Manage GitLab projects and merge requests with glab and troubleshoot CI/CD pipelines.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GitLab"
+      }
+    }
+  }
+}

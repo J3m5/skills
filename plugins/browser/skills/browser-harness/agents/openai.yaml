@@ -1,0 +1,7 @@
+interface:
+  display_name: Browser Harness
+  short_description: Control local Chrome or Chromium on Linux
+  default_prompt: Use $browser:browser-harness to interact with the intended local browser tab.
+
+policy:
+  allow_implicit_invocation: true

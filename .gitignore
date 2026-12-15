@@ -1,5 +1,5 @@
 /backup/
 /docs/agentsskills/
 /node_modules/
-/plugins/engineering-skills/.playwright-cli-sync/
+/plugins/browser/.playwright-cli-sync/
 /.privacy.local.toml

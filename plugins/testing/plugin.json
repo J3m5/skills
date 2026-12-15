@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "testing",
+  "version": "0.1.0",
+  "description": "Design tests, diagnose failures and check the behavior of test doubles.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Testing"
+      }
+    }
+  }
+}

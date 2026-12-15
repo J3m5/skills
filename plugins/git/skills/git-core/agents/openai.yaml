@@ -1,0 +1,7 @@
+interface:
+  display_name: "Git Core"
+  short_description: "Manage local Git changes, worktrees and dependent branches"
+  default_prompt: "Use $git:git-core to commit the staged changes while preserving my unstaged edits."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "validation",
+  "version": "0.1.0",
+  "description": "Validate TypeScript data and narrow types with Valibot.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Data validation"
+      }
+    }
+  }
+}

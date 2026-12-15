@@ -1,0 +1,7 @@
+interface:
+  display_name: "GitLab CI"
+  short_description: "Design, validate and debug GitLab CI/CD pipelines"
+  default_prompt: "Use $gitlab:gitlab-ci to check which jobs run for this merge request."
+
+policy:
+  allow_implicit_invocation: true

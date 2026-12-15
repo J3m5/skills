@@ -1,0 +1,4 @@
+interface:
+  display_name: "hk integration"
+  short_description: "Resolve hk staging, launcher, Pkl and CI issues"
+  default_prompt: "Use $tooling:hk to explain why our pre-commit hook behaves differently from CI."

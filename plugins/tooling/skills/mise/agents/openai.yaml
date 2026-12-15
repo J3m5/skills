@@ -1,0 +1,4 @@
+interface:
+  display_name: "mise"
+  short_description: "Diagnose tool selection, environments and mise tasks"
+  default_prompt: "Use $tooling:mise to find why this project runs a different tool version in CI."

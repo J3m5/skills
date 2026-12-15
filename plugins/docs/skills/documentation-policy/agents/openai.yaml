@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentation Policy"
+  short_description: "Audit repository docs, ownership and AGENTS.md rules."
+  default_prompt: "Use $docs:documentation-policy to review which repository instructions belong in AGENTS.md."

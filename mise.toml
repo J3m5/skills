@@ -2,6 +2,7 @@
 npm.package_manager = "pnpm"
 
 [tools]
+uv = "latest"
 node = "lts"
 pnpm = "latest"
 "npm:oxfmt" = "latest"
@@ -17,7 +18,7 @@ description = "Check Markdown structure, local links and anchors offline"
 run = "rumdl check --no-cache --deny-config-warnings ."
 
 [tasks.check]
-depends = ["docs-check", "privacy-check", "privacy-test"]
+depends = ["docs-check", "privacy-check", "privacy-test", "plugins:check"]
 run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
 
 [tasks.fix]
@@ -31,14 +32,14 @@ run = "ruff format ."
 
 [tasks."sync:playwright-cli"]
 description = "Sync the Playwright CLI skill from Microsoft's Git repository"
-run = "python3 -B plugins/engineering-skills/scripts/sync_playwright_cli.py"
+run = "python3 -B plugins/browser/scripts/sync_playwright_cli.py"
 
 [tasks.gitlab-test]
 description = "Test GitLab CLI behavior, CI validation and project discovery"
 run = [
   "python3 -B scripts/test_glab.py",
-  "bash plugins/engineering-skills/skills/gitlab-ci-skill/tests/verify-auto.sh",
-  "python3 -B plugins/engineering-skills/skills/gitlab-ci-skill/tests/test_gitlab.py",
+  "bash plugins/gitlab/skills/gitlab-ci/tests/verify-auto.sh",
+  "python3 -B plugins/gitlab/skills/gitlab-ci/tests/test_gitlab.py",
 ]
 
 [tasks.privacy-check]
@@ -55,8 +56,25 @@ run = "python3 -B scripts/privacy.py --install"
 
 [tasks.web-test]
 description = "Check Modern Web Guidance behavior with the installed CLI"
-run = "python3 -B plugins/engineering-skills/skills/modern-web-guidance/tests/test_modern_web_guidance.py"
+run = "python3 -B plugins/web/skills/modern-web-guidance/tests/test_modern_web_guidance.py"
 
-[tasks.plugin-test]
-description = "Verify Codex plugin discovery and explicit invocation in a temporary home"
-run = "python3 -B scripts/test_plugin_invocations.py"
+[tasks."plugins:test"]
+alias = "plugin-test"
+description = "Verify installation, project isolation and invocation in a temporary Codex home"
+depends = ["plugins:check"]
+run = "uv run --with pyyaml python3 -B scripts/test_plugin_invocations.py"
+
+[tasks."plugins:check"]
+description = "Validate marketplace entries, namespaces, versions and skill references"
+run = [
+  "uv run --with pyyaml python3 -B scripts/plugins.py check",
+  "uv run --with pyyaml python3 -B scripts/test_plugins.py",
+]
+
+[tasks."plugins:install"]
+description = "Preview named plugins from the configured marketplace, or install missing ones with --apply"
+run = "uv run --with pyyaml python3 -B scripts/plugins.py install"
+
+[tasks."plugins:migration-test"]
+description = "Rehearse marketplace upgrades and rollback from 0.7.0 and 0.8.1 using local Git history"
+run = "python3 -B scripts/test_plugin_migration.py"

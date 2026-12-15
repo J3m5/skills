@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "docs",
+  "version": "0.1.0",
+  "description": "Verify technical claims and versions, maintain documentation mirrors and organize project guidance.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Documentation"
+      }
+    }
+  }
+}
