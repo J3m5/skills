@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGIN = "engineering-skills"
-EXPLICIT = "modern-web-guidance"
+EXPLICIT = {"modern-web-guidance"}
 
 
 class LocalModel(BaseHTTPRequestHandler):
@@ -83,10 +83,12 @@ class PluginTests(unittest.TestCase):
         threading.Thread(target=cls.stub.serve_forever, daemon=True).start()
         cls.addClassCleanup(cls.stub.shutdown)
 
-    def invoke(self, prompt):
+    def invoke(self, prompt, *, cwd=None):
         self.stub.inputs.clear()
         self.codex(
             "exec",
+            "--cd",
+            str(cwd or self.project),
             "--ephemeral",
             "--skip-git-repo-check",
             "-m",
@@ -130,7 +132,7 @@ class PluginTests(unittest.TestCase):
         names = re.findall(
             r"^- engineering-skills:([^:]+): \(file:", prompt, re.MULTILINE
         )
-        self.assertCountEqual(names, set(self.bodies) - {EXPLICIT})
+        self.assertCountEqual(names, set(self.bodies) - EXPLICIT)
 
     def test_explicit_invocations(self):
         for name in sorted(self.bodies):
@@ -146,10 +148,45 @@ class PluginTests(unittest.TestCase):
                 self.invoke(prompt)
                 self.assertEqual(self.loaded, [name])
 
-    def test_web_picker(self):
-        path = self.path / "skills" / EXPLICIT / "SKILL.md"
-        self.invoke(f"[${EXPLICIT}]({path})")
-        self.assertEqual(self.loaded, [EXPLICIT])
+    def test_picker(self):
+        for name in sorted(EXPLICIT):
+            with self.subTest(skill=name):
+                path = self.path / "skills" / name / "SKILL.md"
+                self.invoke(f"[${name}]({path})")
+                self.assertEqual(self.loaded, [name])
+
+    def test_glab_catalog(self):
+        skill = self.path / "skills/glab/SKILL.md"
+        self.assertLessEqual(len(skill.read_text().split()), 150)
+        prompt = self.invoke("Inspect merge request !42")
+        self.assertIn(f"- {PLUGIN}:glab: (file:", prompt)
+        self.assertEqual(self.loaded, [])
+        self.invoke(f"${PLUGIN}:glab Inspect merge request !42")
+        self.assertEqual(self.loaded, ["glab"])
+
+    def test_project_only_glab(self):
+        config = Path(self.env["CODEX_HOME"]) / "config.toml"
+        original = config.read_text()
+        self.addCleanup(config.write_text, original)
+        config.write_text(
+            original + f'\n[[skills.config]]\nname = "{PLUGIN}:glab"\nenabled = false\n'
+        )
+        with tempfile.TemporaryDirectory(dir=self.env["HOME"]) as tmp:
+            project = Path(tmp) / "gitlab"
+            skills = project / ".agents/skills"
+            skills.mkdir(parents=True)
+            (skills / "glab").symlink_to(REPO / "plugins" / PLUGIN / "skills/glab")
+            for cwd in (project, self.project):
+                with self.subTest(cwd=cwd):
+                    prompt = self.invoke("Check this project", cwd=cwd)
+                    self.assertNotIn(f"- {PLUGIN}:glab:", prompt)
+                    self.assertIn(f"- {PLUGIN}:git-core:", prompt)
+                    self.assertEqual(
+                        prompt.count("- glab: (file:"), int(cwd == project)
+                    )
+                    self.assertEqual(self.loaded, [])
+            self.invoke("$glab Inspect merge request !42", cwd=project)
+            self.assertEqual(self.loaded, ["glab"])
 
 
 if __name__ == "__main__":

@@ -32,13 +32,12 @@ links to the pinned upstream skills for Odoo 20.
 
 ## Engineering Skills
 
-[Engineering Skills 0.7.0](plugins/engineering-skills/CHANGELOG.md#070) includes
-13 skills. If you use explicit prompts or project-specific settings, review
-the renamed skills and the GitLab CLI migration before upgrading.
+[Engineering Skills 0.7.1](plugins/engineering-skills/CHANGELOG.md#071) includes
+14 skills. See the release notes for changes to GitLab CLI discovery.
 
 | Area                             | Skills                                  |
 | -------------------------------- | --------------------------------------- |
-| Version control                  | `git-core`, `github`, `hk`              |
+| Version control                  | `git-core`, `github`, `glab`, `hk`      |
 | Documentation and version checks | `documentation-policy`, `doc-grounding` |
 | Tooling and authentication       | `mise`, `interactive-authentication`    |
 | Automated testing                | `test-engineering`                      |
@@ -51,7 +50,8 @@ Browser automation requires the corresponding Playwright CLI or Browser Harness
 executable. See the [plugin guide](./plugins/engineering-skills/README.md) for
 setup and how to refresh the bundled skills.
 
-For GitLab CLI operations, use the [project-scoped skill bundled with glab](plugins/engineering-skills/README.md#gitlab-cli-and-ci).
+See [GitLab CLI and CI](plugins/engineering-skills/README.md#gitlab-cli-and-ci)
+to limit discovery to selected GitLab projects.
 
 ## Standalone skills
 

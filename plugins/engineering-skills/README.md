@@ -1,7 +1,7 @@
 # Engineering Skills
 
 See the [marketplace instructions](../../README.md) to install the plugin
-and the [0.7.0 migration notes](CHANGELOG.md#070) to update existing setups.
+and the [release notes](CHANGELOG.md#071) to update existing setups.
 
 For existing local Chromium tabs, use Browser Harness when native access is
 unavailable. Use Playwright for repeatable test workflows.
@@ -59,12 +59,23 @@ packaged skills with an isolated Codex CLI and a local model stub.
 
 ## GitLab CLI and CI
 
-Use the [official GitLab CLI skill](https://docs.gitlab.com/cli/skills/install/)
-in each GitLab repository that needs it. Run `glab skills get glab` to inspect
-the skill shipped with the active CLI, or `glab skills install glab` for a new
-project installation. Check for an existing skill first. After a CLI change,
-compare against the new bundled file. The [update command](https://docs.gitlab.com/cli/skills/update/)
-can also overwrite the user-level copy.
+The [GitLab CLI skill](skills/glab/SKILL.md) supports automatic discovery.
+The installed CLI provides the full reference via `glab skills get glab`.
+
+To make the skill available only in selected projects, disable its plugin
+entry in the user profile's `config.toml`. Update any existing rule in place.
+
+```toml
+[[skills.config]]
+name = "engineering-skills:glab"
+enabled = false
+```
+
+In each selected workspace, link `.agents/skills/glab` to the
+`plugins/engineering-skills/skills/glab` directory in a stable checkout
+of this repository. Keep the link locally ignored. New sessions started at
+that root can discover `glab` without a prompt mention. A nested Git
+repository opened separately has its own discovery boundary.
 
 This plugin supplies [gitlab-ci-skill](skills/gitlab-ci-skill/SKILL.md) for
 pipeline authoring and diagnosis. For project-only use, disable the plugin
@@ -75,10 +86,11 @@ Codex stops discovery at nested repository roots.
 Use a locally ignored link per checkout when sharing a managed copy. Keep
 one active provider per skill name.
 
-Run `mise run --raw gitlab-test` to exercise the verification script and
-discovery. Integration tests use installed tools when available and report
-skips. Set `GLAB_BIN` and `GLCI_BIN` to test specific executable paths.
-The tests use synthetic repositories and never submit a pipeline.
+Run `mise run --raw gitlab-test` for CLI behavior against a loopback API,
+CI validation and standalone CI skill discovery. Integration tests use
+installed tools when available and report skips. Set `GLAB_BIN` and
+`GLCI_BIN` to test specific executable paths. Run `mise run --raw plugin-test`
+to check the initial catalog, project isolation and explicit invocation.
 
 The [GitLab CI Skill upstream revision](https://gitlab.com/gitlab-org/ci-cd/gitlab-ci-skill/-/tree/c3fb60fa982cf5db3510b8b65300a0f23a3c6e34)
 supplies the MIT license, both shell scripts in `scripts/` and

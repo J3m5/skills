@@ -1,5 +1,13 @@
 # Engineering Skills release notes
 
+## 0.7.1
+
+The [GitLab CLI skill](README.md#gitlab-cli-and-ci) returns as a short guide
+with automatic discovery. For project-only use, disable the plugin entry
+and link the skill in each selected workspace. Check for local edits before
+replacing a project copy installed for 0.7.0.
+Pipeline work continues to use `gitlab-ci-skill`.
+
 ## 0.7.0
 
 ### Upgrading from 0.6.7

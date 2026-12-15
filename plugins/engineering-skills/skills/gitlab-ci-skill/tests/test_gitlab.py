@@ -24,7 +24,7 @@ def executable(name):
     return path
 
 
-CODEX, GLAB, GLCI = map(executable, ("codex", "glab", "glci"))
+CODEX, GLCI = map(executable, ("codex", "glci"))
 
 
 class GitLabTests(unittest.TestCase):
@@ -63,28 +63,23 @@ class GitLabTests(unittest.TestCase):
             if message.get("role") == "developer"
             for block in message.get("content", [])
             for line in block.get("text", "").splitlines()
-            if line.startswith(("- glab:", "- gitlab-ci-skill:"))
+            if line.startswith("- gitlab-ci-skill:")
         )
 
-    @unittest.skipUnless(CODEX and GLAB, "Codex and glab required")
+    @unittest.skipUnless(CODEX, "Codex required")
     def test_project_and_nested_checkout(self):
         skills = self.repo / ".agents/skills"
-        cli = skills / "glab"
-        cli.mkdir(parents=True)
-        native = self.call(GLAB, "skills", "get", "glab").stdout
-        (cli / "SKILL.md").write_text(native)
+        skills.mkdir(parents=True)
         (skills / SKILL.name).symlink_to(SKILL)
-        self.assertEqual(self.catalog(self.repo), [SKILL.name, "glab"])
+        self.assertEqual(self.catalog(self.repo), [SKILL.name])
         child = self.repo / "child"
         child.mkdir()
         self.call("git", "init", "-q", cwd=child)
         self.assertEqual(self.catalog(child), [])
         links = child / ".agents/skills"
         links.mkdir(parents=True)
-        (links / "glab").symlink_to(cli)
-        self.assertEqual(self.catalog(child), ["glab"])
         (links / SKILL.name).symlink_to(SKILL)
-        self.assertEqual(self.catalog(child), [SKILL.name, "glab"])
+        self.assertEqual(self.catalog(child), [SKILL.name])
 
     @unittest.skipUnless(GLCI, "glci required")
     def test_local_checks(self):
