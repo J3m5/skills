@@ -113,10 +113,10 @@
       "category": "Developer Tools"
     },
     {
-      "name": "validation",
+      "name": "valibot",
       "source": {
         "source": "local",
-        "path": "./plugins/validation"
+        "path": "./plugins/valibot"
       },
       "policy": {
         "installation": "AVAILABLE",

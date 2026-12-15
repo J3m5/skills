@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "validation",
+  "name": "valibot",
   "version": "0.1.0",
   "description": "Validate TypeScript data and narrow types with Valibot.",
   "author": {
@@ -10,7 +10,7 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Data validation"
+        "displayName": "Valibot"
       }
     }
   }

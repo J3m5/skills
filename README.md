@@ -17,7 +17,7 @@ remains a standalone skill.
 | [tooling](plugins/tooling/skills/)                              | `tooling:mise`, `tooling:hk`                                                                 |
 | [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                          |
 | [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                         |
-| [validation](plugins/validation/skills/valibot/SKILL.md)        | `validation:valibot`                                                                         |
+| [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                            |
 | [writing](plugins/writing/skills/write-and-publish/SKILL.md)    | `writing:write-and-publish`                                                                  |
 | [odoo](plugins/odoo/README.md)                                  | `odoo:odoo-guidelines`, `odoo:odoo-web-guidelines`, `odoo:odoo-review`, `odoo:odoo-security` |
 

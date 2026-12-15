@@ -18,14 +18,14 @@ The older entries below describe the former Engineering Skills plugin.
 
 ## 0.8.1
 
-The [Valibot skill](plugins/validation/skills/valibot/SKILL.md) distinguishes narrowing the
+The [Valibot skill](plugins/valibot/skills/valibot/SKILL.md) distinguishes narrowing the
 original input with `v.is` from obtaining parsed output or issues with
 `v.safeParse`. It also explains when a simple guard can exclude arrays
 without reading every value.
 
 ## 0.8.0
 
-The new [Valibot skill](plugins/validation/skills/valibot/SKILL.md) helps choose between a
+The new [Valibot skill](plugins/valibot/skills/valibot/SKILL.md) helps choose between a
 local type guard and a schema in packages that already use Valibot.
 It covers parsing external data and preserving unknown fields when editing
 and saving a document.

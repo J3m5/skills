@@ -25,7 +25,7 @@ EXPECTED = {
     "tooling": ["mise", "hk"],
     "browser": ["browser-harness", "playwright-cli"],
     "web": ["modern-web-guidance"],
-    "validation": ["valibot"],
+    "valibot": ["valibot"],
     "writing": ["write-and-publish"],
     "odoo": ["odoo-guidelines", "odoo-review", "odoo-security", "odoo-web-guidelines"],
 }
@@ -202,7 +202,7 @@ class PluginTests(unittest.TestCase):
         config = Path(self.env["CODEX_HOME"]) / "config.toml"
         original = config.read_text()
         self.addCleanup(config.write_text, original)
-        scoped = {"github", "gitlab", "validation", "odoo"}
+        scoped = {"github", "gitlab", "valibot", "odoo"}
         profile = original
         for name in scoped:
             section = f'[plugins."{name}@j3m5-skills"]\n'
@@ -216,10 +216,12 @@ class PluginTests(unittest.TestCase):
             src = gitlab / "src"
             src.mkdir(parents=True)
             github = Path(tmp) / "github"
+            standalone = Path(tmp) / "typescript"
             untrusted = Path(tmp) / "untrusted"
             cases = [
-                (gitlab, ["gitlab", "validation"], "trusted"),
+                (gitlab, ["gitlab", "valibot"], "trusted"),
                 (child, [], "trusted"),
+                (standalone, ["valibot"], "trusted"),
                 (github, ["github", "odoo"], "trusted"),
                 (untrusted, ["gitlab"], "untrusted"),
             ]
@@ -239,10 +241,11 @@ class PluginTests(unittest.TestCase):
             self.install("github", "gitlab")
             self.assertEqual(config.read_text(), profile)
             for cwd, enabled in [
-                (gitlab, {"gitlab", "validation"}),
-                (src, {"gitlab", "validation"}),
+                (gitlab, {"gitlab", "valibot"}),
+                (src, {"gitlab", "valibot"}),
                 (github, {"github", "odoo"}),
                 (child, set()),
+                (standalone, {"valibot"}),
                 (untrusted, set()),
                 (self.project, set()),
             ]:
@@ -253,6 +256,8 @@ class PluginTests(unittest.TestCase):
                         if key.split(":")[0] not in scoped - enabled
                     ]
                     self.assertCountEqual(self.catalog(cwd), expected)
+            self.invoke("$valibot:valibot Check the schema", cwd=standalone)
+            self.assertEqual(self.loaded, ["valibot:valibot"])
             self.invoke("$gitlab:glab Inspect merge request !42", cwd=gitlab)
             self.assertEqual(self.loaded, ["gitlab:glab"])
 
