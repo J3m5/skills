@@ -1,5 +1,12 @@
 # Engineering Skills release notes
 
+## 0.8.0
+
+The new [Valibot skill](skills/valibot/SKILL.md) helps choose between a
+local type guard and a schema in packages that already use Valibot.
+It covers parsing external data and preserving unknown fields when editing
+and saving a document.
+
 ## 0.7.1
 
 The [GitLab CLI skill](README.md#gitlab-cli-and-ci) returns as a short guide

@@ -1,7 +1,7 @@
 # Engineering Skills
 
 See the [marketplace instructions](../../README.md) to install the plugin
-and the [release notes](CHANGELOG.md#071) to update existing setups.
+and the [release notes](CHANGELOG.md#080) to update existing setups.
 
 For existing local Chromium tabs, use Browser Harness when native access is
 unavailable. Use Playwright for repeatable test workflows.

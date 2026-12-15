@@ -32,8 +32,8 @@ links to the pinned upstream skills for Odoo 20.
 
 ## Engineering Skills
 
-[Engineering Skills 0.7.1](plugins/engineering-skills/CHANGELOG.md#071) includes
-14 skills. See the release notes for changes to GitLab CLI discovery.
+[Engineering Skills 0.8.0](plugins/engineering-skills/CHANGELOG.md#080) includes
+15 skills, including guidance on parsing external data with Valibot.
 
 | Area                             | Skills                                  |
 | -------------------------------- | --------------------------------------- |
@@ -41,6 +41,7 @@ links to the pinned upstream skills for Odoo 20.
 | Documentation and version checks | `documentation-policy`, `doc-grounding` |
 | Tooling and authentication       | `mise`, `interactive-authentication`    |
 | Automated testing                | `test-engineering`                      |
+| TypeScript data validation       | `valibot`                               |
 | Continuous integration           | `gitlab-ci-skill`                       |
 | Browser automation               | `playwright-cli`, `browser-harness`     |
 | Web platform guidance            | `modern-web-guidance`                   |

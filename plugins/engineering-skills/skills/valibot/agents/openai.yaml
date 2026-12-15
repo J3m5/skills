@@ -1,0 +1,3 @@
+interface:
+  display_name: "Valibot"
+  short_description: "Choose between Valibot schemas and TypeScript guards"
