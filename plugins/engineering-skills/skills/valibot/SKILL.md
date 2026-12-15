@@ -5,17 +5,19 @@ description: Choose between Valibot schemas and TypeScript guards for external d
 
 # Valibot
 
-Check the target package's dependencies and existing parsers. Keep a guard
-like `isRecord` for a single property lookup or traversal of dynamic JSON.
+Reuse an existing schema with `v.is(schema, input)` to narrow the original
+input. Use `v.safeParse` when you need parsed output, including transformations,
+or validation issues.
 
-Prefer a schema when several checks jointly describe an API response,
-imported file or stored value. Reuse existing schemas, parse once where the
-data enters the application and infer the result type with `v.InferOutput`.
+Keep simple guards for distinct semantics or to avoid traversing an object.
+In Valibot 1.5.0, `v.record(v.string(), v.unknown())` accepts arrays and
+visits entries. An `isRecord` guard can exclude arrays without reading values.
 
-Validate only the fields you consume. If the application edits and saves the
-whole document, verify that unknown keys survive the round trip. A plain
-`v.object` drops them.
-Keep the original document or use a schema that preserves those keys.
+Prefer a schema when several checks describe one external structure. Parse
+once at the boundary and infer the output type with `v.InferOutput`.
 
-Use `v.safeParse` when callers need to handle invalid input locally.
+Validate only consumed fields. Plain `v.object` strips unknown keys from
+parsed output. When editing documents, keep the original or use a schema
+that preserves extra keys. Test the round trip.
+
 Keep business rules and authorization on the server.

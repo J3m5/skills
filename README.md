@@ -32,8 +32,8 @@ links to the pinned upstream skills for Odoo 20.
 
 ## Engineering Skills
 
-[Engineering Skills 0.8.0](plugins/engineering-skills/CHANGELOG.md#080) includes
-15 skills, including guidance on parsing external data with Valibot.
+[Engineering Skills 0.8.1](plugins/engineering-skills/CHANGELOG.md#081) includes
+15 skills. This update clarifies when to use Valibot for type narrowing and parsing.
 
 | Area                             | Skills                                  |
 | -------------------------------- | --------------------------------------- |

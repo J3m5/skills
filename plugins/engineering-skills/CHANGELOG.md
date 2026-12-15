@@ -1,5 +1,12 @@
 # Engineering Skills release notes
 
+## 0.8.1
+
+The [Valibot skill](skills/valibot/SKILL.md) distinguishes narrowing the
+original input with `v.is` from obtaining parsed output or issues with
+`v.safeParse`. It also explains when a simple guard can exclude arrays
+without reading every value.
+
 ## 0.8.0
 
 The new [Valibot skill](skills/valibot/SKILL.md) helps choose between a
