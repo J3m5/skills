@@ -28,9 +28,81 @@ class ValidationTests(unittest.TestCase):
             "ruff.toml",
         ]:
             shutil.copyfile(ROOT / filename, self.root / filename)
-        for folder in ["plugins", ".agents/plugins"]:
+        for folder in ["plugins", ".agents/plugins", ".claude-plugin"]:
             shutil.copytree(ROOT / folder, self.root / folder)
         self.market = self.root / ".agents/plugins/marketplace.json"
+
+    def test_catalog_matches_source_and_regenerates(self):
+        path = self.root / ".claude-plugin/marketplace.json"
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "marketplace:sync"):
+            validate(self.root)
+        validate(self.root, sync=True)
+        catalog = json.loads(path.read_text())
+        self.assertEqual(catalog["name"], "j3m5-skills")
+        self.assertEqual(len(catalog["plugins"]), 12)
+        for entry in catalog["plugins"]:
+            source = self.root / "plugins" / entry["name"]
+            manifest = json.loads((source / "plugin.json").read_text())
+            self.assertEqual(entry["source"], "./plugins/" + manifest["name"])
+            self.assertEqual(entry["version"], manifest["version"])
+            self.assertEqual(entry["description"], manifest["description"])
+            self.assertNotIn("extensions", entry)
+        generated = path.read_bytes()
+        validate(self.root, sync=True)
+        self.assertEqual(path.read_bytes(), generated)
+
+    def test_stale_catalog_requires_explicit_sync(self):
+        path = self.root / ".claude-plugin/marketplace.json"
+        catalog = json.loads(path.read_text())
+        for field in ("version", "name", "description", "source"):
+            with self.subTest(field=field):
+                entry = catalog["plugins"][0]
+                stale = json.dumps(
+                    {
+                        **catalog,
+                        "plugins": [{**entry, field: "stale"}, *catalog["plugins"][1:]],
+                    }
+                )
+                path.write_text(stale)
+                with self.assertRaisesRegex(ValueError, "marketplace:sync"):
+                    validate(self.root)
+                self.assertEqual(path.read_text(), stale)
+
+    def test_manifest_bump_updates_both_catalogs(self):
+        manifest = self.root / "plugins/git/plugin.json"
+        doc = json.loads(manifest.read_text())
+        manifest.write_text(
+            json.dumps({**doc, "version": "9.9.9", "description": "Example change"})
+        )
+        with self.assertRaisesRegex(ValueError, "marketplace:sync"):
+            validate(self.root)
+        validate(self.root, sync=True)
+        self.assertEqual(validate(self.root)["git"], "9.9.9")
+
+    def test_inconsistent_invocation_rules(self):
+        for name, policy in [
+            ("web/skills/modern-web-guidance", "disable-model-invocation: false"),
+            ("github/skills/gh", "disable-model-invocation: true"),
+            ("github/skills/gh", "user-invocable: false"),
+        ]:
+            with self.subTest(name=name, policy=policy):
+                file = self.root / "plugins" / name / "SKILL.md"
+                original = file.read_text()
+                file.write_text(
+                    original.replace("disable-model-invocation: true\n", "").replace(
+                        "---\n", "---\n" + policy + "\n", 1
+                    )
+                )
+                with self.assertRaisesRegex(ValueError, "invocation policy"):
+                    validate(self.root)
+                file.write_text(original)
+
+    def test_codex_only_invocation_in_shared_skill(self):
+        file = self.root / "plugins/git/skills/git-core/SKILL.md"
+        file.write_text(file.read_text() + "\nUse $github:gh.\n")
+        with self.assertRaisesRegex(ValueError, "Codex-only"):
+            validate(self.root)
 
     def test_listing(self):
         doc = json.loads(self.market.read_text())

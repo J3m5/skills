@@ -1,8 +1,8 @@
 # Modern Web Guidance
 
-Select the [skill](skills/modern-web-guidance/SKILL.md) in Codex or type
-`$web:modern-web-guidance` to invoke it explicitly. It stays
-out of the automatic skill catalog.
+Invoke the [skill](skills/modern-web-guidance/SKILL.md) with
+`$web:modern-web-guidance` in Codex or `/web:modern-web-guidance` in Claude Code.
+It stays out of the automatic skill catalog in both clients.
 
 The [upstream CLI](https://github.com/GoogleChrome/modern-web-guidance)
 requires Node.js 22+. Install it once with

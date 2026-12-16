@@ -26,7 +26,8 @@ agent's catalog independently. For a requested sync, match the active hk
 version and scope before linking. Publisher files belong to that installation.
 
 `hk agent instructions`, `hk agent hooks` and `hk agent mcp` with
-`--target codex` print snippets. Registration is a separate choice.
+`--target codex` or `--target claude-code` print snippets for the selected
+host. Registration is a separate choice.
 The stop hook can run checks after unrelated tasks. Individual checks
 need no persistent integration.
 

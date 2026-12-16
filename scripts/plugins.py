@@ -1,4 +1,4 @@
-"""Validate the local marketplace or plan a batch of Codex plugin installs."""
+"""Validate both marketplaces, generate the Claude catalog or plan Codex installs."""
 
 import argparse
 import json
@@ -18,11 +18,38 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def validate(root=ROOT):
+def claude_marketplace(root, name, entries, *, sync):
+    # Each entry provides the manifest for Claude Code. Both clients read
+    # the same plugin directories, including plugin-level references.
+    catalog = {
+        "name": name,
+        "owner": {"name": "J3m5"},
+        "description": "Agent skills for software engineering and Odoo development.",
+        "plugins": entries,
+    }
+    path = root / ".claude-plugin/marketplace.json"
+    require(
+        not path.is_symlink() and not path.parent.is_symlink(),
+        "unexpected Claude catalog symlink",
+    )
+    if sync:
+        path.parent.mkdir(exist_ok=True)
+        content = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+        if not path.exists() or path.read_text() != content:
+            path.write_text(content)
+    else:
+        require(
+            path.is_file() and json.loads(path.read_text()) == catalog,
+            "Claude catalog missing or stale, run mise run --raw marketplace:sync",
+        )
+
+
+def validate(root=ROOT, *, sync=False):
     market = json.loads((root / ".agents/plugins/marketplace.json").read_text())
     require(market.get("name") == "j3m5-skills", "unexpected marketplace name")
     plugins = {}
     owners = {}
+    entries = []
     for entry in market["plugins"]:
         name = entry["name"]
         require(re.fullmatch(NAME, name), f"invalid plugin name {name}")
@@ -40,6 +67,15 @@ def validate(root=ROOT):
         )
         require(manifest["description"].strip(), f"{name}: missing description")
         plugins[name] = manifest["version"]
+        entries.append(
+            {
+                "name": name,
+                "source": entry["source"]["path"],
+                "version": manifest["version"],
+                "description": manifest["description"],
+                "strict": False,
+            }
+        )
         skills = folder / "skills"
         dirs = [p for p in skills.iterdir() if p.is_dir()]
         require(dirs, f"{name}: empty plugin")
@@ -62,14 +98,28 @@ def validate(root=ROOT):
             require(meta["name"] == slug, f"{key}: skill name mismatch")
             require(meta["description"].strip(), f"{key}: missing description")
             interface = path / "agents/openai.yaml"
+            implicit = True
             if interface.exists():
                 ui = yaml.safe_load(interface.read_text())
+                implicit = ui.get("policy", {}).get("allow_implicit_invocation", True)
                 prompt = ui.get("interface", {}).get("default_prompt")
                 if prompt is not None:
                     require(
                         MENTION.findall(prompt) == [key],
                         f"{key}: incorrect default prompt",
                     )
+
+            disabled = meta.get("disable-model-invocation", False)
+            require(
+                isinstance(implicit, bool)
+                and disabled is (not implicit)
+                and meta.get("user-invocable", True) is True,
+                f"{key}: invocation policy mismatch",
+            )
+            require(
+                not MENTION.search(front[2]),
+                f"{key}: Codex-only skill invocation in shared instructions",
+            )
 
     found = {p.name for p in (root / "plugins").iterdir() if p.is_dir()}
     require(
@@ -106,6 +156,7 @@ def validate(root=ROOT):
             require(plugin in plugins, f"{path}: unknown plugin {plugin}")
         for plugin in re.findall(rf"\bplugins/({NAME})/", text):
             require(plugin in plugins, f"{path}: stale plugin path {plugin}")
+    claude_marketplace(root, market["name"], entries, sync=sync)
     return plugins
 
 
@@ -131,6 +182,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
+    commands.add_parser("sync", help="regenerate the Claude Code marketplace")
     add = commands.add_parser("install")
     add.add_argument("names", nargs="+", help="plugin names from this marketplace")
     add.add_argument(
@@ -140,8 +192,10 @@ def main():
     )
     args = parser.parse_args()
     try:
-        plugins = validate()
-        if args.command == "check":
+        plugins = validate(sync=args.command == "sync")
+        if args.command == "sync":
+            print(f"Generated Claude Code catalog for {len(plugins)} plugins.")
+        elif args.command == "check":
             print(f"Validated {len(plugins)} plugins.")
         else:
             install(plugins, args.names, args.apply)

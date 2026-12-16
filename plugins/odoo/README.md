@@ -11,8 +11,8 @@ from the same revision.
 | [odoo:odoo-review](skills/odoo-review/SKILL.md)                 | Review a change against its target branch and dependencies |
 | [odoo:odoo-security](skills/odoo-security/SKILL.md)             | Odoo access controls and framework conventions             |
 
-For example, ask Codex to use `$odoo:odoo-guidelines` to check test
-discovery in a custom addon. The plugin bundles [Odoo 19 adaptations](references/odoo-19.md)
+To check test discovery in a custom addon, use `$odoo:odoo-guidelines`
+in Codex or `/odoo:odoo-guidelines` in [Claude Code](https://github.com/J3m5/skills#install-in-claude-code). The plugin bundles [Odoo 19 adaptations](references/odoo-19.md)
 and points to [the upstream skills for Odoo 20](references/odoo-20.md).
 Keep business rules, deployment details and the target release in the consuming project.
 

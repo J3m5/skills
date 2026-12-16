@@ -127,6 +127,7 @@ class MigrationTests(unittest.TestCase):
         for folder in ("plugins", ".agents/plugins"):
             shutil.rmtree(self.origin / folder)
             shutil.copytree(REPO / folder, self.origin / folder)
+        shutil.copytree(REPO / ".claude-plugin", self.origin / ".claude-plugin")
         self.snapshot()
         result = json.loads(
             self.codex("plugin", "marketplace", "upgrade", MARKET, "--json")

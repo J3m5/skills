@@ -22,6 +22,7 @@ depends = ["docs-check", "privacy-check", "privacy-test", "plugins:check", "odoo
 run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
 
 [tasks.fix]
+depends = ["marketplace:sync"]
 run = ["oxfmt .", "ruff check . --fix", "ruff format ."]
 
 [tasks.python-lint]
@@ -63,6 +64,15 @@ alias = "plugin-test"
 description = "Verify installation, project isolation and invocation in a temporary Codex home"
 depends = ["plugins:check"]
 run = "uv run --with pyyaml python3 -B scripts/test_plugin_invocations.py"
+
+[tasks."marketplace:sync"]
+description = "Generate the Claude Code catalog from the marketplace and plugin manifests"
+run = "uv run --with pyyaml python3 -B scripts/plugins.py sync"
+
+[tasks."claude:test"]
+description = "Validate and install the marketplace in a temporary Claude Code profile"
+depends = ["plugins:check"]
+run = "uv run --with pyyaml python3 -B scripts/test_claude.py"
 
 [tasks."plugins:check"]
 description = "Validate marketplace entries, namespaces, versions and skill references"

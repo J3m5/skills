@@ -1,5 +1,6 @@
 ---
 name: modern-web-guidance
+disable-model-invocation: true
 description: >-
   Consult Modern Web Guidance for HTML, CSS, browser APIs, accessibility
   and browser support, or audit a frontend for legacy patterns.

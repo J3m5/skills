@@ -42,7 +42,24 @@ the minimum decision-changing constraint visible and link to details.
 Distinguish requirements from preferences, especially for approval and CI.
 Avoid promoting a one-off workaround into a permanent rule.
 
-For Codex, check [instruction discovery](https://developers.openai.com/codex/guides/agents-md/)
-from typical launch directories. The project chain runs from root to working
-directory. A nonempty `AGENTS.override.md` takes precedence over its sibling
-`AGENTS.md`. A nested rule can refine an inherited rule without repeating it.
+Use a root `AGENTS.md` as the shared source for Codex and Claude Code.
+A repository with only shared rules needs no extra file on recent clients.
+Check the directories people actually launch from, including nested projects.
+
+- [Codex](https://developers.openai.com/codex/guides/agents-md/) walks from
+  the project root to the working directory. In each directory, a nonempty
+  `AGENTS.override.md` takes precedence over `AGENTS.md`.
+- [Claude Code](https://code.claude.com/docs/en/memory#agentsmd) supports
+  `AGENTS.md` directly from 2.1.277 with its built-in plugin enabled.
+  By default, any `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`
+  in the working directory or an ancestor switches the entire startup
+  chain to Claude files. User settings in `~/.claude/CLAUDE.md` and
+  `.claude/rules/` do not trigger this switch. Claude ignores
+  `AGENTS.override.md`. Nested instructions can load as files are read.
+
+For Claude-specific additions, prefer a scoped rule under `.claude/rules/`.
+If the project needs a `CLAUDE.md`, import the shared file with
+`@AGENTS.md` in the same directory. Check for existing imports first.
+The user option `claude-md-and-agents-md` also loads both, but a repository
+cannot assume that setting. Verify the effective instructions before
+removing a compatibility import used by older clients.

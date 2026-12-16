@@ -82,7 +82,8 @@ synthetic data for regression tests. Follow the [privacy guide](README.md#privac
 Validate changes by:
 
 - running `mise run --raw check` (includes `plugins:check`)
-- running `mise run --raw plugin-test` after packaging changes in an isolated Codex profile
+- regenerating `.claude-plugin/marketplace.json` with `mise run --raw marketplace:sync` after changing the inventory or plugin metadata
+- running `mise run --raw plugin-test` and `mise run --raw claude:test` after packaging changes in isolated profiles
 - using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync between `.rumdl.toml` and `.oxfmtrc.json`
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples

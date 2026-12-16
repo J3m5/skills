@@ -1,12 +1,13 @@
 # Agent Skills
 
 The `j3m5-skills` marketplace contains 12 independently installable plugins.
-Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
+[Codex](#install-in-codex) and [Claude Code](#install-in-claude-code) load
+the same 19 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
 remains a standalone skill.
 
 ## Plugins
 
-| Plugin                                                          | Skills in Codex                                                                              |
+| Plugin                                                          | Skill names                                                                                  |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [git](plugins/git/skills/git-core/SKILL.md)                     | `git:git-core`                                                                               |
 | [github](plugins/github/skills/gh/SKILL.md)                     | `github:gh`                                                                                  |
@@ -70,6 +71,32 @@ the setting. A nested Git repository opened separately has its own
 configuration boundary. Codex does not select a plugin based on the remote.
 For explicit invocation, use a qualified name such as `$gitlab:glab`.
 
+## Install in Claude Code
+
+Add the marketplace once. From the project root, choose the plugins to enable.
+For example, install Git for your user and Odoo only for this checkout.
+
+```bash
+claude plugin marketplace add J3m5/skills
+claude plugin install git@j3m5-skills
+claude plugin install odoo@j3m5-skills --scope local
+claude plugin list
+```
+
+Local scope writes to `.claude/settings.local.json`. Use `--scope project`
+for a shared project setting in `.claude/settings.json`. Leave off the scope
+for a user-wide installation. See [Claude Code plugin scopes](https://code.claude.com/docs/en/plugins/install).
+
+In a new session, prefix a name from the table with `/`, for example
+`/odoo:odoo-review`. Only `/web:modern-web-guidance` requires explicit
+invocation. The other skills are available for automatic selection.
+Refresh an existing installation with `claude plugin marketplace update j3m5-skills`
+and `claude plugin update git@j3m5-skills` for the plugin concerned.
+
+To try unpublished changes, run `mise run --raw claude:test` from the checkout.
+The test uses temporary settings and a local Messages stub. It needs the
+Claude Code CLI and no account or API credits.
+
 ## Migration
 
 - Select replacements for `engineering-skills` from the [table](#plugins).
@@ -104,8 +131,15 @@ origins and temporary profiles and exercises upgrade, rollback and removal.
 ## Development
 
 The [marketplace manifest](.agents/plugins/marketplace.json) lists each
-`plugins/<name>/plugin.json`. Keep skill directories self-contained under
-`plugins/<name>/skills/`. Update the catalog tests when changing the inventory.
+`plugins/<name>/plugin.json`. Edit those sources and run
+`mise run --raw marketplace:sync` to regenerate the
+[Claude Code catalog](.claude-plugin/marketplace.json). `mise run --raw fix` also regenerates it. Commit the generated
+file with the source change. The normal check fails on drift and leaves
+both catalogs untouched. The Claude entries provide the manifest metadata
+and point to the same directories. Keep client-specific prompts in
+`agents/openai.yaml`. For manual-only skills, pair `allow_implicit_invocation: false`
+there with [`disable-model-invocation: true`](https://code.claude.com/docs/en/skills)
+in the skill frontmatter. Update the catalog tests when changing the inventory.
 
 Install the repository tools with [mise](https://mise.jdx.dev) and
 `mise install`. The plugin tasks use uv to provide PyYAML in isolation.
@@ -115,6 +149,8 @@ Install the repository tools with [mise](https://mise.jdx.dev) and
 | `mise run --raw check`                              | Formatting, Markdown, privacy and marketplace validation                                                   |
 | `mise run --raw plugins:check`                      | Manifest consistency, skill names, metadata, references and regression tests                               |
 | `mise run --raw plugins:test` (alias `plugin-test`) | Local installation, catalog, explicit invocation and project overrides with Codex CLI and a loopback model |
+| `mise run --raw marketplace:sync`                   | Generate Claude Code entries from the shared plugin metadata                                               |
+| `mise run --raw claude:test`                        | Strict validation, installed content, scope, discovery and all slash commands with Claude Code             |
 | `mise run --raw gitlab-test`                        | GitLab CLI and pipeline validation                                                                         |
 | `mise run --raw web-test`                           | Modern Web Guidance CLI                                                                                    |
 

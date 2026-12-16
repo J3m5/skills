@@ -1,0 +1,93 @@
+{
+  "name": "j3m5-skills",
+  "owner": {
+    "name": "J3m5"
+  },
+  "description": "Agent skills for software engineering and Odoo development.",
+  "plugins": [
+    {
+      "name": "git",
+      "source": "./plugins/git",
+      "version": "0.1.0",
+      "description": "Manage Git history, worktrees, branches and commits.",
+      "strict": false
+    },
+    {
+      "name": "github",
+      "source": "./plugins/github",
+      "version": "0.1.0",
+      "description": "Work with GitHub repositories, issues, pull requests and Actions through gh.",
+      "strict": false
+    },
+    {
+      "name": "gitlab",
+      "source": "./plugins/gitlab",
+      "version": "0.1.0",
+      "description": "Manage GitLab projects and merge requests with glab and troubleshoot CI/CD pipelines.",
+      "strict": false
+    },
+    {
+      "name": "docs",
+      "source": "./plugins/docs",
+      "version": "0.1.1",
+      "description": "Verify technical claims and versions, maintain documentation mirrors and organize project guidance.",
+      "strict": false
+    },
+    {
+      "name": "testing",
+      "source": "./plugins/testing",
+      "version": "0.1.0",
+      "description": "Design tests, diagnose failures and check the behavior of test doubles.",
+      "strict": false
+    },
+    {
+      "name": "auth",
+      "source": "./plugins/auth",
+      "version": "0.1.0",
+      "description": "Coordinate interactive authorization for local and remote operations.",
+      "strict": false
+    },
+    {
+      "name": "tooling",
+      "source": "./plugins/tooling",
+      "version": "0.1.1",
+      "description": "Manage mise environments, toolchains and tasks, and troubleshoot hk hooks.",
+      "strict": false
+    },
+    {
+      "name": "browser",
+      "source": "./plugins/browser",
+      "version": "0.1.0",
+      "description": "Work with existing browser sessions and reproduce browser interactions with Playwright.",
+      "strict": false
+    },
+    {
+      "name": "web",
+      "source": "./plugins/web",
+      "version": "0.1.1",
+      "description": "Look up web platform guidance and browser compatibility using Modern Web Guidance.",
+      "strict": false
+    },
+    {
+      "name": "valibot",
+      "source": "./plugins/valibot",
+      "version": "0.1.0",
+      "description": "Validate TypeScript data and narrow types with Valibot.",
+      "strict": false
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "version": "0.1.0",
+      "description": "Draft, edit and publish content for an intended audience.",
+      "strict": false
+    },
+    {
+      "name": "odoo",
+      "source": "./plugins/odoo",
+      "version": "0.2.0",
+      "description": "Odoo addon development and review with Odoo 19 adaptations and version-specific references for upstream Odoo 20.",
+      "strict": false
+    }
+  ]
+}

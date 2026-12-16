@@ -1,6 +1,6 @@
 ---
 name: documentation-policy
-description: Audit or consolidate repository docs, choose where durable guidance belongs, and review AGENTS.md rules.
+description: Audit or consolidate repository docs, choose where durable guidance belongs, and review AGENTS.md and CLAUDE.md rules.
 ---
 
 # Documentation policy
@@ -16,10 +16,11 @@ Before removing guidance, verify the same audience can reach its replacement
 or explain why the information is obsolete. Keep uncertain material until
 resolved. A focused edit rarely needs a repository-wide audit.
 
-For `AGENTS.md`, keep rules that change decisions and are costly to miss
-or hard to infer. Check which instructions load from the relevant working
-directories, including overrides. Moving a rule deeper can hide it from
-sessions started at the root.
+Prefer `AGENTS.md` for instructions shared by Codex and Claude Code.
+Check [which files load](references/placement-and-surfaces.md#agent-instructions)
+from the usual working directories before moving rules. A project or
+ancestor `CLAUDE.md` can hide shared instructions in Claude Code.
+Keep only rules that change decisions and are costly to miss or hard to infer.
 
 - [Placement](references/placement-and-surfaces.md) for shared and local workspaces.
 - [Audits](references/audit-and-validation.md) for consolidation, reachability and validation.
