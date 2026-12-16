@@ -8,7 +8,7 @@
     {
       "name": "git",
       "source": "./plugins/git",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Manage Git history, worktrees, branches and commits.",
       "strict": false
     },

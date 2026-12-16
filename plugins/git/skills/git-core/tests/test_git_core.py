@@ -87,6 +87,37 @@ class GitCoreTests(unittest.TestCase):
             (self.repo / name).read_text(encoding="utf-8").rstrip("\n"),
         )
 
+    def test_merge_and_rebase_swap_sides_for_same_edits(self):
+        self.git("checkout", "-qb", "topic")
+        self.record("a", "feature")
+        self.git("checkout", "main")
+        self.record("a", "upstream")
+        self.git("checkout", "topic")
+        for operation, ours, theirs in (
+            ("merge", "feature", "upstream"),
+            ("rebase", "upstream", "feature"),
+        ):
+            with self.subTest(operation=operation):
+                self.git(operation, "main", status=1)
+                self.assertEqual(self.git("show", ":1:a"), "base")
+                self.assertEqual(self.git("show", ":2:a"), ours)
+                self.assertEqual(self.git("show", ":3:a"), theirs)
+                self.git(operation, "--abort")
+
+    def test_modify_delete_has_no_stage_for_the_deleted_side(self):
+        self.git("checkout", "-qb", "topic")
+        self.git("rm", "a")
+        self.git("commit", "-qm", "delete")
+        self.git("checkout", "main")
+        self.record("a", "edited")
+        self.git("merge", "topic", status=1)
+        entries = self.git("ls-files", "-u", "--", "a").splitlines()
+        self.assertEqual([line.split()[2] for line in entries], ["1", "2"])
+        self.assertEqual(self.git("show", ":2:a"), "edited")
+        self.git("rm", "--", "a")
+        self.assertEqual(self.git("ls-files", "-u"), "")
+        self.assertEqual(self.git("diff", "--cached", "--name-status"), "D\ta")
+
     def test_plain_commit_preserves_unstaged_edit(self):
         self.write("a", "staged")
         self.git("add", "a")

@@ -22,6 +22,21 @@ NUL-delimited input preserves filename boundaries independently of matching.
 
 ## Conflicts
 
+Inspect `git ls-files -u -- <path>` before staging. For a repository-relative
+path such as `src/app.js`, `git show :2:src/app.js` reads stage 2 directly.
+Stage 1 is the base when present. In a merge, stage 2 (ours) is the current
+side and stage 3 (theirs) is the incoming side. During a
+[rebase](https://git-scm.com/docs/git-checkout), ours is the new base plus
+commits already replayed. Theirs is the commit being replayed.
+
+In a modify/delete conflict the deleted side has no stage. Check whether
+the change belongs at a renamed path. Stage the intended file with
+`git add -- <path>` or confirm its deletion with `git rm -- <path>`.
+
+Resolve source inputs first. Regenerate derived files with the project's
+toolchain. For a lockfile, preserve intentional resolutions from both sides
+and review the resulting dependency diff for unrelated changes.
+
 On Git 2.56, `git add --resolved -- <paths>` stages only matching unmerged
 paths. A remaining conflict marker in any selected file blocks the whole
 selection. Marker-free binaries and deletions qualify too. Inspect the

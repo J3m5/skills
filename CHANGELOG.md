@@ -14,17 +14,25 @@ The four skill names and project activation settings are unchanged.
 Maintainers can compare the reviewed upstream snapshot with Odoo 20 using
 `mise run --raw odoo:compare`.
 
+### Git 0.1.1
+
+The [conflict guide](plugins/git/skills/git-core/references/commits-and-index.md#conflicts)
+shows how to inspect the index before staging, identify each side during a
+merge or rebase and resolve modify/delete conflicts. It also covers generated
+files and lockfiles.
+
 ### Claude Code support
 
 [Install in Claude Code](README.md#install-in-claude-code) to use the same
 12 plugins and 19 skills as Codex. Both catalogs point to the same files.
-The other eight plugins remain at `0.1.0`.
 
 - **Docs 0.1.1** recommends `AGENTS.md` for shared instructions and explains
   when Claude Code gives its own files precedence.
 - **Tooling 0.1.1** documents the `claude-code` target for hk.
 - **Web 0.1.1** keeps Modern Web Guidance manual in both clients.
   Use `$web:modern-web-guidance` in Codex or `/web:modern-web-guidance` in Claude Code.
+
+The remaining seven plugins stay at `0.1.0`.
 
 ## 2026-12-15 — Initial marketplace split
 

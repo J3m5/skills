@@ -1,6 +1,6 @@
 ---
 name: git-core
-description: Manage local Git branches, commits and worktrees, rewrite dependent branches, or diagnose Git state and performance.
+description: Manage local Git branches, commits and worktrees, resolve conflicts, rewrite dependent branches, or diagnose Git state and performance.
 ---
 
 # Git Core
