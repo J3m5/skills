@@ -18,7 +18,7 @@ description = "Check Markdown structure, local links and anchors offline"
 run = "rumdl check --no-cache --deny-config-warnings ."
 
 [tasks.check]
-depends = ["docs-check", "privacy-check", "privacy-test", "plugins:check"]
+depends = ["docs-check", "privacy-check", "privacy-test", "plugins:check", "odoo:test"]
 run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
 
 [tasks.fix]
@@ -78,3 +78,11 @@ run = "uv run --with pyyaml python3 -B scripts/plugins.py install"
 [tasks."plugins:migration-test"]
 description = "Rehearse marketplace upgrades and rollback from 0.7.0 and 0.8.1 using local Git history"
 run = "python3 -B scripts/test_plugin_migration.py"
+
+[tasks."odoo:test"]
+description = "Test the Odoo upstream comparison and offline skill references"
+run = "python3 -B scripts/test_odoo.py"
+
+[tasks."odoo:compare"]
+description = "Compare upstream Odoo skills with the reviewed snapshot without modifying files"
+run = "python3 -B scripts/odoo_upstream.py"

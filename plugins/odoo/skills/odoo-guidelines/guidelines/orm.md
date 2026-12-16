@@ -70,9 +70,19 @@ class LibraryBook(models.Model):
 
 # Methods and extension points
 
-- Methods are private (`_` prefix) by default. A public name is an RPC entry
-  point: make one only when it must be callable from outside, and decorate
-  with `@api.private` a public name that must not be exposed.
+- Use an underscore prefix for internal helpers. A public name can expose
+  an RPC entry point. Check the [method guard](../../odoo-security/references/permissions.md#methods-and-context)
+  and use `@api.private` for a public name that must stay internal.
+- For an override, preserve the inherited contract and the `super()` chain.
+  Check whether an early return would skip another addon's behavior.
+  An intentionally replaced implementation needs a reason and appropriate
+  coverage of other installed extensions.
+- Keep invariants common to UI, imports and RPC at the model layer.
+  For creation, consider [effective defaults](../../odoo-security/references/permissions.md#record-creation-and-updates).
+- Odoo 19 [deprecates `read_group`](https://github.com/odoo/odoo/blob/b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf/odoo/orm/models.py#L2752-L2760).
+  For new backend code consider `_read_group` for grouped tuples or
+  `formatted_read_group` for formatted results. Verify the caller's
+  expected shape before changing an existing call.
 - Logic that another module actually overrides goes in its own small method
   (`self._get_partner_domain()`); other modules extend methods, not lines.
   Don't pre-split for extension points that don't exist yet.

@@ -1,50 +1,44 @@
 ---
 name: odoo-guidelines
-description: >-
-  House rules for Odoo addon code: module structure, manifest, Python/ORM,
-  fields, controllers, XML views and data, QWeb reports, access rights and
-  record rules, performance, tests. Use when writing or reviewing any file in
-  an Odoo addon outside static/ (for the JavaScript, Owl templates and SCSS
-  under static/, see odoo-web-guidelines).
+description: Develop and troubleshoot Odoo addon models, ORM behavior, controllers, XML, migrations, payments, POS sync and Python tests.
 ---
 
-# Odoo addon guidelines
+# Odoo addon development
 
-> Check the project's target version against the pinned source or running
-> image before applying these rules. Follow the [Odoo 19 adaptations](../../references/odoo-19.md)
-> or the [Odoo 20 upstream guidance](../../references/odoo-20.md) for that version.
-> If the target is unclear, resolve it before making version-specific changes.
+Use the project's target version, installed modules and dependency pins.
+A manifest may be mid-migration. Check the [19 adaptations](../../references/odoo-19.md)
+or [20 upstream references](../../references/odoo-20.md) when the answer
+depends on the release. Separate framework requirements from local style.
+Use [stable rules](guidelines/stable.md) only for upstream contributions.
 
-House rules for code in Odoo addons (`addons/*` and `odoo/addons/*`).
-Everything an addon ships under `static/` has its own skill:
-`odoo-web-guidelines`.
+## Choose a reference by the change
 
-Guidelines are grouped by domain, one file per domain in `guidelines/`, one section per
-guideline. No rule outranks another. Read the sections that match the files you are
-touching instead of loading whole files.
+- [Module layout](guidelines/module_structure.md) and [manifest](guidelines/manifest.md)
+  for ownership, dependency order, data and asset bundles.
+- [Python](guidelines/python.md) for model naming, imports and translatable
+  literals. Follow the repository's formatter and [comment conventions](guidelines/comments.md).
+- [ORM](guidelines/orm.md) for recordsets, domains, context, constraints,
+  computed values, ordering, overrides and transactions. Check the input
+  cardinality and return contract of an existing method before extending it.
+- [Fields](guidelines/fields.md) and [performance](guidelines/performance.md)
+  for relations, indexes, query counts and batch operations.
+- [Controllers](guidelines/controllers.md) and [access rights](guidelines/security.md)
+  for routes, ACLs, record rules and company boundaries.
+- [XML](guidelines/xml.md) and [QWeb reports](guidelines/reports.md) for
+  server views, inheritance targets, actions and data updates. For Owl
+  components and browser tests, see [web guidance](../odoo-web-guidelines/SKILL.md).
+- [Migrations](../../references/migrations.md) for version selection,
+  upgrade phases and preserving existing data.
+- [Payments](../../references/payments.md) for transaction processing and
+  refunds, [POS](../../references/pos.md) for offline orders and terminals.
+- [Concurrency](../../references/concurrency.md) for overlapping requests,
+  reservations and replay after rollback.
+- [Python tests](guidelines/tests.md) for test discovery, tags, users,
+  companies and tour execution.
 
-| Guideline | Read it when |
-| --- | --- |
-| [Module structure and file naming](guidelines/module_structure.md#module-structure-and-file-naming) | creating or moving files in an addon, or adding a module |
-| [Manifest](guidelines/manifest.md#manifest) | touching `__manifest__.py` |
-| [Imports](guidelines/python.md#imports) | writing Python anywhere in an addon |
-| [Naming and model layout](guidelines/python.md#naming-and-model-layout) | naming a model, field, method or variable; laying out a model class |
-| [Translate only static literals](guidelines/python.md#translate-only-static-literals) | user-facing strings in Python |
-| [Recordsets, domains and context](guidelines/orm.md#recordsets-domains-and-context) | reading records, building domains, passing context |
-| [Computes, onchange and constraints](guidelines/orm.md#computes-onchange-and-constraints) | computes, onchange, constraints, indexes, `create` overrides |
-| [End `_order` on a unique field](guidelines/orm.md#end-_order-on-a-unique-field) | setting a model's `_order`, or fixing records that come back in a random order |
-| [Methods and extension points](guidelines/orm.md#methods-and-extension-points) | adding a model method, or one another module will override |
-| [Transactions and exceptions](guidelines/orm.md#transactions-and-exceptions) | cursors, commits, savepoints, `try`/`except` |
-| [Fields](guidelines/fields.md#fields) | declaring or modifying field definitions |
-| [Controllers](guidelines/controllers.md#controllers) | touching `controllers/` or `@route` |
-| [Views, actions and data records](guidelines/xml.md#views-actions-and-data-records) | touching `views/`, `data/`, or any XML records |
-| [Anchor view inheritance on names, never on position](guidelines/xml.md#anchor-view-inheritance-on-names-never-on-position) | extending or overriding an existing view |
-| [QWeb PDF reports](guidelines/reports.md#qweb-pdf-reports) | report templates or `_get_report_values` |
-| [Access rights](guidelines/security.md#access-rights) | touching `security/` (`ir.model.access.csv`, `ir.rule`, groups) |
-| [Batch ORM calls](guidelines/performance.md#batch-orm-calls) | ORM calls (`create`/`search*`/aggregates) inside a loop |
-| [Performance conventions](guidelines/performance.md#performance-conventions) | code that loops over records or filters query results |
-| [Tests](guidelines/tests.md#tests) | touching `tests/` |
-| [Plain ASCII punctuation in comments and messages](guidelines/comments.md#plain-ascii-punctuation-in-comments-and-messages) | writing a comment, a docstring, a user-facing string, or a commit message |
-| [Changes in a stable version](guidelines/stable.md#changes-in-a-stable-version) | an upstream change targeting a released Odoo branch |
+When verifying a change, consider the database state it affects. A clean
+install can miss a broken upgrade, an existing XML ID or a stored value
+that needs recomputation. Use isolated fixtures for install and upgrade
+tests. Confirm the intended cases actually ran.
 
-To add or restructure a guideline, follow [AUTHORING.md](AUTHORING.md).
+For maintenance of these guides, see [authoring guidance](../../references/authoring.md).

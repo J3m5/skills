@@ -16,15 +16,30 @@ discovery in a custom addon. The plugin bundles [Odoo 19 adaptations](references
 and points to [the upstream skills for Odoo 20](references/odoo-20.md).
 Keep business rules, deployment details and the target release in the consuming project.
 
+## Odoo 19 references
+
+- [Addon upgrades](references/migrations.md) covers version ranges, script phases and replay checks.
+- [Payment transactions](references/payments.md) follows provider events through refunds and post-processing.
+- [Concurrency](references/concurrency.md) covers database conflicts, external effects and race tests.
+- [Point of Sale](references/pos.md) connects browser persistence, terminal outcomes and server synchronization.
+
 ## Source and updates
 
-Adapted on 2026-12-12 from [odoo/odoo, revision `dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4`](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills).
+Originally adapted from [odoo/odoo, revision `dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4`](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills).
 See [COPYRIGHT](COPYRIGHT) and [LICENSE](LICENSE) for the upstream notices and LGPLv3 text.
-The upstream `odoo-git` workflow applies to Odoo's own repositories and is excluded here.
 
-When updating, compare the pinned revision with the candidate under `skills/`.
-Review the version differences above, the four entry points, the custom addon
-exceptions in the review and stable branch guides, and the sibling references.
-Keep both authoring guides. Validate the links and skill metadata, run the
-repository checks, then test discovery in an isolated Codex profile before
-updating the published plugin version.
+The [reviewed Odoo 20 snapshot](references/odoo-20.md) tracks upstream
+changes separately from the original import. The four skills include
+selected adaptations. The upstream `odoo-git` and `odoo-stable-policy` skills
+are not installed. Stable branch guidance applies only to upstream contributions.
+
+From the marketplace repository, run `mise run --raw odoo:compare` to
+compare upstream skill files with the current 20.0 branch using the
+public GitHub API. For a reproducible comparison, pass `-- --ref <full-sha>`.
+Add `--check` after the separator to exit 1 on differences. Errors exit 2.
+The report includes upstream-only skills. It never writes to the checkout.
+
+Review changes against the target runtime, keep licensing and provenance,
+and update the reviewed links together. Run `mise run --raw odoo:test`
+and `mise run --raw plugins:test`. Follow the
+[authoring guidance](references/authoring.md) for conditional references.

@@ -86,6 +86,8 @@ Validate changes by:
 - using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync between `.rumdl.toml` and `.oxfmtrc.json`
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples
+- for Odoo changes, replay the [Odoo scenarios](scripts/odoo-scenarios.md) and
+  use `mise run --raw odoo:compare` to check upstream drift before changing pins
 - running the affected skill's tests and an installed skill validator when available
 
 ## Commit & Pull Request Guidelines

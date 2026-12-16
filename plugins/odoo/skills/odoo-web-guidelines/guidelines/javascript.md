@@ -1,25 +1,30 @@
-# Organize files by feature, not by type
+# Component organization and state
 
-Code is organized by feature, not by type. Instead of folders like `components/`,
-`plugins/`, `services/` or `hooks/`, each feature gets one folder holding all of its
-files: `notification/` contains the notification component, its plugin, its template
-and its styles.
+Follow the addon's layout. For new features, keeping the component,
+template, styles and related behavior together makes asset registration
+and inheritance easier to trace.
 
-# Avoid getters
+For derived values in Odoo 19, a plain method can read the current state
+and accept parameters. Use `useState` for component-owned reactive state.
+The reviewed Owl 2.8.4 bundle does not export `computed`. A getter is a
+project style choice unless its cost or side effects affect the caller.
 
-A getter hides the fact that a computation happens, and only saves a pair of
-parentheses. Write a plain function instead: the call site then shows that code runs,
-and it can take an argument the day the computation needs one.
+# Extending JavaScript
 
-For derived values in Odoo 19, use a plain method that reads the current state;
-use `useState` when the component owns reactive mutable state. The Owl shipped
-with the verified Odoo 19 image does not export `computed`: do not import or
-call that API, and do not assume dependency-based memoization is available.
+Prefer the supported registry, component or service extension point.
+If a custom addon needs a patch, check the target version, load order,
+other extensions and the inherited contract. Test both the new behavior
+and existing callers.
 
-# Avoid patching JavaScript code
+# Requests and component state
 
-Patching (the `patch` function) is strongly discouraged inside Odoo itself. It is fine
-outside of Odoo. A patch makes the code hard to reason about, since reading a snippet
-no longer tells you what will run, and harder to maintain, since the patch and the code
-it targets drift apart. Usually there is a better solution: design a proper extension
-point.
+Batch related reads when one user action needs data for multiple records.
+When successive searches can complete out of order, use a latest-result
+policy such as `KeepLast`. For operations that must all run in order,
+consider `Mutex`. Both are available in Odoo 19's
+[`@web/core/utils/concurrency`](https://github.com/odoo/odoo/blob/b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf/addons/web/static/src/core/utils/concurrency.js).
+Discarding a stale result does not cancel a server write.
+
+Exercise overlapping requests with controlled completion order. Confirm
+that the final state belongs to the intended action and that the component
+can be unmounted while a response is pending.

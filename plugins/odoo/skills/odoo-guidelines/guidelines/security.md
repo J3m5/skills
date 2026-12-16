@@ -12,6 +12,9 @@
   `domain_force`, `groups`, and operation flags `perm_read`,
   `perm_write`, `perm_create`, `perm_unlink`. Rule flags determine when
   to check a rule; **they do not grant CRUD permissions**.
+  With the ACL granted, an operation with no applicable record rule
+  passes the rule layer. For example, `perm_write=False` on a rule
+  excludes that rule from write checks.
 - Global record rules (without groups) intersect. Applicable group rules
   combine by union, subject to global rules. Multiple global rules may
   unintentionally deny all records; group rules may broaden access relative
@@ -22,5 +25,6 @@
   the actual ORM/RPC path and all relevant CRUD operations.
 
 For auditing `sudo()`, SQL and public methods, see
-[odoo-security](../../odoo-security/SKILL.md). Official
+[privileged operations](../../odoo-security/references/permissions.md) and
+[data handling](../../odoo-security/references/data.md). Official
 [Odoo 19 security reference](https://www.odoo.com/documentation/19.0/developer/reference/backend/security.html).

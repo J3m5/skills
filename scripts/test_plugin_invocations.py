@@ -178,6 +178,31 @@ class PluginTests(unittest.TestCase):
             len((self.paths["gitlab:glab"] / "SKILL.md").read_text().split()), 150
         )
 
+    def test_installed_odoo_guides(self):
+        # Resolve links from the installed skills, without the source checkout.
+        routes = {
+            "odoo-guidelines": {"migrations", "payments", "concurrency", "pos"},
+            "odoo-review": {"migrations", "payments", "concurrency", "pos"},
+            "odoo-security": {"payments", "concurrency"},
+            "odoo-web-guidelines": {"pos"},
+        }
+        for skill, guides in routes.items():
+            folder = self.paths[f"odoo:{skill}"]
+            links = re.findall(r"\]\(([^ )#]+)", (folder / "SKILL.md").read_text())
+            targets = {(folder / link).resolve() for link in links if "://" not in link}
+            for guide in guides:
+                with self.subTest(skill=skill, guide=guide):
+                    path = Path("references") / f"{guide}.md"
+                    installed = folder.parents[1] / path
+                    self.assertIn(installed.resolve(), targets)
+                    self.assertTrue(
+                        installed.resolve().is_relative_to(folder.parents[1].resolve())
+                    )
+                    self.assertEqual(
+                        installed.read_bytes(),
+                        (REPO / "plugins/odoo" / path).read_bytes(),
+                    )
+
     def test_explicit_invocations(self):
         for key, path in self.paths.items():
             with self.subTest(skill=key):
@@ -216,6 +241,7 @@ class PluginTests(unittest.TestCase):
             src = gitlab / "src"
             src.mkdir(parents=True)
             github = Path(tmp) / "github"
+            github_only = Path(tmp) / "github-only"
             standalone = Path(tmp) / "typescript"
             untrusted = Path(tmp) / "untrusted"
             cases = [
@@ -223,6 +249,7 @@ class PluginTests(unittest.TestCase):
                 (child, [], "trusted"),
                 (standalone, ["valibot"], "trusted"),
                 (github, ["github", "odoo"], "trusted"),
+                (github_only, ["github"], "trusted"),
                 (untrusted, ["gitlab"], "untrusted"),
             ]
             for repo, enabled, trust in cases:
@@ -244,6 +271,7 @@ class PluginTests(unittest.TestCase):
                 (gitlab, {"gitlab", "valibot"}),
                 (src, {"gitlab", "valibot"}),
                 (github, {"github", "odoo"}),
+                (github_only, {"github"}),
                 (child, set()),
                 (standalone, {"valibot"}),
                 (untrusted, set()),
@@ -256,6 +284,13 @@ class PluginTests(unittest.TestCase):
                         if key.split(":")[0] not in scoped - enabled
                     ]
                     self.assertCountEqual(self.catalog(cwd), expected)
+            for skill in EXPECTED["odoo"]:
+                key = f"odoo:{skill}"
+                with self.subTest(skill=key):
+                    self.invoke(f"${key} Check this addon", cwd=github)
+                    self.assertEqual(self.loaded, [key])
+                    self.invoke(f"${key} Check this addon", cwd=github_only)
+                    self.assertEqual(self.loaded, [])
             self.invoke("$valibot:valibot Check the schema", cwd=standalone)
             self.assertEqual(self.loaded, ["valibot:valibot"])
             self.invoke("$gitlab:glab Inspect merge request !42", cwd=gitlab)

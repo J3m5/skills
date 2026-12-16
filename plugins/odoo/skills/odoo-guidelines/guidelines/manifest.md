@@ -2,9 +2,9 @@
 
 - `name` is required; `version` should follow semantic versioning.
 - `depends` lists every module whose features or resources are used, direct
-  dependencies only. Don't list `base`: a manifest without `depends` gets
-  `['base']` injected, and upgrading `base` upgrades every installed module
-  whether or not it lists it.
+  dependencies only. The 19.0 loader injects `base` for an empty dependency
+  list on other modules. Explicit `base` is valid. Follow the project's
+  convention and check actual module load and upgrade order.
 - `data` files are always installed/updated; `demo` files load only in demo
   mode. Keep load order correct (a record's dependencies first).
 - `license` defaults to `LGPL-3`; set it deliberately and correctly.

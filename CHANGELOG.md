@@ -1,8 +1,22 @@
 # Marketplace release notes
 
-## Unreleased
+## 2026-12-16
 
-The marketplace now offers 12 independent plugins, each starting at
+### Odoo 0.2.0
+
+Review a supplied diff without a checkout, ask a focused security question
+or request a full audit. The Odoo 19 guides cover batch actions, inherited
+routes, related fields, HTML rendering, Owl and Hoot tests.
+
+New [references](plugins/odoo/README.md#odoo-19-references) cover addon
+upgrades, payment transactions, concurrency and offline POS recovery.
+The four skill names and project activation settings are unchanged.
+Maintainers can compare the reviewed upstream snapshot with Odoo 20 using
+`mise run --raw odoo:compare`.
+
+## 2026-12-15 — Initial marketplace split
+
+The marketplace introduced 12 independent plugins, each starting at
 `0.1.0`. The 19 skills are listed in the [plugin inventory](README.md#plugins).
 
 **Breaking change.** The previous `engineering-skills` and `odoo-skills`

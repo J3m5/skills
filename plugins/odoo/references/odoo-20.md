@@ -7,10 +7,16 @@ declarations, test tags and Owl exports before using a bundled example.
 
 | Task                       | Pinned upstream skill                                                                                                   |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Python, XML and tests      | [Addon guidelines](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills/odoo-guidelines)   |
-| JavaScript, Owl and styles | [Web guidelines](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills/odoo-web-guidelines) |
-| Review                     | [Review](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills/odoo-review)                 |
-| Access controls            | [Security](https://github.com/odoo/odoo/tree/dcc8c0f55ff959cbe9f1ac62fe3f2d9e768a65c4/skills/odoo-security)             |
+| Python, XML and tests      | [Addon guidelines](https://github.com/odoo/odoo/tree/a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903/skills/odoo-guidelines)   |
+| JavaScript, Owl and styles | [Web guidelines](https://github.com/odoo/odoo/tree/a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903/skills/odoo-web-guidelines) |
+| Review                     | [Review](https://github.com/odoo/odoo/tree/a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903/skills/odoo-review)                 |
+| Access controls            | [Security](https://github.com/odoo/odoo/tree/a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903/skills/odoo-security)             |
+
+For released upstream branches, consult the
+[stable policy](https://github.com/odoo/odoo/tree/a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903/skills/odoo-stable-policy).
+For web work, confirm the Owl major version before adopting hooks from
+these guides. Keep the 19.0 ACL and record rule model separate from
+the unified access model in 20.0.
 
 If the target revision differs from this snapshot, compare with the matching
 source under `skills/` in that checkout. Keep the project's review base and

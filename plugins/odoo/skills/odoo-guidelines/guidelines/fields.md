@@ -2,8 +2,8 @@
 
 - Relational suffixes: `Many2one` → `_id`, `One2many`/`Many2many` → `_ids`.
 - `index=True` on fields that are both searched and selective (many distinct
-  values). An index on a low-cardinality field (a boolean, a state) is wasted
-  space and slows every write. `index` also accepts
+  values). For skewed data, measure common filters and consider a
+  partial index. Weigh read gains against write cost. `index` also accepts
   a type (`'btree_not_null'`, `'trigram'` for `like` searches); multi-column or
   custom indexes are model attributes (`_x_idx = models.Index("(a, b)")`,
   `models.UniqueIndex`; the attribute name must start with `_`).

@@ -1,7 +1,6 @@
 # Imports
 
-PEP 8 applies; the `ruff.toml` at the repository root is the reference for what
-is enforced.
+Follow the target project's lint configuration. Upstream conventions follow.
 
 - Four groups, each alphabetically sorted (the ruff isort order):
   1. stdlib
@@ -19,8 +18,10 @@ is enforced.
   with `_id` / `_ids` (don't name a `res.partner` record `partner_id`).
 - Method-name patterns: compute `_compute_<field>`, search `_search_<field>`,
   default `_default_<field>`, selection `_selection_<field>`, onchange
-  `_onchange_<field>`, constraint `_check_<name>`, object action `action_*`
-  (acts on one record, so start it with `self.ensure_one()`).
+  `_onchange_<field>`, constraint `_check_<name>`, object action `action_*`.
+  Check callers and inherited contracts. Use `ensure_one()` only for an
+  actual singleton operation. Actions such as `sale.order.action_confirm`
+  accept a batch. Preserve that behavior when overriding them.
 - Model body order: private attrs (`_name`, `_description`, `_inherit`) → default
   methods → field declarations → `models.Constraint`/`models.Index` attributes
   (core also places these right after the private attrs) → compute/inverse/search

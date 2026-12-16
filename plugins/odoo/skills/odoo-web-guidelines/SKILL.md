@@ -1,35 +1,37 @@
 ---
 name: odoo-web-guidelines
-description: >-
-  House rules for the web framework code of Odoo addons: the JavaScript,
-  Owl templates and SCSS in static/src/ and static/tests/ of any addon
-  (community, enterprise, or custom). Use when writing, reviewing, or
-  moving files under static/ in an Odoo addon.
+description: Build and test Odoo web client JavaScript, Owl components and templates, SCSS, assets, POS clients, Hoot tests and tours.
 ---
 
-# Odoo web guidelines
+# Odoo web development
 
-> Check the project's target version against the pinned source or running
-> image before applying these rules. Follow the [Odoo 19 adaptations](../../references/odoo-19.md)
-> or the [Odoo 20 upstream guidance](../../references/odoo-20.md) for that version.
-> If the target is unclear, resolve it before making version-specific changes.
+Match the browser code to the Owl and Hoot bundles shipped by the target
+Odoo checkout. For version-specific guidance, see [19](../../references/odoo-19.md)
+or [20](../../references/odoo-20.md). A current standalone Owl example can
+depend on hooks missing from an older bundle.
 
-These rules apply to the web framework code an addon ships in `static/src/` and
-`static/tests/`: JavaScript, Owl templates (XML) and SCSS. They do not apply to
-`static/lib/`, which holds vendored or library-style code, nor to the images and
-`static/description/` an addon ships alongside. They are house rules, not general web
-development advice.
+## Choose the relevant layer
 
-Guidelines are grouped by domain, one file per domain in `guidelines/`, one section per
-guideline. No rule outranks another. Read the sections that match the code you are
-touching instead of loading whole files.
+- [JavaScript](guidelines/javascript.md) covers component state, extension
+  points, batching and concurrent requests. Check whether a registry or
+  supported extension point already covers the change.
+- [Owl templates](guidelines/templates.md) covers client rendering,
+  accessibility and component identity. For server views, use the
+  [XML guide](../odoo-guidelines/guidelines/xml.md).
+- [Styles](guidelines/scss.md) covers SCSS conventions. Follow the target
+  addon's existing conventions for names and formatting.
+- [Assets](guidelines/assets.md) and the [manifest](../odoo-guidelines/guidelines/manifest.md)
+  cover resources and bundle registration. Check which bundle the target
+  page actually loads.
+- [Point of Sale](../../references/pos.md) for offline persistence,
+  order synchronization and terminal recovery.
+- [Hoot and tours](guidelines/tests.md) covers test discovery, timers and
+  observable UI transitions. For Python tour runners and installation tags,
+  see [backend tests](../odoo-guidelines/guidelines/tests.md).
 
-| Guideline | Read it when |
-| --- | --- |
-| [Organize files by feature](guidelines/javascript.md#organize-files-by-feature-not-by-type) | creating a file, or deciding where new code lives |
-| [Avoid getters](guidelines/javascript.md#avoid-getters) | adding a computed value to a class or a component |
-| [Avoid patching JavaScript code](guidelines/javascript.md#avoid-patching-javascript-code) | extending or overriding behaviour that already exists |
-| [SCSS and CSS](guidelines/scss.md#scss-and-css) | touching `*.scss` |
-| [Assets](guidelines/assets.md#assets) | adding an image, font, or library |
+Apply client conventions to authored code in `static/src/` and
+`static/tests/`. Handle vendored libraries, images and module descriptions
+according to their own purpose. A path under `static/` alone does not
+establish an Owl component or a need for a framework review.
 
-To add a guideline, follow [AUTHORING.md](AUTHORING.md).
+For maintenance of these guides, see [authoring guidance](../../references/authoring.md).
