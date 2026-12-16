@@ -1,8 +1,8 @@
 ---
 name: playwright-cli
 description: >-
-  Run or debug Playwright tests and automate reproducible browser scenarios
-  with Playwright CLI, including cross-browser checks, mocks and traces.
+  Automate browser interactions with Playwright CLI, reproduce scenarios
+  with mocks and traces, and run or interactively debug Playwright tests.
 ---
 
 # Playwright CLI
@@ -17,6 +17,9 @@ Use a separate test session and close only resources created for the task.
 Respect the requested browser and viewport. Reproduce the reported behavior
 and verify the outcome with a relevant assertion or artifact. Keep real
 profile data out of test fixtures and reports.
+
+For suite architecture, account isolation or worker concurrency, consult
+`test-engineering` if available.
 
 ## Microsoft references
 

@@ -14,6 +14,14 @@ The four skill names and project activation settings are unchanged.
 Maintainers can compare the reviewed upstream snapshot with Odoo 20 using
 `mise run --raw odoo:compare`.
 
+### Browser 0.1.1 and Testing 0.1.1
+
+Use [Playwright CLI](plugins/browser/skills/playwright-cli/SKILL.md) in Browser
+to reproduce interactions, capture traces and debug tests from the terminal.
+The [Playwright Test guide](plugins/testing/skills/test-engineering/references/playwright.md)
+in Testing covers shared accounts, role isolation, retries and failures
+under parallel load. Either plugin can be installed independently.
+
 ### Git 0.1.1
 
 The [conflict guide](plugins/git/skills/git-core/references/commits-and-index.md#conflicts)
@@ -32,7 +40,7 @@ files and lockfiles.
 - **Web 0.1.1** keeps Modern Web Guidance manual in both clients.
   Use `$web:modern-web-guidance` in Codex or `/web:modern-web-guidance` in Claude Code.
 
-The remaining seven plugins stay at `0.1.0`.
+The remaining five plugins stay at `0.1.0`.
 
 ## 2026-12-15 — Initial marketplace split
 

@@ -36,8 +36,8 @@
     {
       "name": "testing",
       "source": "./plugins/testing",
-      "version": "0.1.0",
-      "description": "Design tests, diagnose failures and check the behavior of test doubles.",
+      "version": "0.1.1",
+      "description": "Design tests, diagnose failures and check test doubles, with guidance for Vitest and Playwright Test.",
       "strict": false
     },
     {
@@ -57,7 +57,7 @@
     {
       "name": "browser",
       "source": "./plugins/browser",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Work with existing browser sessions and reproduce browser interactions with Playwright.",
       "strict": false
     },

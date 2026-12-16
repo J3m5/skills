@@ -178,6 +178,24 @@ class PluginTests(unittest.TestCase):
             len((self.paths["gitlab:glab"] / "SKILL.md").read_text().split()), 150
         )
 
+    def test_installed_playwright_guides(self):
+        testing = self.paths["testing:test-engineering"]
+        browser = self.paths["browser:playwright-cli"]
+        for folder, guide in (
+            (testing, "references/playwright.md"),
+            (browser, "references/playwright-tests.md"),
+        ):
+            with self.subTest(guide=guide):
+                entry = (folder / "SKILL.md").read_text()
+                self.assertIn(f"]({guide})", entry)
+                self.assertTrue((folder / guide).is_file())
+                for link in re.findall(r"\]\(([^ )#]+)", entry):
+                    if "://" not in link:
+                        self.assertTrue(
+                            (folder / link).resolve().is_relative_to(folder.resolve())
+                        )
+        self.assertFalse((browser / "suite-design.md").exists())
+
     def test_installed_odoo_guides(self):
         # Resolve links from the installed skills, without the source checkout.
         routes = {

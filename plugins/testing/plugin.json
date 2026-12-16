@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "testing",
-  "version": "0.1.0",
-  "description": "Design tests, diagnose failures and check the behavior of test doubles.",
+  "version": "0.1.1",
+  "description": "Design tests, diagnose failures and check test doubles, with guidance for Vitest and Playwright Test.",
   "author": {
     "name": "J3m5"
   },

@@ -1,6 +1,9 @@
 ---
 name: test-engineering
-description: Design behavioral and regression tests, diagnose flaky tests, or audit whether assertions and test doubles detect real failures.
+description: >-
+  Design behavioral and regression tests, diagnose flaky tests, or audit
+  assertions and test doubles. Covers Vitest and Playwright Test suite
+  design, fixtures, account isolation and worker concurrency.
 ---
 
 # Test engineering
@@ -17,5 +20,7 @@ runner errors as well as assertion results.
 
 - [Design](references/test-design.md) for boundaries, doubles and asynchronous races.
 - [Oracles](references/test-oracles.md) for weak assertions, counterexamples and mutation evidence.
+- [Playwright Test](references/playwright.md) for shared accounts, multi-role tests,
+  setup dependencies, worker retries and failures under parallel load.
 - [Vitest](references/vitest.md) for runner-specific behavior and version differences.
   The [offline index](assets/vitest/index.md) covers selected v4 and v5 topics.
