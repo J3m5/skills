@@ -10,9 +10,10 @@ the target. A successful login establishes the remote account's access only.
 - **SSH login** belongs to the client. A configured SSH prompt can appear on
   the operator's desktop. Batch mode disables interactive login prompts.
 - **Remote sudo** belongs to the server. Check the destination's sudo
-  implementation and the channel available in that session. A local
-  graphical SSH helper cannot answer remote sudo. An existing remote
-  helper must be usable by the operator on that host.
+  implementation and the channel available in that session. For a trusted route
+  from the server back to the operator's desktop, use the
+  [sudo askpass relay](desktop-relay.md). SSH login and sudo each have
+  their own prompt mechanism.
 - **Desktop application approval** may still belong on the laptop. For
   [Bitwarden](bitwarden.md), keep vault interaction on the operator's
   desktop. Verify the remote operation independently.

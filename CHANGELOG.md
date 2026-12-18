@@ -2,6 +2,12 @@
 
 ## 2026-12-18
 
+### Auth 0.1.1
+
+Use a trusted Linux desktop to approve sudo on a headless server over an
+existing SSH connection. Check the route without prompting and keep the
+response out of agent output.
+
 ### Tooling 0.4.1
 
 Route focused diagnoses directly to specialists. Check implicit installations,

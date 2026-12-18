@@ -2,6 +2,10 @@
 
 ## Match the prompt to the operation
 
+When sudo runs locally on a headless host, check for an authorized
+[SSH route to the operator's desktop](desktop-relay.md) before concluding
+that no private channel exists.
+
 A sandbox grant can permit access to a path while Linux still requires
 another identity. An application login can succeed while the OS still
 denies a write. Identify the process performing the protected action.

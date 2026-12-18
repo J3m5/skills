@@ -3,7 +3,8 @@ name: interactive-authentication
 description: >-
   Complete authorized tasks that need interactive authentication, including
   system installs and protected file changes. Coordinate local or remote sudo,
-  SSH, Linux desktop prompts and Bitwarden, then verify the result.
+  SSH askpass relays from headless servers to the operator's Linux desktop,
+  and Bitwarden prompts. Verify the result.
 ---
 
 # Interactive authentication
@@ -18,6 +19,10 @@ appropriate trusted prompt for the requested step.
 | Local administration or application | [Local sudo, Polkit or application UI](references/local-authentication.md) |
 | Remote host                         | [SSH login and remote sudo](references/remote-authentication.md)           |
 | Vault on the operator's desktop     | [Bitwarden Desktop and CLI](references/bitwarden.md)                       |
+
+If the agent runs on a headless server and the operator uses another PC,
+check the [desktop relay](references/desktop-relay.md) before handing off
+a command. A missing controlling terminal only rules out a TTY prompt.
 
 One task can cross several rows. Request only the missing approval at each step.
 For sandbox permissions use the host's approval flow. A refusal there
