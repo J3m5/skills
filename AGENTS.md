@@ -96,3 +96,5 @@ Validate changes by:
 Use the Conventional Commits spec for all new commits, for example `feat: add new skill` or `docs: add repository guidelines`. Keep commits scoped to one logical change when possible.
 
 Pull requests should explain what changed, why it changed, and any manual verification performed. Include rendered output notes or screenshots only when changing templates or visual report assets.
+
+See the [tooling maintenance guide](docs/tooling-maintenance.md) for official skill coverage and upstream reviews.

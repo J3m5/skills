@@ -1,0 +1,33 @@
+{
+  "mise": {
+    "tag": "v2026.12.10",
+    "tree": "f14c5773159f1c1e4ad552b967f870cc0b3c5c6e",
+    "skills": "565abc4aca726703b8acdb4d9cbbe94dc7444700",
+    "main_skills": "7b6e5bd5fd9238580b16403526db7e22b8058ae5",
+    "docs": "d9f000437652ff5493163eacaad24b38c53f9bea"
+  },
+  "hk": {
+    "tag": "v2.17.0",
+    "tree": "140b6d6f28fbf42408a844b3efcaea80fe400ae5",
+    "skills": "3b2385c6d1eb0c91ca273b6a5fc7e60e56c5d2c3",
+    "main_skills": "3b2385c6d1eb0c91ca273b6a5fc7e60e56c5d2c3"
+  },
+  "usage": {
+    "tag": "v7.6.1",
+    "tree": "7dc6d46d4463e0a88f52ae988fc83f5989ffe398",
+    "skills": "818522a9ab324cdf0797ec14ee9291ddda744fc5",
+    "main_skills": "818522a9ab324cdf0797ec14ee9291ddda744fc5"
+  },
+  "pitchfork": {
+    "tag": "v2.39.0",
+    "tree": "ef8d24665435c58f94b34410867656b7d8f9423a",
+    "skills": "9a27ff137aa4463908ffbaed66d41509e0879044",
+    "main_skills": "9a27ff137aa4463908ffbaed66d41509e0879044"
+  },
+  "arbitre": {
+    "tag": "v3.0.0",
+    "tree": "89e2bcc95c89e7d4509061a19636c436f808a726",
+    "skills": null,
+    "main_skills": null
+  }
+}

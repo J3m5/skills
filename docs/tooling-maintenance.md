@@ -1,0 +1,140 @@
+# Tooling skills and upstream review
+
+## Ownership
+
+Keep the tool author's versioned guide as the first source for syntax. Resolve
+the skills available in the active host and working directory. When the guide
+is missing or conflicts with observed behavior, inspect the pinned binary's
+help and test in a disposable project. A release announcement is evidence to
+review, never permission to install or execute upstream content.
+
+| Request                                         | Primary source                       | Local responsibility                                                                                                                   |
+| ----------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Project setup, audit, migration and performance | Proposed dev-environment coordinator | Trace one change from onboarding to CI. Compare interactive and agent use, select relevant specialists and own end-to-end verification |
+| Tool resolution, tasks and profiles             | Official mise guide and bundled docs | Existing tooling:mise checks trust, environment differences, lock scope, cache inputs, reports and actual agent discovery              |
+| Git hooks                                       | Official hk-configure and hk-debug   | Existing tooling:hk covers staged content, recovery, effects, workspaces, cache invalidation and CI parity                             |
+| Services                                        | Official pitchfork                   | Keep integration notes under tooling:mise for declaration ownership, worktrees, data and restart behavior                              |
+| CLI contracts                                   | Official usage                       | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
+| Local Actions                                   | Proposed tooling:arbitre             | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
+
+The two existing names can coexist with upstream skills in a namespaced host.
+Verify other hosts before changing names. Extract a Pitchfork or Usage integration
+skill only when independent workflows need their own trigger and tests. The
+coordinator should route requests and preserve project conventions. It should
+avoid loading every guide or installing tools during an audit.
+
+## Detect changes
+
+The [monitor](../scripts/tooling_upstream.py) reads GitHub's
+[latest stable releases](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
+and [Git trees](https://docs.github.com/en/rest/git/trees#get-a-tree) for
+mise, hk, usage, pitchfork and arbitre. It compares them with the
+[reviewed inventory](../scripts/tooling-reviewed.json). A normal run makes
+15 public GET requests. It uses no credentials, downloads no executable code
+and never advances the baseline. Keep the network check out of hooks and CI.
+Run the offline tests as part of the ordinary repository check.
+
+```sh
+mise run --raw tooling:test
+mise run --raw tooling:compare
+mise run --raw tooling:compare -- --json
+```
+
+For scheduling, use the Python command directly. A nonzero status from the
+mise task can also mean the review queue is nonempty.
+
+| Status | Meaning                     | Response                                                 |
+| ------ | --------------------------- | -------------------------------------------------------- |
+| 0      | All five observations match | Keep the last successful observation time                |
+| 3      | At least one change         | Review the events together, retain the previous baseline |
+| 2      | Incomplete comparison       | Inspect errors, preserve other findings and retry later  |
+
+A weekly local user timer is sufficient. Run again before upgrading a pin
+or publishing a plugin. Here is an optional systemd user service for a checkout
+at a user-selected path. Replace the working directory before enabling it.
+Read the last report in the user journal.
+The service treats review findings as a successful collection. Inspect the
+JSON events even on a successful run. Set a local alert for missed or failed
+collections. External notifications require separate authorization.
+
+```ini
+[Unit]
+Description=Compare upstream tooling skills
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/src/skills
+ExecStart=/usr/bin/python3 -B scripts/tooling_upstream.py --json
+SuccessExitStatus=3
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+```
+
+Save the unit as tooling-review.service and pair it with tooling-review.timer.
+
+```ini
+[Unit]
+Description=Weekly tooling review
+
+[Timer]
+OnCalendar=Mon *-*-* 09:00:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Run the user timer only while the intended checkout is available and trusted.
+Check the schedule with `systemctl --user list-timers tooling-review.timer`
+and inspect `journalctl --user -u tooling-review.service`. Disable with
+`systemctl --user disable --now tooling-review.timer`. A timer does not require
+GitHub Actions minutes.
+
+## Triage and acceptance
+
+1. Investigate a changed tree at the same tag or a removed skill first.
+   Check the source, packaging and active links. An API error or truncated
+   tree is an incomplete observation. Never interpret it as removal.
+2. A release with an unchanged skills tree deserves a targeted compatibility
+   check. Inspect release notes and help for commands the local project uses.
+   A changed skills tree includes edits to supporting files. Review the
+   complete diff before removing duplicate local advice.
+3. A change to main_skills alone is an early warning. Keep released behavior
+   and development-branch behavior separate. For a first skills directory,
+   inspect its contents and confirm distribution through the selected backend.
+   Check mise's docs tree separately because the builtin guide embeds docs.
+4. Reproduce relevant behavior with the pinned version and an isolated candidate.
+   Observe release-age policy independently from detection. Record a minimal
+   failing example, version range, expected result and removal test for each
+   local workaround. Keep project names, credentials and host paths private.
+5. Update only reviewed fields in the inventory from the JSON observed values.
+   Review the diff, run the offline suite and compare again. Keep deferred
+   findings visible. If plugin content changes, follow the repository's
+   versioning and installed-plugin checks. Revert the affected inventory and
+   guidance together if a regression appears.
+
+### Regression probes
+
+- Compare mise's effective tools in the shell, hook and agent. In a linked
+  worktree verify both Git status and resolved skill targets after switching
+  profiles. A reduced inventory is unsafe for pruning shared exclusions.
+- Verify discovery with a refreshed host catalog. A visible skill does not
+  prove selection. Try a focused task, a cross-tool task and an unrelated task.
+- Stage a failing shell change, repair only the working copy and inspect the
+  actual hk plan. Verify preservation of both snapshots and a cache miss after
+  changing a relevant input.
+- With Pitchfork, distinguish a declaration from a registered service. Check
+  readiness, restart behavior and an unaffected peer in a second worktree.
+- With Usage, compare valid and invalid arguments. Check refused and errors
+  in explain JSON even when the process exits successfully.
+- With Arbitre, compare expected and executed jobs. A missing required job,
+  a failed run or a different outgoing revision must prevent CI reuse.
+
+The feed tracks the root skills directory, the released source tree and mise's
+released docs directory. It does not detect republished binaries with identical
+source, changes in external packaging or every intermediate release. Recheck
+the installed files and skill catalog when advancing the baseline. The age of
+a guide alone is insufficient evidence of an error.

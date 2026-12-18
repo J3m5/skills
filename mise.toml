@@ -18,7 +18,14 @@ description = "Check Markdown structure, local links and anchors offline"
 run = "rumdl check --no-cache --deny-config-warnings ."
 
 [tasks.check]
-depends = ["docs-check", "privacy-check", "privacy-test", "plugins:check", "odoo:test"]
+depends = [
+  "docs-check",
+  "privacy-check",
+  "privacy-test",
+  "plugins:check",
+  "odoo:test",
+  "tooling:test",
+]
 run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
 
 [tasks.fix]
@@ -96,3 +103,11 @@ run = "python3 -B scripts/test_odoo.py"
 [tasks."odoo:compare"]
 description = "Compare upstream Odoo skills with the reviewed snapshot without modifying files"
 run = "python3 -B scripts/odoo_upstream.py"
+
+[tasks."tooling:test"]
+description = "Test tooling change detection offline"
+run = "python3 -B scripts/test_tooling_upstream.py"
+
+[tasks."tooling:compare"]
+description = "Report release and skill changes without updating the review baseline"
+run = "python3 -B scripts/tooling_upstream.py"
