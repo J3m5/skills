@@ -18,6 +18,11 @@ supported. Tasks without sources may still select the entire graph.
 Inspect `hk check --plan --json` if a check hook exists. Keep full
 validation for deletions and cross-package effects.
 
+On a clean workspace, run the file checks on a consumer of a local package
+before a full build. A successful install can leave exported declarations
+missing. Compare the same check after building dependencies. When needed,
+prepare those outputs during setup and retest from a new clone.
+
 For intermittent missing files during a parallel scan, trace creation and
 removal in an isolated copy. A package manager can briefly probe the
 workspace root. Limit any exclusion to the verified pattern and global
