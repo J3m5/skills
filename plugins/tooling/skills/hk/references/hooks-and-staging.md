@@ -30,6 +30,33 @@ rewrite a whole file. For review before commit, `stage = false` alone may
 still allow success. Combine it with `fail_on_fix = true` when fixes should
 block. A manual `hk fix` normally leaves changes unstaged.
 
+## Steps targeting another repository
+
+A hook in a linked worktree may export GIT_DIR. Changing directory or using
+`git -C` can still direct a nested command to the original repository. Before
+any write, check the target with `git rev-parse --show-toplevel` and
+`git rev-parse --absolute-git-dir` inside the step. Compare both paths with
+the intended repository. Avoid dumping the entire environment.
+
+For a step dedicated to an independent checkout, hk 2.17.0 supports this
+entry inside the hook's steps mapping when the selected schema includes it.
+
+```pkl
+["fixture"] {
+  clean_git_env = true
+  check = "bash scripts/check-fixture.sh"
+}
+```
+
+Use a read-only probe in a disposable linked worktree. Run the actual Git
+hook, check that GIT_DIR is absent in this step and verify the target Git
+directory. Compare against the same probe without the option. Keep Git's
+environment for steps that must read the invoking hook's index, including
+temporary indexes. Split steps that need both contexts. This option concerns
+Git-local variables and provides no filesystem or credential isolation.
+
+See [the hk change](https://github.com/jdx/hk/pull/2025).
+
 ## Interrupted restoration
 
 Preserve both versions, the recovery message and the backup. In recent

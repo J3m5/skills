@@ -16,6 +16,11 @@ that the host loaded it.
 
 ## Choose a source
 
+- Mise 2026.12.10 and 2026.12.12 expose a builtin `mise` skill, while
+  2026.12.1 lacks it. Inspect the active version's `skills --help`. For
+  instance, `skills remove` exists in 2026.12.12 and is absent in 2026.12.10.
+  The bundled docs follow the running binary. Check the link target if
+  another version has been used with the same data directory.
 - A tool can ship skills via Packslip. For example, hk provides
   `hk-configure` and `hk-debug`. These track the installed tool. Compare
   the version active in the project with any global link.
@@ -32,7 +37,8 @@ that the host loaded it.
 
 `mise skills sync` links project skills. `--global` selects global/system
 tools and a home destination. `--dir` is a separate alternative and can
-include the active tool set. Neither takes a skill name in 2026.12.6.
+include the active tool set. With 2026.12.12, global sync includes the builtin guide. Project sync
+excludes it by default. An explicit `--dir` includes it and selects all skills.
 Check the full selection first. To expose only one tool from a larger set,
 use a temporary isolated config selecting just that installed version,
 verify its inventory and point sync at the chosen destination. Avoid pruning
@@ -48,6 +54,30 @@ Unrelated directories and user links are preserved on collisions.
 Resync after version changes and verify resolved targets in a fresh agent
 catalog. `--prune` removes stale managed links. Automatic sync and pruning
 are opt-in. Tool resource fetching is independent of link creation.
+
+## Verify linked worktrees and host discovery
+
+On 2026.12.1, 2026.12.10 and 2026.12.12, syncing a linked worktree first
+can leave generated links and ownership metadata untracked. Inspect
+`git worktree list`, `git rev-parse --git-path info/exclude` and
+`git status --porcelain -uall` in each checkout. For a project where
+the dev profile adds Pitchfork, compare `mise skills ls --json` with
+`mise -E dev skills ls --json`. A File Task with Usage annotations alone
+does not select the standalone Usage tool.
+
+For an authorized sync, first sync the main checkout with the full intended
+profile, then each linked checkout with its own profile. Check the target
+of each link, its SKILL.md and `git check-ignore -v` for unexpected changes.
+An ordinary base sync can retain the dev link. Pruning from base can also
+remove the shared Git exclusion that another checkout relies on. Avoid
+automatic pruning across profiles. Preserve unrelated paths and investigate
+collision warnings even when sync exits successfully.
+
+For Codex App Server, request `skills/list` with the checkout paths in
+`cwds` and `forceReload` set to true. Inspect each result's scope, enabled
+flag, path and errors. A plugin skill such as `tooling:mise` can coexist
+with `mise`. Test explicit invocation separately from discovery. Never
+infer automatic selection from a successful directory scan.
 
 ## MCP
 

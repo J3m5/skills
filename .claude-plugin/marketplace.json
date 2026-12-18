@@ -50,8 +50,8 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.1.1",
-      "description": "Manage mise environments, toolchains and tasks, and troubleshoot hk hooks.",
+      "version": "0.2.0",
+      "description": "Diagnose mise and hk integrations across hooks, agents and worktrees, including Pitchfork services and Usage arguments.",
       "strict": false
     },
     {

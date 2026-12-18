@@ -19,6 +19,16 @@ An empty diagnostics array can indicate a missing parser. Check raw output
 and truncation. For CI integration, 2.15+ supports `--github-annotations`
 and `--gitlab-code-quality PATH` alongside SARIF and JUnit reports.
 
+## Editor checks
+
+In hk 2.17.0, `hk lsp` is experimental. Opening or saving a file can execute
+matching check commands. Inspect the project's check steps and effects
+before enabling it. Only saved content is checked. Confirm the check hook exists before
+comparing the selected file with `hk check --plan --why NAME --json FILE`.
+Inspect the step's
+diagnostic_format and actual output. The editor sees working files.
+Reproduce a commit failure against the staged snapshot separately.
+
 ## Host integration
 
 `mise skills ls --json` reports tool-provided skills on disk. Check the

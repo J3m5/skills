@@ -1,5 +1,15 @@
 # Marketplace release notes
 
+## 2026-12-18
+
+### Tooling 0.2.0
+
+Keep the existing `tooling:mise` and `tooling:hk` names alongside official
+skills. Check [Pitchfork restarts](plugins/tooling/skills/mise/references/pitchfork.md)
+and [Usage arguments](plugins/tooling/skills/mise/references/usage.md) across
+mise tasks. Diagnose skill discovery in linked worktrees and prevent Git
+environment leaks in hk steps that target another repository.
+
 ## 2026-12-16
 
 ### Odoo 0.2.0

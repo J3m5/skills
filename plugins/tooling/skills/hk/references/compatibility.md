@@ -21,6 +21,16 @@ For package URLs, test `HK_CACHE=0 HK_PKL_OFFLINE=1 hk validate`
 with the intended user cache. Pkl network settings do not restrict step
 commands.
 
+## Shared modules in Git
+
+When using hk 2.17.0's [Git imports](https://github.com/jdx/hk/pull/2069),
+inspect the repository, module path and pinned revision before evaluation.
+Prefer an immutable reviewed commit. Resolve access with the existing Git
+credential configuration. Never embed credentials in Pkl. Test with a fresh
+cache in the intended non-interactive environment. A successful evaluation
+on a developer's machine can depend on cached modules or interactive Git
+authentication. Distinguish fetch failures from schema mismatches.
+
 ## Overrides
 
 `HK_FILE` replaces the usual search. Otherwise inspect each directory

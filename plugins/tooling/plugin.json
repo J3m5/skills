@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tooling",
-  "version": "0.1.1",
-  "description": "Manage mise environments, toolchains and tasks, and troubleshoot hk hooks.",
+  "version": "0.2.0",
+  "description": "Diagnose mise and hk integrations across hooks, agents and worktrees, including Pitchfork services and Usage arguments.",
   "author": {
     "name": "J3m5"
   },
