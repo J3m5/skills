@@ -2,7 +2,7 @@
 
 The `j3m5-skills` marketplace contains 12 independently installable plugins.
 [Codex](#install-in-codex) and [Claude Code](#install-in-claude-code) load
-the same 20 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
+the same 21 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
 remains a standalone skill.
 
 ## Plugins
@@ -15,7 +15,7 @@ remains a standalone skill.
 | [docs](plugins/docs/skills/)                                    | `docs:doc-grounding`, `docs:documentation-policy`                                            |
 | [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                   |
 | [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                            |
-| [tooling](plugins/tooling/skills/)                              | `tooling:mise`, `tooling:hk`, `tooling:arbitre`                                              |
+| [tooling](plugins/tooling/skills/)                              | `tooling:dev-environment`, `tooling:mise`, `tooling:hk`, `tooling:arbitre`                   |
 | [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                          |
 | [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                         |
 | [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                            |

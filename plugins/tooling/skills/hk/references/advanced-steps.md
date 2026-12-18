@@ -19,6 +19,16 @@ directory and explicit step variables win. A builtin still needs its tool.
 Structured argv preserves argument boundaries when `"{{files}}"` occupies
 a separate element. Shell metacharacters in argv remain literal.
 
+## Check the command with mixed inputs
+
+When the plan selects the right files but the result is green, test a
+failing file alone and alongside a passing peer with `HK_CACHE=0`. A single
+`grep -q` over multiple files succeeds on the first match. A requirement
+that every file pass needs per-file checks or a command that fails on any
+violation. Test both file orders, preserve argument boundaries and propagate
+failures. Recheck with caching enabled after a passing run and a one-file
+edit. Selection, command semantics and cache invalidation can fail independently.
+
 ## Ordering and reuse
 
 Locks coordinate overlapping selected files but cannot order competing

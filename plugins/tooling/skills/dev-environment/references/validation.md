@@ -1,0 +1,25 @@
+# Validation across layers
+
+Map each public command to the content and decision it covers. Two commands
+can both return zero for different reasons. Check which process ran and
+whether changing a relevant input forces a new decision.
+
+| Layer    | Probe in an isolated copy                                     | Evidence                                                                           |
+| -------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Setup    | Remove one required dependency or change a workspace member   | Missing or stale installation is detected even if a store exists                   |
+| Task     | Edit a helper, argument or environment input after a warm run | The relevant command executes or the restored output matches the new inputs        |
+| Git hook | Stage a failing edit and repair only the working file         | The actual hook sees the staged failure and preserves both versions                |
+| Local CI | Compare the plan with the required event, jobs and steps      | A failing required check prevents acceptance even if an outer command returns zero |
+| Pre-push | Push a different revision to a local bare remote              | The outgoing commit is checked independently of the current HEAD                   |
+
+For a suspected false success, compare an ordinary run with a narrowly
+uncached one. Recreate the transition from a passing state to a failing
+state, then fix only the layer responsible. Preserve useful caching and
+test that an identical successful run still benefits. Keep secret scans
+independent from reusable validation records.
+
+For performance comparisons, use the same host, inputs and commit. Measure
+setup separately. Record the full validation, a warm run and a repeated
+push to a new destination ref. Check the hook fired. Confirm a changed
+input or failed run prevents reuse. A faster path that omits required
+work is a regression.

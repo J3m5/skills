@@ -2,6 +2,13 @@
 
 ## 2026-12-18
 
+### Tooling 0.4.0
+
+Use [tooling:dev-environment](plugins/tooling/skills/dev-environment/SKILL.md)
+to audit or implement a development workflow spanning setup, hooks, local CI
+and services. Check mixed file batches in hk and compare Arbitre findings
+before and after changing event conditions.
+
 ### Tooling 0.3.0
 
 Use [tooling:arbitre](plugins/tooling/skills/arbitre/SKILL.md) to review

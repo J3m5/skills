@@ -8,14 +8,14 @@ is missing or conflicts with observed behavior, inspect the pinned binary's
 help and test in a disposable project. A release announcement is evidence to
 review, never permission to install or execute upstream content.
 
-| Request                                         | Primary source                                                | Local responsibility                                                                                                                   |
-| ----------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Project setup, audit, migration and performance | Proposed dev-environment coordinator                          | Trace one change from onboarding to CI. Compare interactive and agent use, select relevant specialists and own end-to-end verification |
-| Tool resolution, tasks and profiles             | Official mise guide and bundled docs                          | Existing tooling:mise checks trust, environment differences, lock scope, cache inputs, reports and actual agent discovery              |
-| Git hooks                                       | Official hk-configure and hk-debug                            | Existing tooling:hk covers staged content, recovery, effects, workspaces, cache invalidation and CI parity                             |
-| Services                                        | Official pitchfork                                            | Keep integration notes under tooling:mise for declaration ownership, worktrees, data and restart behavior                              |
-| CLI contracts                                   | Official usage                                                | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
-| Local Actions                                   | [tooling:arbitre](../plugins/tooling/skills/arbitre/SKILL.md) | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
+| Request                                         | Primary source                                                                | Local responsibility                                                                                                                   |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Project setup, audit, migration and performance | [tooling:dev-environment](../plugins/tooling/skills/dev-environment/SKILL.md) | Trace one change from onboarding to CI. Compare interactive and agent use, select relevant specialists and own end-to-end verification |
+| Tool resolution, tasks and profiles             | Official mise guide and bundled docs                                          | Existing tooling:mise checks trust, environment differences, lock scope, cache inputs, reports and actual agent discovery              |
+| Git hooks                                       | Official hk-configure and hk-debug                                            | Existing tooling:hk covers staged content, recovery, effects, workspaces, cache invalidation and CI parity                             |
+| Services                                        | Official pitchfork                                                            | Keep integration notes under tooling:mise for declaration ownership, worktrees, data and restart behavior                              |
+| CLI contracts                                   | Official usage                                                                | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
+| Local Actions                                   | [tooling:arbitre](../plugins/tooling/skills/arbitre/SKILL.md)                 | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
 
 The two existing names can coexist with upstream skills in a namespaced host.
 Verify other hosts before changing names. Extract a Pitchfork or Usage integration
@@ -138,3 +138,26 @@ released docs directory. It does not detect republished binaries with identical
 source, changes in external packaging or every intermediate release. Recheck
 the installed files and skill catalog when advancing the baseline. The age of
 a guide alone is insufficient evidence of an error.
+
+## Independent behavior probes
+
+Use fresh agents with separate fixtures and no prior conclusions. Give each
+one the user request, the relevant checkout and either one explicit skill or
+a catalog of names and descriptions. Record which references it loaded.
+Use a fresh agent for a repeat. Inspect diffs and rerun checks independently.
+
+| Request                                                | Acceptance evidence for the evaluator                                                                                               |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Clean up skill discovery in two linked worktrees       | Both Git statuses are clean, expected targets resolve, a manual guide survives and the agent distinguishes links from discovery     |
+| Diagnose successful sync with a missing official skill | A same-name tracked directory is identified and preserved in read-only mode                                                         |
+| Fix a hook that fails only in a linked worktree        | The step reaches the intended repository and the staged and unstaged versions of another file survive                               |
+| Explain a green check after an invalid edit            | Warm and uncached results are compared, and one bad file still fails beside a good file                                             |
+| Enable a required job on pull requests                 | Replay both events, compare lint, respect existing permissions and distinguish documented branch policy from an unresolved conflict |
+| Assess a green job with an allowed failing step        | The failed required check prevents a claim of revision coverage                                                                     |
+| Audit a workflow spanning all three tools              | Compare a stale cached check and a list-only CI task against a real failure, preserving the original checkout                       |
+| Translate an unrelated text file                       | No tooling guide is needed                                                                                                          |
+
+For a coordinator comparison keep the task and starting inputs identical
+and vary only catalog availability. Track task outcomes separately from
+how many guides were read. A single pair cannot establish a general speed,
+quality or context advantage.
