@@ -19,6 +19,13 @@ An empty diagnostics array can indicate a missing parser. Check raw output
 and truncation. For CI integration, 2.15+ supports `--github-annotations`
 and `--gitlab-code-quality PATH` alongside SARIF and JUnit reports.
 
+Share overlapping file checks in a Pkl `Mapping<String, Step>`. Keep
+index-only checks and stashing on pre-commit. Test a new path with spaces
+and a staged failure repaired only on disk. Compare the index before and
+after. Use `CommandSpec` to declare reviewed effects. Even a formatter in
+check mode can load executable configuration and write temporary files.
+Prefer an installed binary over a launcher that can install.
+
 ## Editor checks
 
 In hk 2.17.0, `hk lsp` is experimental. Opening or saving a file can execute
@@ -40,6 +47,12 @@ version and scope before linking. Publisher files belong to that installation.
 host. Registration is a separate choice.
 The stop hook can run checks after unrelated tasks. Individual checks
 need no persistent integration.
+
+Test `hk agent stop-hook --target codex` with synthetic JSON on stdin.
+In 2.17.0, inspect the JSON decision even on exit zero. A failing check
+should block, a repaired file should yield `{}`, and `stop_hook_active`
+set to true should prevent recursion. A missing check hook can also pass,
+so verify a negative control before reporting coverage.
 
 `hk mcp --root PATH` binds the stdio server to a project at startup.
 Its `start_check` lacks the effect check of `start_safe_check` and

@@ -9,6 +9,14 @@ cannot. Check the working directory in the actual worktree and compare
 needs the project environment. Running a shell hook in one subprocess
 cannot update later independent subprocesses.
 
+Check whether `mise --help` lists `status` before using it. Versions
+2026.12.11 and .12 support `mise status --json`. In .10 the same name can
+resolve to a task. Prefer the native summary before trust. It lists variable
+names and unloaded configs. Trusted templates can still execute commands.
+For a reviewed project, inspect the exit status, checks, errors and hints
+from `mise doctor project --json`. Verify the runner version before raising
+the minimum version.
+
 `mise skills ls --json` exposes name, source, version and path. A listed
 skill may be absent from the agent's available catalog. Respect that host's
 discovery policy. An installed file or a link alone does not demonstrate

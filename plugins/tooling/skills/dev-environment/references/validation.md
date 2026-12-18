@@ -12,6 +12,17 @@ whether changing a relevant input forces a new decision.
 | Local CI | Compare the plan with the required event, jobs and steps      | A failing required check prevents acceptance even if an outer command returns zero |
 | Pre-push | Push a different revision to a local bare remote              | The outgoing commit is checked independently of the current HEAD                   |
 
+Before adding a changed-file script, try a documentation-only edit with
+`mise run --affected --affected-base HEAD --affected-json check` when
+supported. Tasks without sources may still select the entire graph.
+Inspect `hk check --plan --json` if a check hook exists. Keep full
+validation for deletions and cross-package effects.
+
+For intermittent missing files during a parallel scan, trace creation and
+removal in an isolated copy. A package manager can briefly probe the
+workspace root. Limit any exclusion to the verified pattern and global
+scan. Check that explicitly selected paths still catch a real error.
+
 For a suspected false success, compare an ordinary run with a narrowly
 uncached one. Recreate the transition from a passing state to a failing
 state, then fix only the layer responsible. Preserve useful caching and
