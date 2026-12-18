@@ -1,0 +1,75 @@
+# Rehearse a workflow locally
+
+## Select and inspect
+
+Run from the intended checkout. Substitute the actual workflow stem, event
+and job. Review the dependency graph before choosing a subset.
+
+```sh
+arbitre run --list --json --event pull_request ci
+arbitre run --dry-run --event pull_request ci
+arbitre run --check-sandbox
+```
+
+`--job JOB` includes dependencies. Inspect stages, required matrix cells,
+conditions and runner labels. A matrix from upstream outputs may only be
+known at runtime. A selected job can still be skipped by its condition.
+A dry run shows expanded steps without executing them. Keep rendered values
+private. Use a sanitized `--event-file` for missing payload fields and
+`--input NAME=VALUE` for dispatch inputs. Never assume a simulated event
+proves that GitHub would trigger the workflow.
+
+## Check the execution boundary
+
+- Inspect scripts, actions, reusable workflows and container requirements.
+  Repository actions and external reusable workflows normally require full
+  commit pins. Keep image digests and sandbox protections. Resolve a refusal
+  with `arbitre run --explain ID` or `arbitre run --explain list`.
+- Run the sandbox probe in the same environment as the job launcher.
+  On Linux, check both workspace writes and denial of a private home file.
+  A temporary HOME under shared /tmp failed the denial test on Landlock
+  ABI 8. Moving the private home outside shared paths passed. Review PATH,
+  allowed directories, mounted sockets and platform warnings. A successful
+  probe covers only the tested operations.
+- Network access defaults to open. Use `--net=none` for self-contained steps.
+  It also prevents access to the local Actions cache service. Unix sockets
+  may still work. For required downloads, assess `--net=proxy` with explicit
+  `--allow-net` hosts. Learning mode permits traffic. Keep secrets out of
+  probes. Review runner downloads and container engine access separately.
+- A job copy can contain untracked, non-ignored files and Git metadata.
+  Inspect the input tree. Use a clean clone of the exact revision for
+  pre-push evidence. Reserve `--in-place` for an explicitly disposable
+  checkout when necessary. Parallel jobs sharing one checkout can interfere.
+  Prefer isolated working directories for concurrent writers.
+
+## Execute and interpret
+
+For a reviewed, self-contained push workflow, a restricted trial is:
+
+```sh
+arbitre run --sandbox on --net=none --cache=off --timings --event push ci
+```
+
+Record the exit code and compare the final summary with the required jobs
+and cells. An all-skipped run can return zero. Inspect conditional steps,
+post steps, allowed failures and cancellations before declaring coverage.
+Capture actual assertions or fresh reports from required steps.
+
+The local checkout replacement can reuse the workspace. A different
+repository, ref or path may require the real checkout action. Upload and
+download replacements use local artifacts under .arbitre/artifacts.
+Inspect artifact contracts explicitly. Permissions, OIDC, protected
+environments, concurrency policy and other operating systems may still
+require hosted checks. Never extend a local pass to those guarantees.
+
+## Diagnose repeated runs
+
+Distinguish downloaded action sources, tool stores, the local Actions cache
+and a project's validation record. Inspect `arbitre cache path` and
+`arbitre cache ls` before changing anything. Use `--cache=read-only` for
+a restore without saving and `--cache=off` to test without the Actions cache.
+Neither clears tool stores. Compare timings on the same revision and event.
+Avoid deleting unrelated keys. Cache restoration alone cannot prove test execution.
+
+See the [runner guide](https://arbitre.jdx.dev/run) and
+[versioned runner documentation](https://github.com/jdx/arbitre/blob/v3.0.0/docs/run.md).

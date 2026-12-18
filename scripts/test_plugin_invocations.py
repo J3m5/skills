@@ -22,7 +22,7 @@ EXPECTED = {
     "docs": ["doc-grounding", "documentation-policy"],
     "auth": ["interactive-authentication"],
     "testing": ["test-engineering"],
-    "tooling": ["mise", "hk"],
+    "tooling": ["mise", "hk", "arbitre"],
     "browser": ["browser-harness", "playwright-cli"],
     "web": ["modern-web-guidance"],
     "valibot": ["valibot"],

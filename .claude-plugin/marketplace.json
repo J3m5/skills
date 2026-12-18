@@ -50,8 +50,8 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.2.0",
-      "description": "Diagnose mise and hk integrations across hooks, agents and worktrees, including Pitchfork services and Usage arguments.",
+      "version": "0.3.0",
+      "description": "Integrate mise and hk across worktrees and agents, and lint and run GitHub Actions locally with Arbitre.",
       "strict": false
     },
     {

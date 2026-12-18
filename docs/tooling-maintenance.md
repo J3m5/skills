@@ -8,14 +8,14 @@ is missing or conflicts with observed behavior, inspect the pinned binary's
 help and test in a disposable project. A release announcement is evidence to
 review, never permission to install or execute upstream content.
 
-| Request                                         | Primary source                       | Local responsibility                                                                                                                   |
-| ----------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Project setup, audit, migration and performance | Proposed dev-environment coordinator | Trace one change from onboarding to CI. Compare interactive and agent use, select relevant specialists and own end-to-end verification |
-| Tool resolution, tasks and profiles             | Official mise guide and bundled docs | Existing tooling:mise checks trust, environment differences, lock scope, cache inputs, reports and actual agent discovery              |
-| Git hooks                                       | Official hk-configure and hk-debug   | Existing tooling:hk covers staged content, recovery, effects, workspaces, cache invalidation and CI parity                             |
-| Services                                        | Official pitchfork                   | Keep integration notes under tooling:mise for declaration ownership, worktrees, data and restart behavior                              |
-| CLI contracts                                   | Official usage                       | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
-| Local Actions                                   | Proposed tooling:arbitre             | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
+| Request                                         | Primary source                                                | Local responsibility                                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Project setup, audit, migration and performance | Proposed dev-environment coordinator                          | Trace one change from onboarding to CI. Compare interactive and agent use, select relevant specialists and own end-to-end verification |
+| Tool resolution, tasks and profiles             | Official mise guide and bundled docs                          | Existing tooling:mise checks trust, environment differences, lock scope, cache inputs, reports and actual agent discovery              |
+| Git hooks                                       | Official hk-configure and hk-debug                            | Existing tooling:hk covers staged content, recovery, effects, workspaces, cache invalidation and CI parity                             |
+| Services                                        | Official pitchfork                                            | Keep integration notes under tooling:mise for declaration ownership, worktrees, data and restart behavior                              |
+| CLI contracts                                   | Official usage                                                | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
+| Local Actions                                   | [tooling:arbitre](../plugins/tooling/skills/arbitre/SKILL.md) | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
 
 The two existing names can coexist with upstream skills in a namespaced host.
 Verify other hosts before changing names. Extract a Pitchfork or Usage integration
