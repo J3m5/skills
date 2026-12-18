@@ -2,6 +2,11 @@
 
 ## 2026-12-18
 
+### Tooling 0.4.1
+
+Route focused diagnoses directly to specialists. Check implicit installations,
+workspace catalogs, staged workflow diagnostics and service shutdown order.
+
 ### Tooling 0.4.0
 
 Use [tooling:dev-environment](plugins/tooling/skills/dev-environment/SKILL.md)

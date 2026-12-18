@@ -28,6 +28,15 @@ covers the request.
   SARIF, mise tasks, pre-push checks and regression probes. Consult the
   companion hk or mise skill for the underlying launcher or task mechanics.
 
+For fresh mise setups, inspect `mise tool arbitre` with an empty temporary
+`MISE_DATA_DIR` and auto-install disabled. A cached binary can hide a missing
+registry entry. If needed, set `backend = "packslip:github.com/jdx/arbitre"`
+under `[tool_alias.arbitre]` for a compatible mise version and recheck.
+
+For a commit-only failure, compare the index with the working file using
+the [hook probe](references/integration.md). Verify the failing SARIF rule
+and distinguish it from a launcher or stash failure.
+
 Before running steps, review code and dependencies, possible writes, network
 access and publication effects. Keep credentials and deployment jobs out of
 local trials. Stop if the intended sandbox fails its probe. Use a disposable

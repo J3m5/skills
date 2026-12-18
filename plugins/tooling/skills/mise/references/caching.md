@@ -1,5 +1,14 @@
 # Freshness and artifact restoration
 
+## Workspace installation inputs
+
+Compare pnpm workspace globs with mise dependency sources, tracked member
+manifests, lockfile importers and the outgoing commit. Include the workspace
+file for catalog changes, including named catalogs. Check exclusions and
+verify that a new member, a manifest edit and a catalog-only edit each
+invalidate a warm installation. Use a disposable copy. Verify a missing
+executable is detected even with intact install markers.
+
 ## What invalidates a task?
 
 Ordinary freshness compares sources, their recorded file list, timestamps

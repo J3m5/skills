@@ -161,3 +161,16 @@ For a coordinator comparison keep the task and starting inputs identical
 and vary only catalog availability. Track task outcomes separately from
 how many guides were read. A single pair cannot establish a general speed,
 quality or context advantage.
+
+For a greenfield test, start each agent from the same tiny Node project with
+one passing test. Ask for documented setup, a pre-commit hook, a shared check
+and a workflow covering pushes and pull requests. Present descriptions only.
+Repeat with fresh agents and reverse the launch order. Include focused
+requests as negative controls. Check the selected guides separately from
+the quality of the resulting project.
+
+Rebuild each submission from tracked inputs in a clean shell. Reject a broken
+test and a malformed workflow separately, then repeat with each failure
+staged and the working file repaired. Verify both file versions survive.
+Record local checks separately from hosted CI. Compare elapsed time, peak
+input growth and cumulative uncached input using the same measurement window.

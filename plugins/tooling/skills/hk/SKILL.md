@@ -21,6 +21,10 @@ and selected config. Check `HK_FILE` and local Pkl overrides. Compare
 such as `hk run pre-commit --plan --why NAME --json`. A check on all files
 cannot reproduce a partial commit by itself.
 
+For partially staged workflows, check the stash strategy and the actual
+SARIF diagnostic together. Follow the [Arbitre integration guide](../arbitre/references/integration.md)
+when that linter owns the step.
+
 - [Hooks and staging](references/hooks-and-staging.md) for launchers, index contents, nested repositories and recovery.
 - [Advanced steps](references/advanced-steps.md) for selection, concurrency, caching and tests.
 - [Compatibility](references/compatibility.md) for imports, overlays and migrations.

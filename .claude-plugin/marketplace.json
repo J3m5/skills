@@ -50,7 +50,7 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Design and audit development environments for people and agents across mise tasks, hk hooks and local GitHub Actions with Arbitre.",
       "strict": false
     },

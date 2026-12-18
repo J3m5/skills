@@ -23,6 +23,10 @@ integration baseline is mise 2026.12.10. Check `mise --help` before using
 commands from a newer guide. For example, 2026.12.12 lists `status`, while
 2026.12.10 can interpret that name as a project task.
 
+For read-only probes, inspect manifests before invoking package scripts.
+Even `pnpm exec` can install missing dependencies offline. Use the resolved
+runtime directly. For workspace changes check [installation inputs](references/caching.md).
+
 - [Configuration](references/configuration.md), [environments](references/environments.md)
   and [trust](references/trust.md) for scope, overrides and side effects.
 - [Toolchains](references/toolchains.md) and [lockfiles](references/lockfiles.md)

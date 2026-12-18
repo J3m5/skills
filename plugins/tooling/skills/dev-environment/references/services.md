@@ -18,6 +18,8 @@ same operation identifier with different fixture quantities in each instance.
 Check that credentials from the peer are rejected. Use separate browser
 contexts because cookies can cross ports on the same host.
 
+Stop consumers before backing services. Check whether a shared package
+needs a separate build or watcher for HMR.
 Stop one instance and verify the peer still works. Restart and check state.
 For recovery tests, stop writers and snapshot the data and replay journals
 together. Mutate synthetic data, restore offline and replay. Verify the

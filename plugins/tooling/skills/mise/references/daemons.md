@@ -1,5 +1,11 @@
 # Daemon lifecycle and ownership
 
+Start dependencies and verify readiness before launching consumers. Stop
+consumers and other writers before their storage service. Check that the
+peer worktree stays healthy. For frontend HMR, test a source edit separately
+from a dependency built into `dist`. Inspect the package exports and rebuild
+or restart the relevant watcher if the application consumes generated files.
+
 ## Establish the service and its owner
 
 Check the effective project config and profile, mise's version, and pitchfork's
