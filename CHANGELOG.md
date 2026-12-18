@@ -1,5 +1,13 @@
 # Marketplace release notes
 
+## 2026-12-19
+
+### Tooling 0.4.2
+
+Discover project tools with mise, verify typed checks on a fresh workspace,
+and distinguish working files from staged content. Review hk command effects
+and test Codex Stop decisions with both failing and repaired files.
+
 ## 2026-12-18
 
 ### Auth 0.1.1
