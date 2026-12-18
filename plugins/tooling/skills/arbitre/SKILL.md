@@ -33,6 +33,11 @@ access and publication effects. Keep credentials and deployment jobs out of
 local trials. Stop if the intended sandbox fails its probe. Use a disposable
 trusted fixture to diagnose the failure.
 
+After editing a workflow, compare full lint before and after the edit, then
+replay each event in scope. A successful local run can coexist with a new
+lint error. Preserve requested trigger coverage and permissions. Treat a
+policy conflict as unresolved until the project supplies a decision.
+
 Report the files or revision, event and required jobs actually covered.
 Distinguish failures, skipped work and remaining hosted checks. Include the
 smallest reproducible command and redact sensitive output.

@@ -62,6 +62,22 @@ Inspect artifact contracts explicitly. Permissions, OIDC, protected
 environments, concurrency policy and other operating systems may still
 require hosted checks. Never extend a local pass to those guarantees.
 
+## Separate trigger policy from local simulation
+
+Removing a push-only job condition can expose `duplicate-triggers` when
+the workflow subscribes to both unrestricted pushes and pull requests.
+Compare the original and proposed findings. Check documented branch policy
+before limiting push coverage. If both events must remain unrestricted,
+report the trade-off and keep the lint failure visible. Do not silently
+suppress the rule, narrow triggers or invent conditions just to pass lint.
+
+The local workspace can make a repository script available even when a
+hosted job lacks checkout. Flag this separately. If the task is local only,
+avoid changing token permissions or introducing remote actions to reproduce
+the problem. When hosted execution is in scope, verify the project's pinning
+and permission policy before adding checkout. Exercise the real check's
+failure path in a disposable copy if its only signal is a success message.
+
 ## Diagnose repeated runs
 
 Distinguish downloaded action sources, tool stores, the local Actions cache
