@@ -1,5 +1,15 @@
 # Marketplace release notes
 
+## 2026-12-23
+
+### Tooling 0.4.3
+
+Find native options before writing wrappers. Schedule Linux user tasks
+with mise, check a Git revision while keeping local edits, and expose
+task flags with Usage. Reuse hk builtins, handle multiple outgoing refs
+and verify that required Arbitre jobs ran. Check pinned actions for
+updates separately from workflow linting.
+
 ## 2026-12-19
 
 ### Tooling 0.4.2

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tooling",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Design and audit development environments for people and agents across mise tasks, hk hooks and local GitHub Actions with Arbitre.",
   "author": {
     "name": "J3m5"
