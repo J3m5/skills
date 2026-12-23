@@ -75,18 +75,22 @@ Keep this `AGENTS.md` in sync with the actual repository state and with durable 
 
 ## Testing Guidelines
 
-Use `mise run --raw privacy-install` once per clone to enable the pre-push
-check. Keep private patterns in the ignored `.privacy.local.toml`. Use
+Run `mise run --raw hooks:install` once per trusted clone. Keep one
+independently selectable capability per `hk/*.pkl` file. Use the typed
+[fragment interface](hk/lib/Capability.pkl) and check existing builtins
+before writing commands. Preserve upstream files on explicit fixes.
+Read the [pre-push trust boundary](README.md#git-hooks) before sending refs. Keep private patterns in the ignored `.privacy.local.toml`. Use
 synthetic data for regression tests. Follow the [privacy guide](README.md#privacy-before-publication).
 
 Validate changes by:
 
-- running `mise run --raw check` (includes `plugins:check`)
+- running `mise run --raw check` (includes hk checks and marketplace tests)
 - regenerating `.claude-plugin/marketplace.json` with `mise run --raw marketplace:sync` after changing the inventory or plugin metadata
 - running `mise run --raw plugin-test` and `mise run --raw claude:test` after packaging changes in isolated profiles
-- using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync between `.rumdl.toml` and `.oxfmtrc.json`
+- using `mise run --raw docs-check` for focused Markdown checks (included in `check`), with upstream exclusions kept in sync across `.rumdl.toml`, `hk/rumdl.pkl`, `typos.toml` and `.oxfmtrc.json`
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples
+- for tooling discovery changes, compare the [tooling scenarios](scripts/tooling-scenarios.md) in independent sessions
 - for Odoo changes, replay the [Odoo scenarios](scripts/odoo-scenarios.md) and
   use `mise run --raw odoo:compare` to check upstream drift before changing pins
 - running the affected skill's tests and an installed skill validator when available

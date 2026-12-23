@@ -1,0 +1,10 @@
+amends "lib/Capability.pkl"
+
+// Each outgoing revision runs its own tasks. Enable only for trusted refs.
+push {
+  ["marketplace"] {
+    stdin = "{{hook_stdin}}"
+    clean_git_env = true
+    check = "python3 -B scripts/check_outgoing.py"
+  }
+}

@@ -56,15 +56,35 @@ and timeouts fail the run. Use the body for mandatory failing checks.
 A task lock (`lock = true`) serializes the task across repository worktrees.
 Named locks share capacity across projects. Locks are taken after dependency
 and freshness checks. `--lock-timeout` bounds lock waiting separately from
-the task timeout. Pools can request several slots atomically.
+the task timeout. Serialization still allows a second run. Keep retry and
+resume behavior explicit. Pools can request several slots atomically.
 
 ## Repeat runs
 
 `mise watch --once` waits for a matching change before executing. Without
 sources it watches the current directory. For long-running dependencies
-see [daemons](daemons.md). A comparison with `mise run --at REV` executes
-the revision's config in a temporary worktree, without ignored dependencies.
-External services remain shared. Check the project's worktree conventions.
+see [daemons](daemons.md). For scheduled work see [systemd timers](systemd.md).
+
+## Check a Git revision
+
+Before requiring a clean checkout or creating worktrees by hand, look for
+an existing revision check in shared tasks and hook scripts. Compare
+`mise run --at REV check` with an ordinary run in a disposable repository.
+Use a trusted commit that defines the task. The temporary worktree uses
+that revision's config and tracked files. A changed-file filter alone
+cannot provide this isolation.
+
+On mise 2026.12.14, `--at-setup CMD` prepares ignored dependencies before
+tasks, outside the activated environment in the corresponding invocation
+directory. Use a reviewed, fixed command. Check trust in both contexts.
+Services remain shared. Capture diagnostics outside the temporary tree
+before cleanup. Use an explicit worktree when the required preparation,
+inspection or lifetime cannot fit this model.
+
+Try a passing commit with a broken local edit, then a failing commit with
+a local repair. Verify the SHA inside the task, unchanged index and working
+files, failure propagation and cleanup. For a push, obtain the outgoing
+commits from the hook before selecting the revision.
 
 See [run options](https://mise.jdx.dev/cli/run.html) and
 [task configuration](https://mise.jdx.dev/tasks/task-configuration.html).

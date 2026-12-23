@@ -2,7 +2,7 @@
 # Oxfmt owns line wrapping and list spacing.
 disable = ["MD013", "MD076"]
 
-# Keep upstream exclusions aligned with .oxfmtrc.json.
+# Keep upstream exclusions aligned with hk/rumdl.pkl and .oxfmtrc.json.
 exclude = [
   "plugins/browser/skills/browser-harness/references/interaction-skills/**",
   "plugins/browser/skills/playwright-cli/references/**",

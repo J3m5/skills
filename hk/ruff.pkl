@@ -1,0 +1,9 @@
+amends "lib/Capability.pkl"
+import "hk:/Builtins.pkl"
+
+checks {
+  ["ruff"] = Builtins.ruff
+  ["ruff-format"] = (Builtins.ruff_format) {
+    depends = List("ruff")
+  }
+}

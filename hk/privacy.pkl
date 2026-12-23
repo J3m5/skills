@@ -1,0 +1,16 @@
+amends "lib/Capability.pkl"
+import "hk:/Config.pkl" as hk
+
+push {
+  ["privacy"] {
+    // Include every update, tags and intermediate commits even without a file diff.
+    stdin = "{{hook_stdin}}"
+    env {
+      ["PRIVACY_REMOTE"] = "{{hook_args | split(pat=' ') | first}}"
+    }
+    check = new hk.CommandSpec {
+      command = #"python3 -B scripts/privacy.py --pre-push="$PRIVACY_REMOTE""#
+      effect = "read"
+    }
+  }
+}

@@ -15,6 +15,41 @@ global hooks can trigger duplicate execution.
 For `hk install --mise`, a local launcher expects Git to find mise on PATH.
 A global launcher records its absolute path. `HK_MISE` affects future setup.
 An IDE may inherit a different PATH from the interactive terminal.
+Before adding a hook manager, inspect local install and uninstall options.
+Test both on a disposable clone while preserving unrelated hooks.
+
+## Validate outgoing commits
+
+For a pre-push check of whole commits, preserve Git's four fields per
+update (local ref, local object ID, remote ref, remote object ID). In hk
+2.18.0, forward the [hook input](https://hk.jdx.dev/hooks.html) in the
+pre-push steps mapping to an existing task that reads standard input.
+
+```pkl
+["ci"] {
+  stdin = "{{hook_stdin}}"
+  check = "mise run --raw ci:push"
+}
+```
+
+With both `--from-ref` and `--to-ref` set, hk leaves this stream empty.
+A single `to_ref` cannot represent a multi-ref push and HEAD can belong
+to another branch. Keep `requires_ref_range = true` for actual range
+checks, which can reject a multi-ref push.
+
+Read all lines before launching children or redirect each child's stdin
+from `/dev/null`. Reject malformed or unexpectedly missing input. Ignore
+deletions, resolve each local object to a commit (including annotated
+tags when in scope) and deduplicate only equivalent checks. Preserve
+branch-specific conditions and distinct ranges. Propagate each failure.
+
+Check inherited Git variables before running a task at a revision. See
+[mise revision checks](../../mise/references/tasks.md#check-a-git-revision).
+In a disposable repository, push a different branch with local edits,
+then three refs at two commits and a deletion to a local bare remote.
+Expect two checks for equivalent policies and none for the deletion.
+Test the first push and a failure on the second commit. Verify the
+original index, local edits and worktree list survive both outcomes.
 
 ## Which content was checked?
 
@@ -24,6 +59,11 @@ The manual check can pass while a pre-commit hook with Git stashing rejects
 the indexed spaces. Compare `git diff` and `git diff --cached` for that file.
 Reproduce the installed launcher with `git hook run pre-commit` in a
 disposable repository. The command can edit files and the index.
+
+For a check-only pre-commit hook, verify `fix = false` on the hook and
+test rejection without rewriting. For explicit repairs with hk 2.18.0,
+inspect the fix scope and effects before `hk fix --safe --no-stage`.
+Verify the staged diff is unchanged.
 
 Shared steps normally fix, stage and stash during pre-commit. A formatter can
 rewrite a whole file. For review before commit, `stage = false` alone may

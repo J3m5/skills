@@ -1,6 +1,6 @@
 ---
 name: mise
-description: Resolve mise integration issues across shell, IDE, hooks and agents, including task caches, Usage arguments, Pitchfork services, worktrees and skill discovery.
+description: Configure or diagnose mise tasks, tools and environments. Schedule periodic Linux user jobs, check a Git revision with local edits, expose task flags, or resolve shell, hook, cache, Pitchfork and agent skill discovery issues.
 metadata:
   required_tools:
     - mise
@@ -8,10 +8,17 @@ metadata:
 
 # mise integration
 
-Use the official `mise` skill and bundled documentation when available for
-ordinary configuration. Use this guide when callers or tools disagree. Read
-only the relevant reference. If a guide is absent, use the installed CLI's
-help and the project's existing conventions.
+Before scripting, trace the active task through imported configs, shared
+scripts and project wrappers. Check the project's mise version, its official
+skill or bundled docs when available, nested help and the config schema. Top-level
+help alone can miss declarative features.
+
+- Schedule a recurring Linux job with [systemd timers](references/systemd.md).
+  For a running service see [daemons](references/daemons.md).
+- Check committed files while keeping local edits with
+  [mise run --at](references/tasks.md#check-a-git-revision).
+- Turn an environment-only parameter into a documented flag with
+  [embedded Usage](references/usage.md).
 
 A tool being installed, selected by mise, and reached by the caller are
 separate facts. Compare `mise config ls`, `mise which <executable>` and the
@@ -33,7 +40,5 @@ runtime directly. For workspace changes check [installation inputs](references/c
   for installation, upgrades and reproducibility.
 - [Tasks](references/tasks.md), [results](references/task-results.md)
   and [caching](references/caching.md) for selection and execution evidence.
-- [Usage and File Tasks](references/usage.md) for parsing, help and refusal tests.
-- [Daemons](references/daemons.md) for readiness, ownership and worktrees.
 - [Pitchfork integration](references/pitchfork.md) for restart decisions, service isolation and recovery.
 - [Agents](references/agent-integration.md) for skills, non-interactive shells and MCP.

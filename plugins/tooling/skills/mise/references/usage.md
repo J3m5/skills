@@ -6,6 +6,23 @@ documentation. For a mise task, first locate its active definition with
 one owner for argument parsing. A separate Usage executable is optional
 for running these tasks. Its release can differ from mise's embedded parser.
 
+## Expose a revision parameter
+
+When a variable becomes a user option, keep the old fallback in the
+embedded parser. For an executable file task, put these lines after the shebang.
+
+```bash
+#USAGE flag "--ref <ref>" help="Revision to check" env="REV"
+#USAGE complete "ref" run="git for-each-ref --format='%(refname:short)' refs/heads refs/tags"
+```
+
+Read `"${usage_ref:-}"` and preserve the task's previous default when
+absent. Check help, the fallback alone, a valid flag overriding a stale
+variable, a missing value and an unknown revision. Verify completions
+separately. For trusted revisions see [temporary worktrees](tasks.md#check-a-git-revision).
+Use `mise run --raw` to connect streams such as multi-line hook input
+directly. The task setting `raw_args` controls argument parsing.
+
 ## Exercise the actual task
 
 For an executable `mise-tasks/greet` in a disposable project with a trusted

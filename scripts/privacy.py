@@ -60,6 +60,34 @@ def local_rules(required):
     return values
 
 
+def install_config_guard():
+    # hk --from-hook succeeds if a branch has no hk config. Keep this
+    # presence check in Git itself so it survives a change of branch.
+    name = "hook.skills-privacy-config"
+    guard = (
+        "test -f hk.pkl && test -f hk/privacy.pkl || "
+        '{ echo "Missing privacy configuration on this branch" >&2; exit 1; }; :'
+    )
+    for key, value in (("command", guard), ("event", "pre-push")):
+        existing = subprocess.run(
+            ["git", "config", "--get-all", f"{name}.{key}"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if existing.returncode == 1:
+            git("config", "--local", f"{name}.{key}", value)
+        else:
+            require(
+                existing.returncode == 0 and existing.stdout.splitlines() == [value],
+                "conflicting privacy guard; review Git hooks",
+            )
+    require(
+        b"skills-privacy-config" in git("hook", "list", "pre-push").splitlines(),
+        "missing active privacy configuration guard",
+    )
+
+
 def install():
     require(
         subprocess.run(
@@ -71,13 +99,43 @@ def install():
         "custom hooks path; integrate the check manually",
     )
     check_ignored()
+    # On modern Git only retire the previous launcher after the new
+    # config hook is active. On older Git hk owns the script checks.
+    version = re.search(rb"(\d+)\.(\d+)", git("--version"))
+    require(version, "unknown Git version")
+    modern = tuple(map(int, version.groups())) >= (2, 54)
     hook = Path(os.fsdecode(git("rev-parse", "--git-path", "hooks/pre-push").strip()))
-    mise = shutil.which("mise")
-    require(mise, "mise unavailable")
-    launcher = f'#!/bin/sh\nexec {shlex.quote(mise)} exec -- python3 -B scripts/privacy.py --pre-push "$1"\n'
+    legacy = modern and hook.exists()
+    require(not hook.is_symlink(), "existing pre-push hook is a symlink")
+    if legacy:
+        mise = shutil.which("mise")
+        require(mise, "mise unavailable")
+        launcher = f'#!/bin/sh\nexec {shlex.quote(mise)} exec -- python3 -B scripts/privacy.py --pre-push "$1"\n'
+        require(
+            hook.read_text() == launcher, "existing pre-push hook; integrate manually"
+        )
+    subprocess.run(["hk", "validate", "--deny-warnings"], check=True)
+    zero = "0" * 40
+    plan = json.loads(
+        subprocess.check_output(
+            [
+                "hk",
+                "run",
+                "pre-push",
+                "--plan",
+                "--json",
+                "--from-ref",
+                zero,
+                "--to-ref",
+                zero,
+            ]
+        )
+    )
     require(
-        not hook.is_symlink() and (not hook.exists() or hook.read_text() == launcher),
-        "existing pre-push hook; integrate the check manually",
+        any(
+            s["name"] == "privacy" and s["status"] == "included" for s in plan["steps"]
+        ),
+        "missing privacy check in pre-push plan",
     )
     if not LOCAL.exists():
         with open(
@@ -85,12 +143,38 @@ def install():
         ) as out:
             out.write("literals = []\n")
     local_rules(True)
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    if not hook.exists():
-        with hook.open("x") as out:
-            out.write(launcher)
-    hook.chmod(0o755)
-    print("Privacy hook installed. Set private literals in .privacy.local.toml.")
+    global_hk = (
+        modern
+        and subprocess.run(
+            ["git", "config", "--global", "--get-regexp", r"^hook\.hk-.*\.command$"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+        ).returncode
+        == 0
+    )
+    require(
+        not (global_hk and legacy), "review global hk hooks before migrating pre-push"
+    )
+    if not global_hk:
+        subprocess.run(["hk", "install", "--mise"], check=True)
+    if modern:
+        for event in ("pre-commit", "pre-push"):
+            hooks = subprocess.run(
+                ["git", "hook", "list", event], check=False, capture_output=True
+            ).stdout.splitlines()
+            require(f"hk-{event}".encode() in hooks, f"missing active hk {event} hook")
+        if global_hk:
+            for event in ("pre-commit", "pre-push"):
+                command = git("config", "--get", f"hook.hk-{event}.command")
+                require(
+                    f"run {event} --from-hook".encode() in command,
+                    f"review custom global {event} hook",
+                )
+        install_config_guard()
+    if legacy:
+        require(hook.read_text() == launcher, "pre-push hook changed during install")
+        hook.unlink()
+    print("Hooks installed. Set private literals in .privacy.local.toml.")
 
 
 def working_files():

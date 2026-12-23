@@ -1,0 +1,11 @@
+amends "lib/Capability.pkl"
+import "hk:/Builtins.pkl"
+import "pkl:json"
+
+// The stdin diff path does not see the project's ignorePatterns.
+local config = (new json.Parser {}).parse(read("../.oxfmtrc.json").text)
+checks {
+  ["oxfmt"] = (Builtins.oxfmt) {
+    exclude = Builtins.oxfmt.exclude + config.ignorePatterns.toList()
+  }
+}

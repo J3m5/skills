@@ -1,0 +1,12 @@
+amends "lib/Capability.pkl"
+import "hk:/Config.pkl" as hk
+
+checks {
+  ["skills"] {
+    // Validate the full inventory even for deletion-only commits.
+    check = new hk.CommandSpec {
+      command = "mise run --raw plugins:validate"
+      effect = "read"
+    }
+  }
+}

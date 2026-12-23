@@ -9,6 +9,9 @@ pnpm = "latest"
 ruff = "latest"
 rumdl = "latest"
 betterleaks = "1.10.1"
+hk = "2"
+python = "3.12"
+typos = "latest"
 
 [tasks.oxfmt]
 run = "oxfmt"
@@ -19,18 +22,18 @@ run = "rumdl check --no-cache --deny-config-warnings ."
 
 [tasks.check]
 depends = [
-  "docs-check",
+  "hooks:test",
   "privacy-check",
   "privacy-test",
-  "plugins:check",
+  "plugins:regression",
   "odoo:test",
   "tooling:test",
 ]
-run = ["oxfmt --check .", "ruff check .", "ruff format . --check"]
+run = ["hk validate --deny-warnings", "hk check --all --check --safe --no-stage"]
 
 [tasks.fix]
 depends = ["marketplace:sync"]
-run = ["oxfmt .", "ruff check . --fix", "ruff format ."]
+run = "hk fix --all --safe --no-stage"
 
 [tasks.python-lint]
 run = "ruff check ."
@@ -58,8 +61,13 @@ run = "python3 -B scripts/privacy.py"
 description = "Test privacy checks with synthetic data and local Git remotes"
 run = "python3 -B scripts/test_privacy.py"
 
-[tasks.privacy-install]
-description = "Enable the local Git pre-push check for this clone"
+[tasks."hooks:test"]
+description = "Exercise the installed hooks in disposable repositories"
+run = "python3 -B scripts/test_hooks.py"
+
+[tasks."hooks:install"]
+alias = "privacy-install"
+description = "Install local hk hooks and initialize private settings"
 run = "python3 -B scripts/privacy.py --install"
 
 [tasks.web-test]
@@ -81,12 +89,17 @@ description = "Validate and install the marketplace in a temporary Claude Code p
 depends = ["plugins:check"]
 run = "uv run --with pyyaml python3 -B scripts/test_claude.py"
 
+[tasks."plugins:validate"]
+description = "Check marketplace metadata and skill references"
+run = "uv run --with pyyaml python3 -B scripts/plugins.py check"
+
 [tasks."plugins:check"]
 description = "Validate marketplace entries, namespaces, versions and skill references"
-run = [
-  "uv run --with pyyaml python3 -B scripts/plugins.py check",
-  "uv run --with pyyaml python3 -B scripts/test_plugins.py",
-]
+depends = ["plugins:validate", "plugins:regression"]
+
+[tasks."plugins:regression"]
+description = "Test the marketplace validator and installer"
+run = "uv run --with pyyaml python3 -B scripts/test_plugins.py"
 
 [tasks."plugins:install"]
 description = "Preview named plugins from the configured marketplace, or install missing ones with --apply"

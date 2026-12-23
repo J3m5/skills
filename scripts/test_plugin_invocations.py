@@ -196,6 +196,26 @@ class PluginTests(unittest.TestCase):
                         )
         self.assertFalse((browser / "suite-design.md").exists())
 
+    def test_installed_tooling_guides(self):
+        # Follow the same relative links an agent gets in the installed plugin.
+        root = self.paths["tooling:mise"].parent.resolve()
+        source = REPO / "plugins/tooling/skills"
+        pending = [
+            self.paths[f"tooling:{name}"] / "SKILL.md" for name in EXPECTED["tooling"]
+        ]
+        seen = set()
+        while pending:
+            guide = pending.pop().resolve()
+            if guide in seen:
+                continue
+            seen.add(guide)
+            relative = guide.relative_to(root)
+            with self.subTest(guide=relative):
+                self.assertEqual(guide.read_bytes(), (source / relative).read_bytes())
+                for link in re.findall(r"\]\(([^ )#]+)", guide.read_text()):
+                    if "://" not in link and link.endswith(".md"):
+                        pending.append(guide.parent / link)
+
     def test_installed_odoo_guides(self):
         # Resolve links from the installed skills, without the source checkout.
         routes = {

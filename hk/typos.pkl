@@ -1,0 +1,6 @@
+amends "lib/Capability.pkl"
+import "hk:/Builtins.pkl"
+
+checks {
+  ["typos"] = Builtins.typos
+}

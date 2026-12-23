@@ -1,0 +1,22 @@
+amends "lib/Capability.pkl"
+import "hk:/Config.pkl" as hk
+import "hk:/Builtins.pkl"
+
+checks {
+  // Preserve imported Markdown. Oxfmt owns formatting.
+  ["rumdl"] = (Builtins.rumdl) {
+    // Keep in sync with .rumdl.toml. An all-excluded explicit list exits 2.
+    exclude = List(
+      "plugins/browser/skills/browser-harness/references/interaction-skills/**",
+      "plugins/browser/skills/playwright-cli/references/**",
+      "plugins/testing/skills/test-engineering/assets/vitest/shared/**",
+      "plugins/testing/skills/test-engineering/assets/vitest/v*/**",
+    )
+    check { command {
+      argv = List("rumdl", "check", "--no-cache", "--deny-config-warnings", "--", "{{files}}")
+    } }
+    fix = null
+    check_diff = null
+    check_after_diff = false
+  }
+}

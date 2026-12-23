@@ -50,8 +50,10 @@ mise task can also mean the review queue is nonempty.
 | 2      | Incomplete comparison       | Inspect errors, preserve other findings and retry later  |
 
 A weekly local user timer is sufficient. Run again before upgrading a pin
-or publishing a plugin. Here is an optional systemd user service for a checkout
-at a user-selected path. Replace the working directory before enabling it.
+or publishing a plugin. First check [mise systemd units](../plugins/tooling/skills/mise/references/systemd.md).
+Use the manual example below if the selected schema cannot express the
+required exit status or hardening. Keep one schedule. Replace the working
+directory before enabling it.
 Read the last report in the user journal.
 The service treats review findings as a successful collection. Inspect the
 JSON events even on a successful run. Set a local alert for missed or failed
@@ -117,6 +119,9 @@ GitHub Actions minutes.
    guidance together if a regression appears.
 
 ### Regression probes
+
+For changes to discovery or integration advice, compare the
+[tooling scenarios](../scripts/tooling-scenarios.md) before and after the edit.
 
 - Compare mise's effective tools in the shell, hook and agent. In a linked
   worktree verify both Git status and resolved skill targets after switching

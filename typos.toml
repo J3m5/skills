@@ -1,0 +1,22 @@
+[files]
+extend-exclude = [
+  "mise.lock",
+  "plugins/odoo/skills/**",
+  "plugins/browser/skills/browser-harness/references/interaction-skills/**",
+  "plugins/browser/skills/playwright-cli/references/**",
+  "plugins/testing/skills/test-engineering/assets/vitest/shared/**",
+  "plugins/testing/skills/test-engineering/assets/vitest/v*/**",
+  "plugins/gitlab/skills/gitlab-ci/**/*.sh",
+]
+
+[default.extend-words]
+arbitre = "arbitre"
+
+[type.bilingual]
+extend-glob = ["scenarios.md", "review-comments.md"]
+
+[type.bilingual.extend-words]
+sur = "sur"
+reste = "reste"
+remplace = "remplace"
+contient = "contient"

@@ -1,0 +1,24 @@
+amends "hk:/Config.pkl"
+import* "hk/*.pkl" as capabilities
+
+// Shared steps feed check, fix and pre-commit. An omitted phase adds no steps.
+steps {
+  for (_, capability in capabilities) {
+    ...capability.checks
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    stash = "git"
+    fix = false
+    stage = false
+  }
+  ["pre-push"] {
+    steps {
+      for (_, capability in capabilities) {
+        ...capability.push
+      }
+    }
+  }
+}

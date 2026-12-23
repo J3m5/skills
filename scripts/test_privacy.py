@@ -2,6 +2,7 @@
 
 import os
 import random
+import shlex
 import shutil
 import string
 import subprocess
@@ -36,6 +37,20 @@ class PrivacyChecks(unittest.TestCase):
         self.git("remote", "add", "origin", str(root / "remote.git"))
         (self.repo / "scripts").mkdir()
         shutil.copy(SCRIPT, self.repo / "scripts")
+        # A nested mise exec resolves tools in this fixture, outside the
+        # parent checkout. Exercise the real privacy fragment in isolation.
+        project = SCRIPT.parents[1]
+        for name in (
+            "mise.toml",
+            "mise.lock",
+            "hk.pkl",
+            "hk/privacy.pkl",
+            "hk/lib/Capability.pkl",
+        ):
+            dest = self.repo / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(project / name, dest)
+        self.env.update(MISE_TRUSTED_CONFIG_PATHS=str(self.repo), MISE_AUTO_INSTALL="0")
         (self.repo / ".gitignore").write_text("/" + CONFIG + "\n")
         self.local = self.repo / CONFIG
         self.local.write_text(f'literals = ["{PRIVATE}"]\n')
@@ -134,6 +149,71 @@ class PrivacyChecks(unittest.TestCase):
         self.assertIn(
             "push contains local settings", self.git("push", "origin", "main", ok=False)
         )
+
+    def require_config_hooks(self):
+        if subprocess.run(
+            ["git", "hook", "list", "pre-push"],
+            cwd=self.repo,
+            env=self.env,
+            capture_output=True,
+            check=False,
+        ).returncode not in (0, 1):
+            self.skipTest("Git lacks config hooks")
+
+    def test_migrate_legacy_launcher(self):
+        self.require_config_hooks()
+        mise = shlex.quote(shutil.which("mise"))
+        self.hook.write_text(
+            f'#!/bin/sh\nexec {mise} exec -- python3 -B scripts/privacy.py --pre-push "$1"\n'
+        )
+        self.scan("--install")
+        self.assertFalse(self.hook.exists())
+        self.commit(PRIVATE)
+        self.assertIn(
+            "private local value", self.git("push", "origin", "main", ok=False)
+        )
+
+    def test_global_hook_names_do_not_authorize_legacy_removal(self):
+        self.require_config_hooks()
+        self.env["GIT_CONFIG_GLOBAL"] = str(self.repo.parent / "global")
+        for event in ("pre-commit", "pre-push"):
+            self.git("config", "--global", f"hook.hk-{event}.command", "true")
+            self.git("config", "--global", f"hook.hk-{event}.event", event)
+        mise = shlex.quote(shutil.which("mise"))
+        legacy = f'#!/bin/sh\nexec {mise} exec -- python3 -B scripts/privacy.py --pre-push "$1"\n'
+        self.hook.write_text(legacy)
+        self.scan("--install", ok=False)
+        self.assertEqual(self.hook.read_text(), legacy)
+
+    def test_missing_hook_config_blocks_publication(self):
+        self.require_config_hooks()
+        self.scan("--install")
+        self.commit()
+        for filename in ("hk/privacy.pkl", "hk.pkl"):
+            with self.subTest(filename=filename):
+                path = self.repo / filename
+                path.rename(self.repo / "disabled")
+                try:
+                    self.assertIn(
+                        "privacy configuration",
+                        self.git("push", "origin", "main", ok=False),
+                    )
+                    self.assertEqual(self.git("ls-remote", "origin"), "")
+                finally:
+                    (self.repo / "disabled").rename(path)
+
+    def test_partial_global_install_cannot_report_success(self):
+        self.require_config_hooks()
+        self.env["GIT_CONFIG_GLOBAL"] = str(self.repo.parent / "global")
+        self.git(
+            "config", "--global", "hook.hk-pre-commit.command", "hk run pre-commit"
+        )
+        self.git("config", "--global", "hook.hk-pre-commit.event", "pre-commit")
+        self.assertIn("missing active", self.scan("--install", ok=False))
+
+    def test_installer_requires_active_privacy_step(self):
+        (self.repo / "hk/privacy.pkl").unlink()
+        self.scan("--install", ok=False)
 
     def test_existing_hook_preserved(self):
         self.hook.parent.mkdir(exist_ok=True)

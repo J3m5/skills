@@ -4,6 +4,13 @@ Map each public command to the content and decision it covers. Two commands
 can both return zero for different reasons. Check which process ran and
 whether changing a relevant input forces a new decision.
 
+For each required check, distinguish a declaration in a shared file,
+a loaded definition, selection for the input, actual execution and a
+verified result. A project may omit the import, a glob may match nothing
+or an event may skip a job. Compare the effective task, hook plan and job
+report for the same content. Report the first gap and mark unobserved
+stages unknown. Keep a verified cache hit distinct from a fresh run.
+
 | Layer    | Probe in an isolated copy                                     | Evidence                                                                           |
 | -------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Setup    | Remove one required dependency or change a workspace member   | Missing or stale installation is detected even if a store exists                   |

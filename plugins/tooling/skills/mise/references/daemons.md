@@ -6,6 +6,8 @@ peer worktree stays healthy. For frontend HMR, test a source edit separately
 from a dependency built into `dist`. Inspect the package exports and rebuild
 or restart the relevant watcher if the application consumes generated files.
 
+For periodic runs on Linux, first check [systemd timers](systemd.md).
+
 ## Establish the service and its owner
 
 Check the effective project config and profile, mise's version, and pitchfork's

@@ -19,6 +19,12 @@ private. Use a sanitized `--event-file` for missing payload fields and
 `--input NAME=VALUE` for dispatch inputs. Never assume a simulated event
 proves that GitHub would trigger the workflow.
 
+Try the existing hosted workflow first. Expand called scripts and compare
+the required checks, artifacts and event conditions. Document local setup
+differences. Inject a defect in a required check and then make the job
+skip in a fixture. Both must block acceptance. See the
+[skipped-job example](integration.md#reproduce-the-skipped-job-trap).
+
 ## Check the execution boundary
 
 - Inspect scripts, actions, reusable workflows and container requirements.
@@ -36,11 +42,13 @@ proves that GitHub would trigger the workflow.
   may still work. For required downloads, assess `--net=proxy` with explicit
   `--allow-net` hosts. Learning mode permits traffic. Keep secrets out of
   probes. Review runner downloads and container engine access separately.
-- A job copy can contain untracked, non-ignored files and Git metadata.
-  Inspect the input tree. Use a clean clone of the exact revision for
-  pre-push evidence. Reserve `--in-place` for an explicitly disposable
-  checkout when necessary. Parallel jobs sharing one checkout can interfere.
-  Prefer isolated working directories for concurrent writers.
+- The default copy can include dirty edits, untracked non-ignored files
+  and Git metadata. For [push evidence](integration.md#reuse-a-local-result-only-for-the-work-it-covers),
+  prepare the exact commit first. Arbitre 3.1.0 has no `run --ref`.
+  Run from that checkout and reserve `--in-place` for disposable trees
+  with no concurrent writers. Clean up caller-created worktrees on failure.
+  A different checkout ref can cause runner downloads even when step
+  networking is disabled.
 
 ## Execute and interpret
 

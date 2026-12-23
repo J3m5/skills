@@ -9,6 +9,12 @@ verify that a new member, a manifest edit and a catalog-only edit each
 invalidate a warm installation. Use a disposable copy. Verify a missing
 executable is detected even with intact install markers.
 
+Before copying a package store or its internal database, check the selected
+manager's help. With pnpm 12.30.1, `--frozen-store` opens the store read-only,
+`--frozen-lockfile` protects the lockfile and `--offline` requires packages
+to be available locally. Check a cold miss and policy validation in the
+destination worktree. Preserve trust checks when paths change.
+
 ## What invalidates a task?
 
 Ordinary freshness compares sources, their recorded file list, timestamps

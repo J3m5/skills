@@ -142,7 +142,11 @@ there with [`disable-model-invocation: true`](https://code.claude.com/docs/en/sk
 in the skill frontmatter. Update the catalog tests when changing the inventory.
 
 Install the repository tools with [mise](https://mise.jdx.dev) and
-`mise install`. The plugin tasks use uv to provide PyYAML in isolation.
+`mise install`. The checked-in `mise.lock` covers Linux x64. Verify it
+with `mise lock --check`. With only project tools selected, use
+`mise install --locked` for a strict install. Global tools can require
+their own lock. The plugin tasks use uv to provide PyYAML in isolation.
+The mise lock covers direct tools. uv and pnpm resolve their own dependencies.
 
 | Task                                                | Coverage                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -154,11 +158,43 @@ Install the repository tools with [mise](https://mise.jdx.dev) and
 | `mise run --raw gitlab-test`                        | GitLab CLI and pipeline validation                                                                         |
 | `mise run --raw web-test`                           | Modern Web Guidance CLI                                                                                    |
 
+### Git hooks
+
+In a trusted checkout, run `mise run --raw hooks:install` once per clone.
+The task prepares private settings and installs hk through mise. The old
+`privacy-install` name remains an alias. On Git 2.54 or later verify both
+events with `git hook list pre-commit` and `git hook list pre-push`.
+Review existing global hooks or custom launchers before migrating.
+Git 2.54+ also runs a local `skills-privacy-config` guard. It blocks a
+push when the checkout lacks `hk.pkl` or `hk/privacy.pkl`, even if hk
+would skip the hook. Older Git lacks this guard. Verify the active branch
+has both files before pushing. To retire the local installation use
+`hk uninstall` and remove the guard with
+`git config --local --remove-section hook.skills-privacy-config` if present.
+
+Pre-commit checks staged files and validates the whole plugin inventory,
+including deletions. It leaves fixes to an explicit `hk fix --safe --no-stage`.
+Review the diff before staging. Keep hk configuration edits together.
+hk reads its configuration from the working tree before stashing edits.
+
+[hk.pkl](hk.pkl) loads each direct `hk/*.pkl` file as one capability.
+Add or remove an optional fragment to change its steps. For example,
+`hk/ruff.pkl` owns both lint and format. Keep the matching
+tools while other tasks still use them. Check the result with
+`hk validate --deny-warnings` and `hk check --all --plan --json`.
+Run `mise run --raw hooks:test` to exercise real hooks against local Git fixtures.
+
+Pre-push checks outgoing Git objects and runs `plugins:check` once per
+distinct outgoing commit using `mise run --at`. Deletions require no
+revision run. The latter executes the pushed revision's configuration
+and scripts, even for another branch. Use `hk/marketplace.pkl`
+only for trusted revisions that provide this task. It can be detached
+independently of `hk/privacy.pkl`. Keep the privacy check
+active for publication. The installer refuses a plan that omits it.
+
 ### Privacy before publication
 
-Run `mise install` and `mise run --raw privacy-install` once per clone
-with Python 3.11 or newer. This installs a Git pre-push hook and creates
-a private, ignored `.privacy.local.toml`. Existing custom hooks are preserved.
+The installer creates a private, ignored `.privacy.local.toml`.
 Add case-insensitive literal substrings for private names and endpoints.
 Use identifiers only. Never put passwords or keys in this file.
 
@@ -186,7 +222,7 @@ uploads and the contents of images require separate review.
 
 Run `mise install` to provision the project tools, then `mise run --raw docs-check`
 for an offline check of Markdown structure, relative links and anchors. This
-also runs as part of `mise run --raw check`.
+is also covered by the rumdl step in `mise run --raw check`.
 
 [rumdl](https://rumdl.dev/) reads the working tree, including new files outside
 Git's ignore rules. [Its configuration](.rumdl.toml) excludes bundled upstream

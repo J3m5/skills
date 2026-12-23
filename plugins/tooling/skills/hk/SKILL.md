@@ -1,6 +1,6 @@
 ---
 name: hk
-description: Resolve hk integration failures involving partial commits, hook launchers, worktrees, Git environment leaks, Pkl schemas, step caches or CI reports.
+description: Integrate checks and optional fixes into Git hooks with hk, validate outgoing branches before push, or debug partial commits, launchers, worktrees, Pkl schemas, step caches and CI reports.
 metadata:
   required_tools:
     - hk
@@ -9,11 +9,16 @@ metadata:
 
 # hk integration
 
-The official `hk-configure` and `hk-debug` skills cover routine setup and
-diagnosis when available in the agent catalog. For cross-tool failures,
-use the relevant reference below. Check the installed help and selected Pkl
-schema when upstream guidance differs. The baseline is hk 2.17.0. Git hook
-installation depends on the caller's Git version.
+Consult the official `hk-configure` or `hk-debug` skill when available.
+Before writing Pkl commands, run `hk builtins` and check the builtin
+against the project's loaded schema and existing overrides. A pinned
+package can differ from the installed binary. Reuse matching steps and
+customize only the uncovered behavior.
+
+Before scripting hook installation, inspect the existing launcher and
+`hk install --mise`. For outgoing branches, follow the
+[pre-push input](references/hooks-and-staging.md#validate-outgoing-commits)
+through the launcher. Examples use hk 2.17.0 unless marked otherwise.
 
 For an unfamiliar project, identify the installed launcher, hk version
 and selected config. Check `HK_FILE` and local Pkl overrides. Compare

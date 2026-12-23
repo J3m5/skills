@@ -51,10 +51,16 @@ successfully. Keep a reason and expiry for narrow exceptions.
 
 ## Updates and v3 migration
 
-`arbitre update` queries GitHub even without applying changes. Preserve
-release age and pinning policies. Prefer the existing dependency manager
-when it owns updates. Preview with `arbitre update --diff` when network
-access is appropriate. Applying updates is a separate requested change.
+Lint findings and action freshness are separate. On Arbitre 3.1.0,
+`arbitre update --check` queries GitHub. Exit 1 can mean an available
+update, a policy violation or an unverifiable reference. Add `--freeze`
+for a SHA pinning policy. Preserve minimum release age. Preview changes
+with `arbitre update --diff` and reserve `--apply` for requested edits.
+
+Identify one updater per file. If Arbitre owns workflows, check whether
+Taze also scans them. With Taze 21.3.0 use `--no-github-actions` to
+exclude them and `--include-locked` to check exact npm versions. Verify
+with a known outdated pin before accepting a clean report.
 An existing .github/workflows/actions.lock can trigger a relock through
 `gh actions-lock` even if references did not move. Review both diffs.
 

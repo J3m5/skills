@@ -1,0 +1,4 @@
+import "hk:/Config.pkl" as hk
+
+checks: Mapping<String, hk.Step> = new {}
+push: Mapping<String, hk.Step> = new {}

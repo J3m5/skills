@@ -2,10 +2,22 @@
 
 ## Keep the commit path fast
 
-For an existing hk project, merge a check into the appropriate hook's
-steps mapping. This example covers workflows only. Extend selection for
-composite actions, Dependabot and lockfiles when relevant. Retain the
-full repository check for cross-file effects and config changes.
+Run `hk builtins` first. Confirm the selected Pkl package provides
+`Builtins.arbitre`. With hk 2.18.0 and the installed schema, use
+`import "hk:/Builtins.pkl"` and add this entry to the hook's steps.
+
+```pkl
+["workflows"] = Builtins.arbitre
+```
+
+The builtin covers workflows, composite actions and Dependabot, with
+SARIF, `check_diff` and a fix command. Preserve local exclusions and
+check the [hook's fix policy](../../hk/references/hooks-and-staging.md#which-content-was-checked)
+before enabling it. Retain full lint for cross-file effects and config
+changes. Check lockfile coverage separately.
+
+If the loaded schema lacks the builtin, this fallback covers workflows
+only. Extend the file selection where needed.
 
 ```pkl
 ["workflows"] {
@@ -16,7 +28,7 @@ full repository check for cross-file effects and config changes.
 }
 ```
 
-With hk 2.17.0, use `hk validate --json` then
+With hk 2.17.0 or 2.18.0, use `hk validate --json` then
 `hk run pre-commit --plan --why workflows --json`. Match the installed
 hook's environment. Keep debug and verbose logs out of the SARIF stream.
 Check rule ID, location and actual tool status. A PATH shim can resolve
@@ -38,15 +50,19 @@ Some mise projects provide `ci:plan`, `ci:sandbox`, `ci:local` and `ci:test`.
 Inspect their definitions and `--help`. These names are project conventions.
 A plan may accept several events while the executable task covers only push.
 
-- Resolve every outgoing Git ref from pre-push input. Skip deletions,
-  deduplicate commits and validate each relevant revision. Git can export
-  the original repository's paths to nested commands. Clear repository-local
+- Resolve every outgoing Git ref from [pre-push input](../../hk/references/hooks-and-staging.md#validate-outgoing-commits).
+  Skip deletions and deduplicate commits only for identical event inputs
+  and checks. Git can export the original repository's paths to nested
+  commands. Clear repository-local
   Git variables for independent checkouts, preserving the original index
   for staged checks.
-- In a clean, disposable clone verify HEAD against the requested commit.
+- For trusted tasks, try [mise run --at](../../mise/references/tasks.md#check-a-git-revision)
+  before managing worktrees manually. Verify preparation, cleanup and
+  reporting after failure. Where a clean disposable clone is needed for
+  isolation, retain it. Verify HEAD and tracked inputs before the run.
   Limit parent config discovery with MISE_CEILING_PATHS. Give the runner a
   private home, narrow environment and dedicated writable stores. Keep
-  validation records outside job-writeable paths. Avoid caching secret scans.
+  validation records outside job-writable paths. Avoid caching secret scans.
 - Invalidate previous success before running. Require a fresh final-step
   revision marker and a new parsed report with the required successful
   checks. Validate the report against the expected schema and coverage.
