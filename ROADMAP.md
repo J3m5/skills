@@ -106,3 +106,41 @@ services inside the VM. The signing key and host account stay outside.
 
 A successful run reaches `VM: PASS` and powers off. No external repository,
 Docker daemon or desktop session is involved.
+
+### Disposable Git projects
+
+Run `mise run --raw tooling:git` separately from `check`. The
+[launcher](scripts/tooling_git.sh) uses Bubblewrap on Linux with user
+namespaces, Git, system Python 3, a merged `/usr` and the Debian or
+Ubuntu CA bundle. The task adds Arbitre, ShellCheck and Pitchfork to
+the project tools for this invocation. Provision them before an offline run.
+Usage is embedded in mise.
+
+Each run starts a network-isolated container with read-only system files,
+selected inputs and temporary storage. A private home outside shared
+`/tmp` allows Arbitre to test read isolation. A failed sandbox check stops
+the suite. The [workflow tests](scripts/test_tooling_git.py) use the
+[Arbitre guide](plugins/tooling/skills/arbitre/references/integration.md)
+and install the repository's hooks with `hk install --mise`. The fixture
+aliases its CI task to `plugins:check` to exercise the existing
+[outgoing revision check](scripts/check_outgoing.py) unchanged.
+
+- **Commit.** Stage an invalid workflow expression and fix only the
+  working file. Require the rule and location, preserve both versions,
+  then commit a staged repair.
+- **Task.** Reject an unknown event before execution. Compare a selected
+  but skipped pull request job with a successful push job. Require the
+  expected revision, event and job in the actual step output.
+- **Push.** Send a failing branch to a local bare remote while another
+  branch is checked out. Require exit status 7 from the step and an
+  unchanged remote ref. Push the repair and verify the new ref. Compare
+  the index, working edits, stash and worktree list after both attempts.
+- **Services.** Start the dev web server in two same-named checkouts.
+  Compare declarations, Pitchfork registrations, identifiers, ports,
+  state paths, PIDs and HTTP bodies. Repeat with `--if-changed`, edit
+  the serving directory, break the command and restore it. Verify the
+  other checkout stays healthy through recovery and a named stop.
+
+These local workflows use trusted synthetic inputs and no external actions.
+The tests measure native integration. Agent discovery, delegated runs and
+hosted CI remain separate evaluations.

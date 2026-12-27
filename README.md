@@ -160,6 +160,7 @@ The mise lock covers direct tools. uv and pnpm resolve their own dependencies.
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `mise run --raw check`                              | Formatting, Markdown, privacy and marketplace validation                                                   |
 | `mise run --raw tooling:previews`                   | [Linux APT and systemd preview regressions](ROADMAP.md#linux-preview-controls) in disposable fixtures      |
+| `mise run --raw tooling:git`                        | [Hooks, Usage, local CI and linked services](ROADMAP.md#disposable-git-projects) in Git fixtures           |
 | `mise run --raw tooling:vm`                         | [APT installation and user timer recovery](ROADMAP.md#disposable-ubuntu-vm) in an offline guest            |
 | `mise run --raw plugins:check`                      | Manifest consistency, skill names, metadata, references and regression tests                               |
 | `mise run --raw plugins:test` (alias `plugin-test`) | Local installation, catalog, explicit invocation and project overrides with Codex CLI and a loopback model |

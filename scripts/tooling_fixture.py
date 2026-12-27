@@ -11,8 +11,8 @@ CASES = {case["id"]: case for case in json.loads(MANIFEST.read_text())["cases"]}
 GUIDES = Path(__file__).resolve().parents[1] / "plugins/tooling/skills"
 
 
-def example(path, section):
-    blocks = (GUIDES / path).read_text().split("```toml\n")[1:]
+def example(path, section, language="toml"):
+    blocks = (GUIDES / path).read_text().split(f"```{language}\n")[1:]
     (text,) = (block.split("```")[0] for block in blocks if block.startswith(section))
     return text
 

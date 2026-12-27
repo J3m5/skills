@@ -7,7 +7,10 @@ import os
 import time
 from pathlib import Path
 
-from tooling_harbor import DISCOVERY, fixture
+from tooling_cases import CASES
+from tooling_harbor import DISCOVERY, INSTRUCTIONS, fixture
+
+TRIALS = (*DISCOVERY, *CASES, *(name + "-guided" for name in CASES))
 
 
 class ControlError(Exception):
@@ -48,13 +51,22 @@ async def run_worker(request, context=None):
         raise ControlError("Unreadable worker response") from None
 
 
+def request_for(task):
+    if task in DISCOVERY:
+        instruction, files = fixture(task)
+    elif task in TRIALS:
+        guide, prompt, build = CASES[task.removesuffix("-guided")]
+        prefix = f"${guide} " if task.endswith("-guided") else ""
+        instruction = f"{prefix}{prompt}\n{INSTRUCTIONS}"
+        files = build()
+    else:
+        raise ControlError("Unexpected discovery task")
+    return {"task": task, "instruction": instruction, "files": files}
+
+
 async def collect(task, directory):
     """Time the same request in both arms. Never grade the response here."""
-    if task not in DISCOVERY:
-        raise ControlError("Unexpected discovery task")
-    instruction, files = fixture(task)
-    request = {"task": task, "instruction": instruction, "files": files}
-    result, elapsed = await run_worker(request)
+    result, elapsed = await run_worker(request_for(task))
     answer = completed_answer(result)
     with (directory / "answer.txt").open("x", encoding="utf-8") as file:
         file.write(answer)
@@ -75,7 +87,7 @@ def completed_answer(result):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=DISCOVERY)
+    parser.add_argument("task", choices=TRIALS)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
     args.directory.mkdir(mode=0o700)

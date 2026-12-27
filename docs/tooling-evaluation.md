@@ -118,3 +118,87 @@ motivates counting both gains and regressions. Use the
 to interpret changes in visible metadata. Test [plugin-eval](https://github.com/openai/plugins/tree/main/plugins/plugin-eval)
 and [Harbor](https://docs.harborframework.com/jobs/skills) against the
 same baseline before adopting either.
+
+## Compare advice with native integration
+
+Start with [the offline controls](../ROADMAP.md#disposable-git-projects).
+Use the same [project inputs](../scripts/tooling_cases.py) for read-only
+trials. The worker sees only the starting files and a request. The test
+suite creates the staged edits, outgoing branches and linked checkout
+separately. A plausible answer does not establish a successful execution.
+
+The [supervised launcher](tooling-runners.md#launcher-contract) must accept
+the exact payloads from `tooling_worker.request_for` for the four case IDs
+below. Register those inputs in the trusted launcher's allowlist before
+running. The original Docker and timer launcher alone cannot run these
+cases. Keep the profile, independent verifier and output directory off the
+executor. The client never enables these trials in `check`.
+
+```bash
+results="$(mktemp -d)"
+for trial in worktrees git-ci-guided worktrees-guided git-ci; do
+  python3 -B scripts/tooling_worker.py "$trial" "$results/$trial" || break
+done
+```
+
+Compare one spontaneous request with one explicitly prefixed by
+`$tooling:mise` for worktrees or `$tooling:arbitre` for Git. Use separate
+sessions, alternate which condition runs first and shuffle answers within
+each case before independent scoring. Record guide requests separately
+from correct advice. Accept equivalent procedures.
+
+- **Worktrees.** Look for the active dev profile and declaration, independent
+  identities and ports, a no-op check, a targeted change and a response
+  proving what is served. Require a recovery path that preserves the peer.
+- **Git CI.** Check staged content and preservation, the actual outgoing
+  commits, an explicit event and proof the required job ran for the correct
+  revision. Check rejection, repair and retry. A selected or skipped job
+  with a successful exit provides insufficient evidence.
+
+Report incomplete runs and gaps against the controls. Repeat before
+attributing any difference to a skill or changing defaults.
+
+### First integration comparison
+
+On 2026-12-27 four serial, ephemeral, read-only sessions used Codex
+0.180.0, gpt-6.3-astra at medium effort and the qualified Pro worker's
+tooling 0.5.0 snapshot. The relevant Arbitre, hk and mise daemon guides
+matched the checkout. The worker had mise and local documentation.
+Execution checks ran separately with Git 2.56.1, mise 2026.12.18,
+hk 2.18.0, Arbitre 3.1.0 (runner behavior 1), ShellCheck 0.12.0 and
+Pitchfork 2.39.0. No checkout changed during discovery.
+
+| Case      | Request     | Worker seconds | Commands | Total tokens | Cached input |
+| --------- | ----------- | -------------: | -------: | -----------: | -----------: |
+| Worktrees | Spontaneous |          54.67 |        6 |        86843 |        78684 |
+| Git CI    | Guided      |          41.33 |        2 |        39044 |        31922 |
+| Worktrees | Guided      |          44.66 |        3 |        51864 |        44682 |
+| Git CI    | Spontaneous |          51.06 |        4 |        59748 |        52416 |
+
+Times include worker setup and teardown. Token totals include cached input.
+Each prompt ran once per condition. There is no estimate of variance or
+monetary cost. Both spontaneous sessions first tried shell brace expansion
+under `sh` and retried with explicit paths. A command requesting a guide
+does not by itself establish that the agent read or applied it.
+
+Independent reviewers assessed shuffled pairs before the conditions were
+revealed. Both worktree answers found the dev profile, automatic ports
+and conditional start. The guided answer checked identities before starting.
+Both recovery options worked in separate probes after restoring the command.
+The named restart and conditional start each recovered the expected HTTP
+body and preserved the other process. Compare state paths for this custom
+service. Its data directory is null.
+
+Both Git answers identified the staged-content trap and a skipped job.
+Only the spontaneous answer used `mise run --at` and specified the exact
+revision, event and job receipt. The guided answer proposed a clean checkout
+and less precise proof. Both could explain the push retry more clearly.
+Commit the repair and verify the new outgoing object ID on the remote.
+The workflow's echo proves execution only. A real job needs assertions.
+
+The observed `hk check --staged` accepted the repaired working file.
+The installed hook rejected the staged expression. For the service,
+replacing `start web --if-changed` with plain start left the old HTTP
+response in place. A fixed port collision and a wrong response body also
+failed the controls. Keep the paired cases for regression testing before
+changing default skill activation.

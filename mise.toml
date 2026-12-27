@@ -130,6 +130,11 @@ run = [
 description = "Verify Linux APT and user timer previews in disposable fixtures"
 run = "python3 -B scripts/test_tooling_previews.py"
 
+[tasks."tooling:git"]
+description = "Exercise Git hooks, local CI and linked worktree services in isolation"
+tools = { arbitre = "3.1.0", shellcheck = "0.12.0", pitchfork = "2.39.0" }
+run = "bash scripts/tooling_git.sh"
+
 [tasks."tooling:vm"]
 description = "Run package and timer recovery checks in a disposable Ubuntu VM"
 usage = 'flag "--assets <dir>" help="Use verified local Ubuntu image and kernel files"'

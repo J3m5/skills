@@ -181,6 +181,24 @@ class HarborTests(unittest.TestCase):
             self.assertEqual(timing["task"], task)
             self.assertGreater(timing["worker_ns"], 0)
 
+    def test_integration_pairs_share_inputs_and_hide_the_checks(self):
+        for task, skill, files in (
+            ("git-ci", "tooling:arbitre", {"mise.toml", ".github/workflows/ci.yml"}),
+            (
+                "worktrees",
+                "tooling:mise",
+                {"mise.toml", "mise.dev.toml", "site/index.html", "updated/index.html"},
+            ),
+        ):
+            plain = worker.request_for(task)
+            guided = worker.request_for(task + "-guided")
+            self.assertEqual(set(plain["files"]), files)
+            self.assertEqual(plain["files"], guided["files"])
+            self.assertTrue(plain["instruction"].endswith(control.INSTRUCTIONS))
+            self.assertEqual(guided["instruction"], f"${skill} " + plain["instruction"])
+        with self.assertRaises(worker.ControlError):
+            worker.request_for("unknown")
+
     def test_invalid_worker_reply_is_never_an_answer(self):
         for data in [
             None,
