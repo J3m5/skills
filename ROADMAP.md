@@ -70,3 +70,39 @@ They require no model, account, network access or running user manager.
 The negative control passes when it detects the skip. A skipped positive
 test still leaves that capability unverified. These checks cover plans.
 Use disposable VMs for installation, service activation and recovery.
+
+### Disposable Ubuntu VM
+
+Run `mise run --raw tooling:vm` on a Linux x86-64 host with Bash, Python 3, mise,
+curl, QEMU for x86, qemu-img, xorriso, dpkg-deb, GnuPG and GNU coreutils.
+Use an unprivileged account. The task runs separately from `check`.
+Allow about 2 GiB of RAM and 2 GiB of temporary disk space. Software
+emulation works without KVM. The VM has a 15-minute timeout.
+
+The [host launcher](scripts/tooling_vm.sh) downloads the
+[Ubuntu 24.04 minimal image](https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/)
+and [matching kernel](https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261211/unpacked/).
+Both digests were checked against Canonical's signed SHA256 manifests.
+For an offline run, pass `--assets DIR` with these two files in one directory.
+
+- `ubuntu-24.04-minimal-cloudimg-amd64.img`
+- `ubuntu-24.04-minimal-cloudimg-amd64-vmlinuz-generic`
+
+The launcher boots a temporary overlay without a network adapter. It
+provides a read-only seed with the local mise executable, two guide
+examples, a signed APT repository and the [guest script](scripts/tooling_vm_guest.sh).
+Run the guest script only through the launcher. It changes packages and
+services inside the VM. The signing key and host account stay outside.
+
+- **APT.** Use data-only packages in place of Docker Engine and its CLI.
+  Keep version 1.0 installed while 2.0 is available. Withhold the CLI
+  archive and check that installation fails. Restore it and retry.
+  Verify package versions, local edits, the source and keyring, then
+  repeat the application and check the dpkg database.
+- **User timer.** Enable a five-minute timer under a disposable account.
+  Verify that the service stays inactive until requested. Trigger a
+  deliberate service failure, repair the input and wait for the real
+  timer to run the task successfully under that account.
+
+A successful run reaches `VM: PASS` and powers off. No external repository,
+Docker daemon or desktop session is involved.

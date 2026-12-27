@@ -1,4 +1,4 @@
-"""Prepare synthetic Git projects and check the delegated label edit offline."""
+"""Prepare tooling fixtures and check the delegated label edit offline."""
 
 import argparse
 import json
@@ -8,6 +8,24 @@ from pathlib import Path
 
 MANIFEST = Path(__file__).with_name("tooling-p0.json")
 CASES = {case["id"]: case for case in json.loads(MANIFEST.read_text())["cases"]}
+GUIDES = Path(__file__).resolve().parents[1] / "plugins/tooling/skills"
+
+
+def example(path, section):
+    blocks = (GUIDES / path).read_text().split("```toml\n")[1:]
+    (text,) = (block.split("```")[0] for block in blocks if block.startswith(section))
+    return text
+
+
+def vm_examples(destination):
+    packages = example("mise-bootstrap/SKILL.md", "[bootstrap.packages]")
+    units = example(
+        "mise/references/systemd.md", "[bootstrap.linux.systemd.units.audit]"
+    )
+    with (destination / "packages.toml").open("x") as output:
+        output.write(packages.replace("apt:docker-ce", "apt:skills-fixture"))
+    with (destination / "units.toml").open("x") as output:
+        output.write(units)
 
 
 def git(root, *args):
@@ -83,9 +101,13 @@ def main():
     create.add_argument("destination", type=Path)
     verify = commands.add_parser("verify-label")
     verify.add_argument("project", type=Path)
+    vm = commands.add_parser("vm-examples")
+    vm.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.case, args.destination)
+    elif args.command == "vm-examples":
+        vm_examples(args.destination)
     elif not label_correct(args.project):
         parser.exit(1, "Expected only the label spelling correction.\n")
 

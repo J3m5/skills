@@ -10,16 +10,9 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from tooling_fixture import git, prepare
+from tooling_fixture import example, git, prepare
 
-GUIDES = Path(__file__).resolve().parents[1] / "plugins/tooling/skills"
 MISE = shutil.which("mise")
-
-
-def example(path, section):
-    blocks = (GUIDES / path).read_text().split("```toml\n")[1:]
-    (text,) = (block.split("```")[0] for block in blocks if block.startswith(section))
-    return text
 
 
 @unittest.skipUnless(sys.platform == "linux" and MISE, "requires Linux and mise")
