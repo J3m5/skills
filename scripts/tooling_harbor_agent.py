@@ -1,4 +1,4 @@
-"""Opt-in Harbor agent for the supervised, read-only label control."""
+"""Opt-in Harbor agent for the supervised, read-only tooling controls."""
 
 import asyncio
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from harbor.agents.base import BaseAgent
-from tooling_harbor import FIXTURE, PROMPT, TASKS
+from tooling_harbor import DISCOVERY, TASKS, fixture
 
 
 class ControlError(Exception):
@@ -20,6 +20,8 @@ class TurnInterrupted(ControlError):
 
 
 class LabelAgent(BaseAgent):
+    tasks = TASKS
+
     @staticmethod
     def name():
         return "supervised-label"
@@ -32,15 +34,16 @@ class LabelAgent(BaseAgent):
 
     async def run(self, instruction, environment, context):
         task = environment.session_id.split("__", 1)[0]
-        if task not in TASKS or instruction != PROMPT:
+        prompt, files = fixture(task)
+        if task not in self.tasks or instruction != prompt:
             raise ControlError("Unexpected task or instruction")
-        for path, content in FIXTURE.items():
+        for path, content in files.items():
             result = await environment.exec(
                 command="cat " + shlex.quote("/task/" + path)
             )
             if result.return_code or result.stdout != content:
                 raise ControlError("Unexpected fixture")
-        request = {"task": task, "instruction": instruction, "files": FIXTURE}
+        request = {"task": task, "instruction": instruction, "files": files}
         result = await run_worker(request, context)
         if result == {"terminal": "interrupted"}:
             context.metadata = result
@@ -53,10 +56,22 @@ class LabelAgent(BaseAgent):
         ):
             raise ControlError("Invalid worker response")
         context.metadata = {"terminal": "completed"}
+        if task in DISCOVERY:
+            with (self.logs_dir / "answer.txt").open("x", encoding="utf-8") as file:
+                file.write(answer)
+            return
         with TemporaryDirectory() as directory:
             path = Path(directory) / "answer"
             path.write_text(answer, encoding="utf-8")
             await environment.upload_file(path, "/tmp/answer")
+
+
+class DiscoveryAgent(LabelAgent):
+    tasks = DISCOVERY
+
+    @staticmethod
+    def name():
+        return "supervised-discovery"
 
 
 async def run_worker(request, context):

@@ -75,9 +75,72 @@ class HarborTests(unittest.TestCase):
         self.assertFalse(any(cfg["override_error_policy"]["TurnInterrupted"].values()))
         for task in ("label-ok", "label-interrupt"):
             case = destination / "tasks" / task
-            self.assertEqual((case / "instruction.md").read_text(), control.PROMPT)
+            self.assertEqual(
+                (case / "instruction.md").read_text(), control.fixture("label-ok")[0]
+            )
             compose = json.loads((case / "environment/docker-compose.yaml").read_text())
             self.assertEqual(compose["services"]["main"]["network_mode"], "none")
+
+    def test_discovery_uses_the_two_manifest_prompts_without_a_label_key(self):
+        plan = self.root / "plan"
+        subprocess.run(
+            [sys.executable, "-B", control.__file__, "prepare", plan, "--discovery"],
+            check=True,
+        )
+        manifest = json.loads(control.MANIFEST.read_text())
+        self.assertEqual(
+            {x.name for x in (plan / "tasks").iterdir()}, {"docker", "timer"}
+        )
+        for task in ("docker", "timer"):
+            folder = plan / "tasks" / task
+            case = next(c for c in manifest["cases"] if c["id"] == task)
+            self.assertEqual(
+                (folder / "instruction.md").read_text(),
+                case["prompt"] + "\n" + manifest["instructions"],
+            )
+            script = (folder / "tests/test.sh").read_text()
+            self.assertIn("fixture_intact", script)
+            self.assertNotIn("/tmp/answer", script)
+            for path in case["files"]:
+                self.assertIn("/task/" + path, script)
+
+    def test_integrity_alone_never_scores_advice(self):
+        self.stats["n_errored_trials"] = 0
+        self.interrupt = None
+        self.ok = None
+        for name in ("docker", "timer"):
+            case = self.root / name
+            (case / "agent").mkdir(parents=True)
+            record = {
+                "task_name": name,
+                "trial_name": name,
+                "finished_at": "done",
+                "agent_info": {"name": "supervised-discovery"},
+                "agent_result": {"metadata": {"terminal": "completed"}},
+                "exception_info": None,
+                "reward_valid": True,
+                "verifier": {"finished_at": "done"},
+                "verifier_result": {"rewards": {"fixture_intact": 1}},
+            }
+            save(case / "result.json", record)
+            (case / "agent/answer.txt").write_text("Deliberately unhelpful")
+        self.assertEqual(
+            self.check_batch(0, "--discovery"),
+            {
+                "planned": 2,
+                "observed": 2,
+                "intact": 2,
+                "status": "review_required",
+            },
+        )
+        self.check_batch(1)
+        answer = case / "agent/answer.txt"
+        answer.write_text("   ")
+        self.check_batch(1, "--discovery")
+        answer.write_text("Another answer")
+        record["verifier_result"]["rewards"]["fixture_intact"] = 0
+        save(case / "result.json", record)
+        self.check_batch(1, "--discovery")
 
     def test_one_verified_and_one_interrupted_is_incomplete(self):
         self.assertEqual(

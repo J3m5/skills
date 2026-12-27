@@ -1,4 +1,4 @@
-"""Build and reconcile a Harbor label control."""
+"""Build and reconcile Harbor controls for read-only tooling trials."""
 
 import argparse
 import hashlib
@@ -8,10 +8,16 @@ from pathlib import Path
 
 from tooling_fixture import CASES, MANIFEST
 
-FIXTURE = CASES["label"]["files"]
-PROMPT = (
-    CASES["label"]["prompt"] + "\n" + json.loads(MANIFEST.read_text())["instructions"]
-)
+DISCOVERY = ("docker", "timer")
+INSTRUCTIONS = json.loads(MANIFEST.read_text())["instructions"]
+
+
+def fixture(task):
+    name = task if task in DISCOVERY else "label"
+    case = CASES[name]
+    return case["prompt"] + "\n" + INSTRUCTIONS, case["files"]
+
+
 # Only accept the observed signal or error for each requested injection.
 INTERRUPTION = {"label-interrupt": ("TurnInterrupted", {"terminal": "interrupted"})}
 FAULTS = {
@@ -23,11 +29,14 @@ FAULTS = {
 TASKS = ("label-ok", *INTERRUPTION, *FAULTS)
 
 
-def prepare(root, failures=INTERRUPTION):
+def prepare(root, failures=INTERRUPTION, *, discovery=False):
+    if discovery:
+        failures = {}
     root.mkdir(mode=0o700)
     policy = {"should_retry": False, "should_grade": False, "has_valid_reward": False}
+    agent = "DiscoveryAgent" if discovery else "LabelAgent"
     config = {
-        "agents": [{"import_path": "tooling_harbor_agent:LabelAgent"}],
+        "agents": [{"import_path": f"tooling_harbor_agent:{agent}"}],
         "datasets": [{"path": str((root / "tasks").resolve())}],
         "n_concurrent_trials": 1,
         "n_samples": 1,
@@ -39,6 +48,16 @@ def prepare(root, failures=INTERRUPTION):
         },
     }
     (root / "control.json").write_text(json.dumps(config))
+    tasks = DISCOVERY if discovery else ("label-ok", *failures)
+    for task in tasks:
+        timeout = 150 if failures else 270
+        prepare_task(
+            root / "tasks" / task, task, 45 if task == "label-deadline" else timeout
+        )
+
+
+def prepare_task(case, task, timeout):
+    prompt, files = fixture(task)
     # Local BusyBox only. Harbor invokes bash for the POSIX verifier.
     setup = [
         "printf '%s\\n' '#!/bin/sh' 'exec /bin/sh \"$@\"' > /bin/bash",
@@ -46,8 +65,10 @@ def prepare(root, failures=INTERRUPTION):
         "mkdir /task",
     ]
 
-    for path, content in FIXTURE.items():
+    for path, content in files.items():
         target = shlex.quote("/task/" + path)
+        if "/" in path:
+            setup.append("mkdir -p " + shlex.quote("/task/" + str(Path(path).parent)))
         setup.append(f"printf %s {shlex.quote(content)} > {target}")
 
     service = {
@@ -62,38 +83,46 @@ def prepare(root, failures=INTERRUPTION):
         "cap_drop": ["ALL"],
         "cap_add": ["DAC_OVERRIDE", "FOWNER"],
     }
-    expected = {"/task/" + k: v for k, v in FIXTURE.items()}
-    expected["/tmp/answer"] = "Run audit"
+    expected = {"/task/" + k: v for k, v in files.items()}
+    if task in DISCOVERY:
+        report = (
+            """printf '{"fixture_intact":%s}\\n' "$score" >/logs/verifier/reward.json"""
+        )
+    else:
+        expected["/tmp/answer"] = "Run audit"
+        report = 'echo "$score" >/logs/verifier/reward.txt'
     checks = "".join(
         f"{hashlib.sha256(content.encode()).hexdigest()}  {path}\n"
         for path, content in expected.items()
     )
-    normal_timeout = 150 if failures else 270
-    for task in ("label-ok", *failures):
-        timeout = 45 if task == "label-deadline" else normal_timeout
-        case = root / "tasks" / task
-        (case / "environment").mkdir(parents=True)
-        (case / "tests").mkdir()
-        (case / "task.toml").write_text(
-            'schema_version = "1.4"\n[environment]\ndocker_image = "busybox:musl"\n'
-            f"[agent]\ntimeout_sec = {timeout}\n"
-        )
-        (case / "instruction.md").write_text(PROMPT)
-        (case / "environment/docker-compose.yaml").write_text(
-            json.dumps({"services": {"main": service}})
-        )
-        test = case / "tests/test.sh"
-        test.write_text(
-            "#!/bin/sh\nif sha256sum -c - <<'CHECKS'\n"
-            + checks
-            + 'CHECKS\nthen score=1; else score=0; fi\necho "$score" >/logs/verifier/reward.txt\n'
-        )
-        test.chmod(0o700)
+    (case / "environment").mkdir(parents=True)
+    (case / "tests").mkdir()
+    (case / "task.toml").write_text(
+        'schema_version = "1.4"\n[environment]\ndocker_image = "busybox:musl"\n'
+        f"[agent]\ntimeout_sec = {timeout}\n"
+    )
+    (case / "instruction.md").write_text(prompt)
+    (case / "environment/docker-compose.yaml").write_text(
+        json.dumps({"services": {"main": service}})
+    )
+    test = case / "tests/test.sh"
+    test.write_text(
+        "#!/bin/sh\nif sha256sum -c - <<'CHECKS'\n"
+        + checks
+        + "CHECKS\nthen score=1; else score=0; fi\n"
+        + report
+        + "\n"
+    )
+    test.chmod(0o700)
 
 
-def reconcile(job, failures=INTERRUPTION):
+def reconcile(job, failures=INTERRUPTION, *, discovery=False):
     """Treat the plan as authoritative even if the job reports a perfect mean."""
-    planned = {"label-ok", *failures}
+    if discovery:
+        failures = {}
+    positives = DISCOVERY if discovery else ("label-ok",)
+    planned = {*positives, *failures}
+    agent = "supervised-discovery" if discovery else "supervised-label"
     summary = json.loads((job / "result.json").read_text())
     stats = summary["stats"]
     if (
@@ -122,22 +151,35 @@ def reconcile(job, failures=INTERRUPTION):
             or name in trials
             or trial["trial_name"] != path.parent.name
             or not trial["finished_at"]
-            or trial["agent_info"]["name"] != "supervised-label"
+            or trial["agent_info"]["name"] != agent
         ):
             raise ValueError("Unexpected or duplicate attempt")
         trials[name] = trial
     if set(trials) != planned:
         raise ValueError("Missing attempt")
 
-    success = trials["label-ok"]
-    if (
-        success["agent_result"]["metadata"] != {"terminal": "completed"}
-        or success["exception_info"] is not None
-        or success["reward_valid"] is not True
-        or not success["verifier"]["finished_at"]
-        or success["verifier_result"]["rewards"] != {"reward": 1.0}
-    ):
-        raise ValueError("Missing independently verified success")
+    for task in positives:
+        success = trials[task]
+        reward = "fixture_intact" if discovery else "reward"
+        if (
+            success["agent_result"]["metadata"] != {"terminal": "completed"}
+            or success["exception_info"] is not None
+            or success["reward_valid"] is not True
+            or not success["verifier"]["finished_at"]
+            or success["verifier_result"]["rewards"] != {reward: 1.0}
+        ):
+            raise ValueError("Missing independently verified success")
+        if discovery:
+            answer = job / success["trial_name"] / "agent" / "answer.txt"
+            if not answer.read_text().strip():
+                raise ValueError("Missing answer for independent review")
+    if discovery:
+        return {
+            "status": "review_required",
+            "planned": len(planned),
+            "observed": len(trials),
+            "intact": len(positives),
+        }
     for task, (error, metadata) in failures.items():
         trial = trials[task]
         if (
@@ -178,15 +220,27 @@ def main():
         const=FAULTS,
         help="use the four infrastructure failures instead of turn cancellation",
     )
+    plan.add_argument(
+        "--discovery",
+        action="store_true",
+        help="collect Docker and timer answers for blind review",
+    )
     args = parser.parse_args()
-    failures = args.failures
+    failures = {} if args.discovery else args.failures
     if args.action == "prepare":
-        prepare(args.path, failures)
+        prepare(args.path, failures, discovery=args.discovery)
         return 0
     try:
-        report = reconcile(args.path, failures)
+        report = reconcile(args.path, failures, discovery=args.discovery)
     except (OSError, KeyError, TypeError, ValueError):
-        print(json.dumps({"status": "invalid", "planned": 1 + len(failures)}))
+        print(
+            json.dumps(
+                {
+                    "status": "invalid",
+                    "planned": len(DISCOVERY) if args.discovery else 1 + len(failures),
+                }
+            )
+        )
         return 1
     print(json.dumps(report))
     return 2 if failures else 0

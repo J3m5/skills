@@ -31,9 +31,12 @@ Check whether descriptions help more than additional skill names.
   detects an ungraded interruption despite a perfect reported mean.
   [Four infrastructure failures](docs/tooling-runners.md#infrastructure-failures)
   stayed ungraded and left no trial resources. The [supervised label case](docs/tooling-runners.md#supervised-single-case)
-  matched the direct CLI after isolating plugin startup. Compare Docker
-  and timer discovery next, with independent review and matched timing
-  boundaries. Keep live runs out of automated checks.
+  matched the direct CLI after isolating plugin startup. In the
+  [discovery comparison](docs/tooling-runners.md#supervised-discovery-comparison),
+  Harbor missed native APT features. Both runners missed the timer
+  preview criterion. Keep the CLI as the reference. Match shells,
+  available commands and timing boundaries before repeating the blind
+  comparison. Keep live runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to

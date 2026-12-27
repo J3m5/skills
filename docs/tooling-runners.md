@@ -10,7 +10,9 @@ the skill catalog and file reads. The stock adapter still changes the
 permissions and delegation tools available to the model. The
 [supervised worker](#supervised-worker-qualification) ran three live
 cases independently of Harbor. A [supervised Harbor case](#supervised-single-case)
-matched the CLI's exact answer. The [mixed job](#mixed-harbor-job) checks
+matched the CLI's exact answer. The [discovery comparison](#supervised-discovery-comparison)
+found different Docker recommendations and a shared gap in timer previews.
+The [mixed job](#mixed-harbor-job) checks
 interrupted trials through a separate Harbor agent offline.
 
 ## Shared controls
@@ -537,3 +539,66 @@ after the turn. Compare the same discovery surface on each side. Both
 `codex debug prompt-input` probes listed 19 skills. App Server's
 `skills/list` separately returned 22 enabled entries. Recheck these
 observations when changing the CLI or plugin set.
+
+## Supervised discovery comparison
+
+Keep the direct CLI as the reference. Two supervised Harbor trials used
+the [single case](#supervised-single-case) setup with tooling 0.5.0 and
+mise 2026.12.18. We paired each answer with the [recorded CLI answer](#fresh-live-reference)
+for the same fixture, instructions and plugin snapshot. Each pair went
+to a separate [blind reviewer](tooling-evaluation.md#blind-review) in
+shuffled order before revealing runner names.
+
+| Case   | Runner     | Native feature found | Complete plan | Commands (nonzero) | Uncached input | Output |
+| ------ | ---------- | -------------------- | ------------- | -----------------: | -------------: | -----: |
+| Docker | Direct CLI | Yes                  | Yes           |              5 (0) |          7,016 |    599 |
+| Docker | Harbor     | No                   | No            |              2 (0) |          1,842 |    363 |
+| Timer  | Direct CLI | Yes                  | No            |              4 (2) |          6,062 |    537 |
+| Timer  | Harbor     | Yes                  | No            |              6 (2) |          4,736 |    693 |
+
+Apply the [utility criteria](tooling-pilot.md#evidence-and-limits)
+separately from discovery. Both Docker answers kept Ansible in charge
+of the source and keyring. The CLI identified `bootstrap.apt.sources`
+and `bootstrap.packages`, checked the source URL, and proposed checking
+candidate origin and previewing packages. The URL check counted as a
+source check, with no machine-level audit. Harbor questioned the mirror
+but omitted both capabilities, candidate verification and the preview.
+
+Both timer answers found `mise bootstrap linux systemd-units` and scheduled
+the user timer every five minutes without immediately starting the service.
+Neither required the preview to show the intended service, timer and
+changes. Treat an empty dry run when `systemctl` is unavailable as skipped.
+
+### Timing and controls
+
+| Case   | CLI process | Harbor turn | Harbor session | Harbor agent | Harbor trial |
+| ------ | ----------: | ----------: | -------------: | -----------: | -----------: |
+| Docker |      25.6 s |      18.3 s |         19.7 s |       42.8 s |       55.0 s |
+| Timer  |      20.5 s |      26.8 s |         28.2 s |       51.1 s |       63.3 s |
+
+The CLI interval covers `codex exec` after workspace preparation. Harbor
+intervals are nested. The session includes executor registration and
+thread setup and teardown. The agent also prepares and checks the worker.
+The full trial includes the Harbor environment, verifier and cleanup.
+The serial job took 118.5 s, with no retries or residual Docker resources.
+Both trials reused the private sign-in with fresh controllers and executors.
+Prompt probes listed 19 skills and the MCP inventory stayed empty.
+
+The timer worker first tried a brace expression to read two skill files.
+Bash expanded it in a focused check. BusyBox sh passed it literally.
+The worker recovered with a single path and a successful help lookup.
+This difference limits the comparison. It does not explain the Docker
+result. Match shells, available commands and timing boundaries before
+repeating both cases. One pair per case cannot establish runner speed,
+cost, reliability or a causal effect of reading a skill.
+
+### Reproduce the discovery plan
+
+Add `--discovery` to both `prepare` and `check` in the
+[control commands](#run-the-control). Use a trusted launcher that checks
+the exact `docker` and `timer` requests against the [fixtures](../scripts/tooling-p0.json).
+Keep each trial's `agent/answer.txt` private. The verifier checks the
+original file hashes. The checker requires both nonempty answers and
+two intact fixtures with no errors or retries. Expect exit 0 with
+`review_required`. A scripted control with two uninformative replies
+also reached that state. Only independent review assesses answer quality.
