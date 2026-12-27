@@ -1,0 +1,4 @@
+interface:
+  display_name: "mise bootstrap"
+  short_description: "Plan machine setup, repositories and services"
+  default_prompt: "Use $tooling:mise-bootstrap to compare a new workstation with existing host configuration before applying any changes."

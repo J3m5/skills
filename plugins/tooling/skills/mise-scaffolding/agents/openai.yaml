@@ -1,0 +1,4 @@
+interface:
+  display_name: "mise scaffolding"
+  short_description: "Create starter projects and share project checks"
+  default_prompt: "Use $tooling:mise-scaffolding to compare a starter copy with a parameterized task and verify local overrides."

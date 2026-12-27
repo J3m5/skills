@@ -2,25 +2,31 @@
 
 The `j3m5-skills` marketplace contains 12 independently installable plugins.
 [Codex](#install-in-codex) and [Claude Code](#install-in-claude-code) load
-the same 21 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
+the same 23 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
 remains a standalone skill.
 
 ## Plugins
 
-| Plugin                                                          | Skill names                                                                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [git](plugins/git/skills/git-core/SKILL.md)                     | `git:git-core`                                                                               |
-| [github](plugins/github/skills/gh/SKILL.md)                     | `github:gh`                                                                                  |
-| [gitlab](plugins/gitlab/README.md)                              | `gitlab:glab`, `gitlab:gitlab-ci`                                                            |
-| [docs](plugins/docs/skills/)                                    | `docs:doc-grounding`, `docs:documentation-policy`                                            |
-| [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                   |
-| [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                            |
-| [tooling](plugins/tooling/skills/)                              | `tooling:dev-environment`, `tooling:mise`, `tooling:hk`, `tooling:arbitre`                   |
-| [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                          |
-| [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                         |
-| [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                            |
-| [writing](plugins/writing/skills/write-and-publish/SKILL.md)    | `writing:write-and-publish`                                                                  |
-| [odoo](plugins/odoo/README.md)                                  | `odoo:odoo-guidelines`, `odoo:odoo-web-guidelines`, `odoo:odoo-review`, `odoo:odoo-security` |
+| Plugin                                                          | Skill names                                                                                                                      |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [git](plugins/git/skills/git-core/SKILL.md)                     | `git:git-core`                                                                                                                   |
+| [github](plugins/github/skills/gh/SKILL.md)                     | `github:gh`                                                                                                                      |
+| [gitlab](plugins/gitlab/README.md)                              | `gitlab:glab`, `gitlab:gitlab-ci`                                                                                                |
+| [docs](plugins/docs/skills/)                                    | `docs:doc-grounding`, `docs:documentation-policy`                                                                                |
+| [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                                                       |
+| [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                                                                |
+| [tooling](plugins/tooling/skills/)                              | `tooling:dev-environment`, `tooling:mise`, `tooling:mise-bootstrap`, `tooling:mise-scaffolding`, `tooling:hk`, `tooling:arbitre` |
+| [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                                                              |
+| [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                                                             |
+| [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                                                                |
+| [writing](plugins/writing/skills/write-and-publish/SKILL.md)    | `writing:write-and-publish`                                                                                                      |
+| [odoo](plugins/odoo/README.md)                                  | `odoo:odoo-guidelines`, `odoo:odoo-web-guidelines`, `odoo:odoo-review`, `odoo:odoo-security`                                     |
+
+For [machine setup and repositories](plugins/tooling/skills/mise-bootstrap/SKILL.md)
+or [project starters and shared checks](plugins/tooling/skills/mise-scaffolding/SKILL.md),
+start with the focused guide. The [mise map](plugins/tooling/skills/mise/SKILL.md)
+covers tasks, tools, environments and diagnostics. All three ship in
+the tooling plugin.
 
 ## Install in Codex
 

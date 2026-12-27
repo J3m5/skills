@@ -20,7 +20,14 @@ the minimum version.
 `mise skills ls --json` exposes name, source, version and path. A listed
 skill may be absent from the agent's available catalog. Respect that host's
 discovery policy. An installed file or a link alone does not demonstrate
-that the host loaded it.
+that the host loaded it. For example, on 2026.12.18 the list included
+the builtin mise guide alongside two project path sources. Project
+`mise skills sync` did not link the builtin into the project.
+
+Check the catalog in a fresh session. Some hosts show only names and
+paths. Compare a natural request with an explicit invocation. Record
+which guide was read and which native capability the answer used. A
+successful explicit invocation only proves that the guide can be loaded.
 
 ## Choose a source
 

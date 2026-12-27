@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -10,6 +11,12 @@ from urllib.request import urlopen
 
 TOOLS = ("mise", "hk", "usage", "pitchfork", "arbitre")
 BASE = Path(__file__).with_name("tooling-reviewed.json")
+
+
+def version(tag):
+    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2}", tag):
+        raise ValueError("Unexpected version")
+    return tag
 
 
 def fetch(path):
@@ -42,8 +49,7 @@ def snapshot(tool, tag=None):
         if release["draft"] or release["prerelease"]:
             raise ValueError("Expected stable release")
         tag = release["tag_name"]
-    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2}", tag):
-        raise ValueError("Unexpected version")
+    version(tag)
     root, stable = tree(tool, tag)
     _, main = tree(tool, "main")
     result = {
@@ -104,10 +110,119 @@ def compare(baseline):
     return code, results
 
 
-def main():
+def schema_keys(node, prefix=""):
+    """Keep shared definitions separate. Collapse alternatives and dynamic keys."""
+    if isinstance(node, list):
+        for variant in node:
+            yield from schema_keys(variant, prefix)
+    elif isinstance(node, dict):
+        for field, value in node.items():
+            if field in ("properties", "$defs"):
+                base = prefix if field == "properties" else prefix + "$defs."
+                for name, child in value.items():
+                    yield base + name
+                    yield from schema_keys(child, base + name + ".")
+            elif field == "patternProperties":
+                for child in value.values():
+                    yield from schema_keys(child, prefix + "*.")
+            elif field in ("additionalProperties", "items"):
+                yield from schema_keys(value, prefix + "*.")
+            elif field in ("oneOf", "anyOf", "allOf"):
+                yield from schema_keys(value, prefix)
+
+
+def mise_inventory(repo, tag):
+    ref = "refs/tags/" + version(tag)
+
+    def git(*args):
+        try:
+            return subprocess.check_output(
+                ["git", "--no-lazy-fetch", "-C", repo, *args], text=True
+            )
+        except subprocess.CalledProcessError as error:
+            raise ValueError(f"git {args[0]} failed for {tag}") from error
+
+    paths = git("ls-tree", "-rz", "--name-only", ref, "--", "docs").split("\0")
+    pages = {path for path in paths if path.endswith(".md")}
+    headings = git(
+        "grep",
+        "--no-heading",
+        "--no-break",
+        "--no-line-number",
+        "--no-column",
+        "--no-color",
+        "-zE",
+        r"^# `mise [^`]+`$",
+        ref,
+        "--",
+        "docs/cli/*.md",
+    )
+    commands = set()
+    command_pages = set()
+    for line in headings.splitlines():
+        path, heading = line.split("\0")
+        command_pages.add(path.removeprefix(ref + ":"))
+        commands.add(heading.removeprefix("# `").removesuffix("`"))
+    if not command_pages <= pages:
+        raise ValueError("Unexpected CLI page in mise inventory")
+    pages -= command_pages
+    schema = json.loads(git("cat-file", "blob", ref + ":schema/mise.json"))
+    if not commands or not pages or not schema["properties"] or not schema["$defs"]:
+        raise ValueError("Incomplete mise inventory")
+    sections = set(schema["properties"])
+    return {
+        "commands": commands,
+        "pages": pages,
+        "sections": sections,
+        "keys": set(schema_keys(schema)) - sections,
+    }
+
+
+def mise_diff(repo, old, new):
+    before = mise_inventory(repo, old)
+    after = mise_inventory(repo, new)
+    return {
+        "from": old,
+        "to": new,
+        "changelog": f"https://github.com/jdx/mise/blob/{new}/CHANGELOG.md",
+        "changes": {
+            group: {
+                "added": sorted(after[group] - before[group]),
+                "removed": sorted(before[group] - after[group]),
+            }
+            for group in before
+        },
+    }
+
+
+def main(args=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--mise-diff",
+        nargs=3,
+        metavar=("REPO", "FROM", "TO"),
+        help="compare documented commands, pages and schema keys at two local mise tags",
+    )
+    args = parser.parse_args(args)
+    if args.mise_diff:
+        try:
+            report = mise_diff(*args.mise_diff)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            print(f"Incomplete mise comparison: {error}", file=sys.stderr)
+            return 2
+        groups = report["changes"]
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print("mise", report["from"], "->", report["to"], report["changelog"])
+            for group, delta in groups.items():
+                for action, names in delta.items():
+                    if names:
+                        print(group, action)
+                        for name in names:
+                            print(" ", name)
+        return 3 if any(any(delta.values()) for delta in groups.values()) else 0
     try:
         baseline = json.loads(BASE.read_text())
     except (OSError, ValueError):

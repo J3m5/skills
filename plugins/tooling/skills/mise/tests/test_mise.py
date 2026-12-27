@@ -1,4 +1,4 @@
-"""Offline behavior checks for mise 2026.12.6 on POSIX."""
+"""Offline behavior checks for mise on POSIX."""
 
 import json
 import os
@@ -13,6 +13,13 @@ MISE = shutil.which("mise")
 
 @unittest.skipUnless(MISE and os.name == "posix", "requires mise and a POSIX shell")
 class MiseTests(unittest.TestCase):
+    def example(self, guide, language):
+        path = Path(__file__).resolve().parents[2] / guide / "SKILL.md"
+        _, start, rest = path.read_text().partition(f"```{language}\n")
+        example, end, _ = rest.partition("```")
+        self.assertTrue(start and end, f"Missing {language} example in {guide}")
+        return example
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -41,6 +48,50 @@ class MiseTests(unittest.TestCase):
         )
         self.assertEqual(process.returncode, 0, process.stderr)
         return process.stdout
+
+    def test_repository_preview_preserves_the_destination(self):
+        self.config.write_text(self.example("mise-bootstrap", "toml"))
+        target = self.project.parent / "src/demo"
+        plan = json.loads(self.mise("bootstrap", "plan", "--json", "--unprivileged"))
+        (repo,) = plan["resources"]
+        self.assertEqual(repo["id"], {"kind": "repo", "name": str(target)})
+        self.assertEqual(repo["action"], "create")
+        preview = self.mise("bootstrap", "repos", "apply", "--dry-run")
+        self.assertIn("--branch stable", preview)
+        self.assertFalse(target.exists())
+
+    def test_scaffold_help_and_destination(self):
+        task = self.project / "mise-tasks/scaffold/demo"
+        task.parent.mkdir(parents=True)
+        task.write_text(self.example("mise-scaffolding", "bash"))
+        task.chmod(0o700)
+        self.config.write_text("")
+        help_text = self.mise("run", "--raw", "scaffold:demo", "--help")
+        self.assertIn("destination", help_text)
+        result = self.mise("run", "--raw", "scaffold:demo", "team demo")
+        self.assertEqual(result.strip(), "team demo")
+        self.assertFalse((self.project / "team demo").exists())
+
+    def test_task_includes_replace_defaults_and_last_entry_wins(self):
+        local = self.project / "mise-tasks/check"
+        local.parent.mkdir()
+        local.write_text("#!/bin/sh\necho local\n")
+        local.chmod(0o700)
+        (self.project / "shared.toml").write_text('check = "echo shared"\n')
+        for includes, expected in [
+            ([], "local"),
+            (["shared.toml"], "shared"),
+            (["shared.toml", "mise-tasks"], "local"),
+            (["mise-tasks", "shared.toml"], "shared"),
+        ]:
+            with self.subTest(includes=includes):
+                config = (
+                    f"[task_config]\nincludes = {json.dumps(includes)}\n"
+                    if includes
+                    else ""
+                )
+                self.config.write_text(config)
+                self.assertEqual(self.mise("run", "--raw", "check").strip(), expected)
 
     def test_local_override_wins_and_inherits_shared_values(self):
         self.config.write_text('[env]\nSHARED = "common"\nMODE = "default"\n')
@@ -140,8 +191,16 @@ run = "cp generated final && echo consume >> trace"
             + '[skills.demo]\nsource = "path:owned/demo"\n[skills.local]\nsource = "path:owned/local"\n'
         )
         listed = json.loads(self.mise("skills", "ls", "--json"))
-        self.assertCountEqual([s["name"] for s in listed], ["local", "demo"])
+        self.assertCountEqual(
+            [(s["name"], s["tool"]) for s in listed],
+            [
+                ("local", "path:owned/local"),
+                ("demo", "path:owned/demo"),
+                ("mise", "mise"),
+            ],
+        )
         self.mise("skills", "sync")
+        self.assertFalse(os.path.lexists(target / "mise"))
         link = target / "demo"
         self.assertTrue(link.is_symlink())
         self.assertTrue(link.samefile(self.project / "owned/demo"))

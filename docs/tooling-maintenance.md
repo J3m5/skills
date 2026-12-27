@@ -17,7 +17,15 @@ review, never permission to install or execute upstream content.
 | CLI contracts                                   | Official usage                                                                | Keep integration notes under tooling:mise for File Tasks, help, validated input and structured results                                 |
 | Local Actions                                   | [tooling:arbitre](../plugins/tooling/skills/arbitre/SKILL.md)                 | Cover event selection, runner boundaries, side effects, skipped jobs and reuse of a successful revision                                |
 
-The two existing names can coexist with upstream skills in a namespaced host.
+Use the [mise capability map](../plugins/tooling/skills/mise/SKILL.md) for
+existing projects. The [machine guide](../plugins/tooling/skills/mise-bootstrap/SKILL.md)
+and [scaffolding guide](../plugins/tooling/skills/mise-scaffolding/SKILL.md)
+give distinct requests a visible name even in clients showing only paths
+and identifiers. Keep detailed references with one owner. A new entry
+needs an independently recognizable user request and a contrasting case
+where it should stay closed. A new option alone belongs in a reference.
+
+The existing names can coexist with upstream skills in a namespaced host.
 Verify other hosts before changing names. Extract a Pitchfork or Usage integration
 skill only when independent workflows need their own trigger and tests. The
 coordinator should route requests and preserve project conventions. It should
@@ -32,7 +40,9 @@ mise, hk, usage, pitchfork and arbitre. It compares them with the
 [reviewed inventory](../scripts/tooling-reviewed.json). A normal run makes
 15 public GET requests. It uses no credentials, downloads no executable code
 and never advances the baseline. Keep the network check out of hooks and CI.
-Run the offline tests as part of the ordinary repository check.
+The ordinary repository check includes the offline tests. On POSIX these
+also exercise the bootstrap and scaffolding examples in disposable homes
+with the active mise binary. The examples were checked on 2026.12.18.
 
 ```sh
 mise run --raw tooling:test
@@ -95,6 +105,30 @@ and inspect `journalctl --user -u tooling-review.service`. Disable with
 `systemctl --user disable --now tooling-review.timer`. A timer does not require
 GitHub Actions minutes.
 
+## Compare two mise releases offline
+
+After a release signal, use an existing local clone with both tags and
+Git supporting `--no-lazy-fetch`. Run from this repository.
+
+```sh
+python3 -B scripts/tooling_upstream.py --mise-diff ../mise v2026.12.10 v2026.12.18
+```
+
+Add `--json` for machine output. The same 0, 3 and 2 exit codes apply to
+the selected pair only. No fetch, checkout or baseline update is required.
+Compare command headings from `docs/cli`, other Markdown paths and
+`schema/mise.json` sections and keys. Shared definitions appear under
+`$defs`, with `*` for array items and variable keys. Alternative shapes
+are combined. This inventory does not resolve references or detect
+changed defaults, removed flags, renamed aliases or behavioral changes.
+Read the linked changelog and relevant page diffs even for a zero result.
+
+For each relevant change, locate the user need in the capability map.
+Compare the existing route with the new option in a disposable project.
+Update the owning guide and a discovery scenario for an uncovered need.
+Keep version-specific claims tied to the tested binary. Record a verified
+reason to defer if the behavior cannot replace the existing solution.
+
 ## Triage and acceptance
 
 1. Investigate a changed tree at the same tag or a removed skill first.
@@ -147,9 +181,15 @@ a guide alone is insufficient evidence of an error.
 ## Independent behavior probes
 
 Use fresh agents with separate fixtures and no prior conclusions. Give each
-one the user request, the relevant checkout and either one explicit skill or
-a catalog of names and descriptions. Record which references it loaded.
+one the user request, the relevant checkout and the catalog as presented by
+the host. Record the first guide opened, references read and decision made.
 Use a fresh agent for a repeat. Inspect diffs and rerun checks independently.
+
+The Codex 0.180.0 installation probe exposed names and paths without the
+skill descriptions in an isolated profile. Recheck after a client upgrade.
+The local model stub in `plugin-test` verifies visibility and explicit
+invocation. To evaluate implicit selection, replay the natural prompts with
+independent agents. Repeat a miss with the guide explicitly supplied.
 
 | Request                                                | Acceptance evidence for the evaluator                                                                                               |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -169,7 +209,7 @@ quality or context advantage.
 
 For a greenfield test, start each agent from the same tiny Node project with
 one passing test. Ask for documented setup, a pre-commit hook, a shared check
-and a workflow covering pushes and pull requests. Present descriptions only.
+and a workflow covering pushes and pull requests. Keep the catalog format fixed.
 Repeat with fresh agents and reverse the launch order. Include focused
 requests as negative controls. Check the selected guides separately from
 the quality of the resulting project.

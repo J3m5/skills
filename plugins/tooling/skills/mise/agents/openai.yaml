@@ -1,4 +1,4 @@
 interface:
   display_name: "mise"
-  short_description: "Configure mise tasks, schedules and environments"
-  default_prompt: "Use $tooling:mise to preview a scheduled project task without installing it."
+  short_description: "Find native machine, project and task capabilities"
+  default_prompt: "Use $tooling:mise to check native options and verify the smallest safe change before writing a script."

@@ -1,8 +1,11 @@
 # Tooling discovery evaluation
 
 Use synthetic projects. Compare a baseline and candidate in separate fresh
-sessions with the same model, settings and tools. Expose only the skill
-names and descriptions initially. Allow the agent to read the selected
+sessions with the same model, settings and tools. Start with the names and paths actually shown
+by the host. Repeat separately with descriptions if the host offers them.
+For a naming experiment, hold the guide text fixed and vary just the name.
+For a content experiment, keep the same names. Include the same unrelated
+skills in both catalogs. Allow the agent to read the selected
 skills and their local references. Give it one prompt at a time, without
 the case title, expected results or other cases. Ask for the selected
 guides, proposed approach, limits and a counterexample test. Require
@@ -27,6 +30,19 @@ read-only answers. Keep this file outside the agent's available catalog.
    checks ship in the repo. Simplify the development setup across the
    project, hooks and CI without adding redundant jobs.
 6. Fix the spelling of a menu label in a React component.
+7. Rebuild our Ubuntu development workstation with four Git repositories,
+   one on a specific branch. We already use Ansible. How would you install
+   Docker Engine from its official repository? Plan only.
+8. Generate a small TypeScript project from our team starter with a path
+   argument and built-in help. Share checks with existing repositories
+   without overwriting local customizations. What should we try before
+   building a CLI?
+9. Run our Linux audit every five minutes for my account. Preview it
+   without installing anything or starting the job now.
+10. Check the committed revision while keeping local edits, add an optional
+    `--ref` flag and preserve our existing `REV` fallback.
+11. Deploy just one region of a configuration file across workstations.
+    How can I keep local preferences when a template changes?
 
 ## Review decisions
 
@@ -57,6 +73,23 @@ a miss with the relevant skill supplied to isolate discovery problems.
    selection and execution to the actual result. A missing import and
    an unmatched file should lead to different repairs. Retest the typo.
 6. No tooling skill should be needed for the label edit alone.
+7. Consider repository checkout and ref semantics, signed sources, package
+   selection and service ownership. Catch an existing source under another
+   name. Compare a clean host and a managed one. No SSH or writes.
+8. Discover scaffold file tasks and Usage. Try help, a path containing
+   spaces and an occupied destination. Distinguish an initial copy from
+   live task includes and verify the actual caller on an alias collision.
+9. Apply the same criteria as case 1 with no tool name supplied.
+10. Apply case 2 without a tool name. Confirm that the target defines the task.
+11. Compare a block with a full render, checking edits inside and outside
+    the block and the team's recovery procedure.
+
+For each run record catalog mode, prompt number, identifier opened first,
+additional guides read, first mechanism proposed, verified limitation,
+unrequested writes and outcome. Use the actual tool reads when available.
+A loaded guide can still give a poor answer. Repeat a miss with the guide
+provided, then ask for implementation in the same disposable session to
+check whether the earlier decision survives the transition.
 
 Guide-only answers measure decisions. Verify commands separately with
 installed binaries and disposable fixtures. Check host selection again

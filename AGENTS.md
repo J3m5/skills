@@ -91,6 +91,11 @@ Validate changes by:
 - verifying referenced commands still match the documented toolchain
 - running a minimal skill workflow when changing templates or command examples
 - for tooling discovery changes, compare the [tooling scenarios](scripts/tooling-scenarios.md) in independent sessions
+- before adding provisioning, scaffolding or orchestration code, check
+  the [mise capability map](plugins/tooling/skills/mise/SKILL.md), existing
+  owners and versioned docs. Carry the decision from research into the
+  implementation. Demonstrate the remaining gap on a disposable fixture
+  when feasible. Keep unrelated work out of this review.
 - for Odoo changes, replay the [Odoo scenarios](scripts/odoo-scenarios.md) and
   use `mise run --raw odoo:compare` to check upstream drift before changing pins
 - running the affected skill's tests and an installed skill validator when available

@@ -1,6 +1,6 @@
 ---
 name: dev-environment
-description: Set up a development environment for people and agents or simplify onboarding across tasks, hooks, services and local CI. Trace missing or duplicate checks between layers. Route single-tool changes directly to the specialist.
+description: Rebuild a development machine, create a starter or simplify onboarding across tools, shared tasks, hooks, services and local CI. Trace missing or duplicate checks between layers. Route single-tool changes directly to the specialist.
 ---
 
 # Development environment
@@ -13,9 +13,19 @@ and avoid implicit installs.
 Before adding a wrapper, check what the selected tools can already do.
 Consult only the relevant installed guide, nested help or schema. Try the
 smallest native path in a disposable project and identify the remaining
-gap. Give each check one owner and reuse it where the inputs agree.
+gap. Carry this decision into implementation.
+For each resource, keep the current owner, candidate and verified gap in
+the working plan. Recheck that choice before adding another implementation.
+Give each check one owner and reuse it where the inputs agree.
 
-- For scheduling, task parameters and checks at a revision, consult mise.
+- Before writing a provisioning role, checkout loop or installer, check
+  [mise bootstrap](../mise-bootstrap/SKILL.md) for repositories,
+  machine profiles, package sources and services. Compare the existing
+  owner with a reviewed plan. Keep an existing manager on overlap.
+- For a project template or shared checks, compare [native recipes](../mise-scaffolding/SKILL.md),
+  task imports and targeted edits before creating a generator.
+- For scheduling, parameters, locks, diagnostics and revision checks,
+  start with the [mise capability map](../mise/SKILL.md).
 - For staged checks or multiple outgoing refs, consult hk.
 - For workflow lint, action updates or local job execution, consult Arbitre.
 - For overlapping checks or cache reuse consult [validation](references/validation.md).

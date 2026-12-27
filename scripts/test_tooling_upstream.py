@@ -1,10 +1,136 @@
 """Offline behavior checks for the tooling monitor."""
 
+import io
 import json
+import os
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import tooling_upstream as monitor
+
+
+class MiseDiffTests(unittest.TestCase):
+    def inventory(self, tag, command, section):
+        return [
+            f"docs/cli/{command}.md\0docs/cli/index.md\0docs/{section}.md\0docs/app.js\0",
+            f"refs/tags/{tag}:docs/cli/{command}.md\0# `mise {command} ls`\n",
+            json.dumps(
+                {
+                    "properties": {
+                        section: {"additionalProperties": {"properties": {"url": {}}}}
+                    },
+                    "$defs": {"task": {"anyOf": [{"properties": {command: {}}}]}},
+                }
+            ),
+        ]
+
+    def test_local_review(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        repo = Path(tmp.name)
+
+        def git(*args):
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.org",
+                    *args,
+                ],
+                cwd=repo,
+                env={
+                    "PATH": os.environ["PATH"],
+                    "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_CONFIG_GLOBAL": os.devnull,
+                },
+                check=True,
+                capture_output=True,
+            )
+
+        git("init", "--template=")
+        page = repo / "docs/cli/nested/action.md"
+        page.parent.mkdir(parents=True)
+        schema = repo / "schema/mise.json"
+        schema.parent.mkdir()
+        for tag, command, section in [
+            ("v1.0.0", "previous", "before"),
+            ("v1.0.1", "current", "after"),
+        ]:
+            page.write_text(f"# `mise {command} ls`\n")
+            guide = repo / f"docs/{section}.md"
+            guide.write_text("Guide")
+            schema.write_text(self.inventory(tag, command, section)[2])
+            git("add", ".")
+            git("commit", "-qm", tag)
+            git("tag", tag)
+            guide.unlink()
+        schema.write_text("uncommitted")
+        with (
+            patch.object(monitor, "fetch") as api,
+            patch("sys.stdout", new_callable=io.StringIO) as output,
+        ):
+            code = monitor.main(
+                ["--json", "--mise-diff", str(repo), "v1.0.0", "v1.0.1"]
+            )
+        self.assertEqual(code, 3)
+        api.assert_not_called()
+        self.assertEqual(schema.read_text(), "uncommitted")
+        report = json.loads(output.getvalue())
+        self.assertTrue(report["changelog"].endswith("/v1.0.1/CHANGELOG.md"))
+        self.assertEqual(
+            report["changes"],
+            {
+                "commands": {
+                    "added": ["mise current ls"],
+                    "removed": ["mise previous ls"],
+                },
+                "pages": {"added": ["docs/after.md"], "removed": ["docs/before.md"]},
+                "sections": {"added": ["after"], "removed": ["before"]},
+                "keys": {
+                    "added": ["$defs.task.current", "after.*.url"],
+                    "removed": ["$defs.task.previous", "before.*.url"],
+                },
+            },
+        )
+
+    def test_unchanged(self):
+        old = self.inventory("v1.0.0", "task", "tasks")
+        with (
+            patch.object(subprocess, "check_output", side_effect=old * 2),
+            patch("sys.stdout"),
+        ):
+            self.assertEqual(
+                monitor.main(["--mise-diff", "repo", "v1.0.0", "v1.0.0"]), 0
+            )
+
+    def test_missing_tag_or_schema_is_not_removal(self):
+        old = self.inventory("v1.0.0", "task", "tasks")
+        for incomplete in (
+            [subprocess.CalledProcessError(128, "git")],
+            [*old[:2], "{}"],
+        ):
+            with (
+                patch.object(subprocess, "check_output", side_effect=old + incomplete),
+                patch("sys.stderr"),
+                patch("sys.stdout") as output,
+            ):
+                self.assertEqual(
+                    monitor.main(["--mise-diff", "repo", "v1.0.0", "v1.0.0"]), 2
+                )
+                output.write.assert_not_called()
+
+    def test_only_version_tags(self):
+        with (
+            patch.object(subprocess, "check_output") as git,
+            self.assertRaises(ValueError),
+        ):
+            monitor.mise_inventory("repo", "main")
+        git.assert_not_called()
 
 
 class WatchTests(unittest.TestCase):

@@ -1,5 +1,15 @@
 # Tool identity and installation
 
+## Find a tool by purpose
+
+Use `mise search` for names and `mise registry --hide-aliased --json`
+for shorthand and backend inventory. A search for a language can miss
+a tool named after its implementation. Check `mise tool NAME` and the
+upstream documentation for supported inputs, purpose, maintenance and
+implementation language. Keep unknown fields explicit. Registry security
+features can be merged across backends. Verify the selected artifact
+before relying on a check. Task tags describe tasks, not registry tools.
+
 ## Identify the selected distribution
 
 `mise registry <tool>` identifies a shorthand's backends. Compare the configured

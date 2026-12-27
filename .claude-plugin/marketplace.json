@@ -50,8 +50,8 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.4.3",
-      "description": "Design and audit development environments for people and agents across mise tasks, hk hooks and local GitHub Actions with Arbitre.",
+      "version": "0.5.0",
+      "description": "Prepare workstations, scaffold projects and verify development environments with mise, hk hooks and local GitHub Actions via Arbitre.",
       "strict": false
     },
     {

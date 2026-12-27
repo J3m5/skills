@@ -1,5 +1,14 @@
 # Marketplace release notes
 
+## 2026-12-27
+
+### Tooling 0.5.0
+
+Find machine setup with `tooling:mise-bootstrap` and reusable project
+starters with `tooling:mise-scaffolding`. Keep using `tooling:mise` for
+native task, tool and environment decisions. Check ownership before
+adopting an existing resource and compare upstream capabilities locally.
+
 ## 2026-12-23
 
 ### Tooling 0.4.3

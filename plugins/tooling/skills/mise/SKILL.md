@@ -1,6 +1,6 @@
 ---
 name: mise
-description: Configure or diagnose mise tasks, tools and environments. Schedule periodic Linux user jobs, check a Git revision with local edits, expose task flags, or resolve shell, hook, cache, Pitchfork and agent skill discovery issues.
+description: Find native mise options before scripting tasks, dotfiles or tool installation. Diagnose dependencies, trust, scheduled checks, shared environments and agent integration. Route machine setup and project generation to the focused guides.
 metadata:
   required_tools:
     - mise
@@ -8,37 +8,47 @@ metadata:
 
 # mise integration
 
-Before scripting, trace the active task through imported configs, shared
-scripts and project wrappers. Check the project's mise version, its official
-skill or bundled docs when available, nested help and the config schema. Top-level
-help alone can miss declarative features.
+Before choosing a wrapper, generator or provisioning role, find the row
+for the user's goal. Inspect the active configuration, imports, existing
+tasks and their actual caller. Keep the current owner until a replacement
+has been verified. Revisit this choice when moving from research to code.
 
-- Schedule a recurring Linux job with [systemd timers](references/systemd.md).
-  For a running service see [daemons](references/daemons.md).
-- Check committed files while keeping local edits with
-  [mise run --at](references/tasks.md#check-a-git-revision).
-- Turn an environment-only parameter into a documented flag with
-  [embedded Usage](references/usage.md).
+Check the target's `mise --version`, its bundled manual or the matching
+release, nested help and the relevant [schema](https://mise.jdx.dev/schema/mise.json)
+section. The online schema can be newer. Top-level help misses declarative
+features. For a consequential choice, try the native route in a disposable
+fixture and test a contrasting case. State the specific gap that remains
+before adding custom code. If a probe is unavailable, say what is unverified.
 
-A tool being installed, selected by mise, and reached by the caller are
-separate facts. Compare `mise config ls`, `mise which <executable>` and the
-caller's actual executable in the affected directory. A working shell can
-hide an IDE, Git hook or agent using another environment.
+## Find the native route
 
-Match changes to the owning config and the project's pinned versions. The
-integration baseline is mise 2026.12.10. Check `mise --help` before using
-commands from a newer guide. For example, 2026.12.12 lists `status`, while
-2026.12.10 can interpret that name as a project task.
+- Prepare a workstation or fleet with [bootstrap](../mise-bootstrap/SKILL.md).
+  Check machine modules, remote inventory, Git clones and settings, SSH,
+  APT sources, packages, Docker Engine, services and Compose separately.
+- Deploy files, render Tera or preserve local edits with
+  [dotfiles and managed blocks](references/dotfiles.md).
+- [Start a project or share checks](../mise-scaffolding/SKILL.md). Try a scaffold
+  task with Usage, config includes, remote task catalogs or task templates.
+- [Find a tool](references/toolchains.md) with search and the registry.
+  Compare backends, `[tools]`, package manager `[deps]` and
+  [native locks](references/lockfiles.md).
+- Resolve [configuration](references/configuration.md), profiles, saved
+  variables, [environment](references/environments.md) and
+  [trust](references/trust.md). Check `mise config ls`, `mise which` and
+  the executable actually reached by the shell, hook or agent.
+- Discover [tasks](references/tasks.md), tags and aliases. Expose parameters
+  with [Usage](references/usage.md). For committed files with local edits,
+  check [mise run --at](references/tasks.md#check-a-git-revision).
+- Distinguish skipped, restored and executed checks using
+  [task reports](references/task-results.md) and [cache inputs](references/caching.md).
+- Schedule recurring jobs with [systemd timers](references/systemd.md).
+  For live processes inspect [daemons](references/daemons.md) and
+  [Pitchfork](references/pitchfork.md).
+- Diagnose setup with [status, doctor and skills](references/agent-integration.md).
+  Verify which guide the agent actually sees and which version supplied it.
 
-For read-only probes, inspect manifests before invoking package scripts.
-Even `pnpm exec` can install missing dependencies offline. Use the resolved
-runtime directly. For workspace changes check [installation inputs](references/caching.md).
-
-- [Configuration](references/configuration.md), [environments](references/environments.md)
-  and [trust](references/trust.md) for scope, overrides and side effects.
-- [Toolchains](references/toolchains.md) and [lockfiles](references/lockfiles.md)
-  for installation, upgrades and reproducibility.
-- [Tasks](references/tasks.md), [results](references/task-results.md)
-  and [caching](references/caching.md) for selection and execution evidence.
-- [Pitchfork integration](references/pitchfork.md) for restart decisions, service isolation and recovery.
-- [Agents](references/agent-integration.md) for skills, non-interactive shells and MCP.
+Inspect inputs before execution. Even a plan can render executable templates,
+a remote preview can upload files and a package command can install tools.
+Even `pnpm exec` can install missing dependencies offline. Use static
+evidence for read-only audits. For authorized probes, check the resolved
+runtime directly.
