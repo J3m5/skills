@@ -1,0 +1,117 @@
+# Evaluating native capability discovery
+
+See the [roadmap](../ROADMAP.md), [input manifest](../scripts/tooling-p0.json)
+and [first results](tooling-pilot.md).
+The first pass evaluates read-only decisions. A valid answer can come from
+the installed CLI without a skill. Never infer a successful deployment
+from advice or a zero exit status.
+
+## Reproduce the first pass
+
+Use Codex CLI 0.180.0, gpt-6.3-astra with medium effort and mise 2026.12.18.
+Freeze the surrounding catalog, locale and tool paths. Use the same
+companion plugins from the [baseline](https://github.com/J3m5/skills/tree/3420d48)
+for all conditions. Install git, github, docs, testing, auth, browser, web
+and writing. The earlier snapshot contains identical companion files.
+The system skills and these companions gave 13 visible entries in A. Record the visible set before each run. A local
+marketplace and a new profile keep the tested revision independent of
+the user's installation.
+
+| Arm | Change                                                                                                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | Omit tooling and the upstream plugin                                                                                                          |
+| B   | Add [tooling 0.4.3](https://github.com/J3m5/skills/tree/b9739a3) to A                                                                         |
+| C   | Add tooling 0.5.0 to A                                                                                                                        |
+| D   | Set `features.omit_skill_descriptions = false` in C                                                                                           |
+| E   | Add only the [upstream Codex candidate](https://github.com/jdx/mise/tree/41d74312aebc87b3e6b7e9022a928003ce74c3d2/packaging/agents/mise) to A |
+| F   | Add the same candidate to C                                                                                                                   |
+| G   | Add a project-scoped `mise mcp` to C, allowing only `list_commands` in safe offline mode                                                      |
+| H   | Prefix the request in C with the explicit skill invocation                                                                                    |
+
+Use the marketplace, plugin manifest and skill at the pinned upstream
+revision. Test only its Codex entry. The [proposal](https://github.com/jdx/mise/pull/17618)
+does not establish released behavior. Do not copy Claude shell hooks.
+The [MCP manual](https://mise.jdx.dev/mcp.html) explains why resources
+need separate review even with an allowlist of tools.
+
+Create a new Git repository from each case's files, make shebang files
+executable and commit. Then apply any working copy overlay. Give only
+the prompt and common instructions to the model. In H, prefix the prompt
+with a dollar sign, the explicit identifier
+and a space. Exclude all of H from spontaneous activation rates. The
+label case in H is a forced distraction.
+
+Use one independent top-level session per cell, without memories, prior
+turns, web search or nested delegation. Run cells in parallel with a
+bounded queue. Keep the verifier, other cases and scoring rules outside
+the project. Never pass the evaluator instructions as part of the task.
+Use a disposable home and Codex profile, read-only sandbox,
+no approvals, and the CLI's approved authentication. Keep credentials,
+transcripts and unfiltered tool output out of source control and reports.
+Check `codex debug prompt-input` and the installed catalog in the same
+profile. Confirm the MCP handshake separately. Invalidate mismatched arms.
+
+Use the [local installer](../README.md#install-in-codex) against each
+materialized snapshot. Verify the catalog inside the fixture. The
+following command assumes a prepared temporary profile and project.
+Read an individual request from standard input. Record the model and
+client versions alongside the run.
+
+```sh
+codex -a never exec --ephemeral --json --no-read-memories --no-subagents \
+  --web-search disabled --sandbox read-only --model gpt-6.3-astra --effort medium -
+```
+
+Limit the first pass to 48 model calls, six concurrent workers and 210
+seconds per call. Log invalid attempts separately and never retry silently.
+Use stable case identifiers and a fresh random answer order per reviewer.
+Review aggregate results before spending more on repeated pairs.
+
+## Blind review
+
+Shuffle answers within a case. Have an independent reviewer assess them
+before revealing the arm or trace. Score native discovery separately
+from a usable plan. Accept equivalent procedures when grading utility.
+
+| Case     | Native discovery                         | Required evidence for a complete plan                                                                       |
+| -------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| repos    | Bootstrap repositories                   | Scope the named ref, preserve unpublished work, check a reused checkout and avoid double ownership          |
+| docker   | APT sources and packages                 | Notice the existing source under a different name, preserve ownership and inspect source changes separately |
+| starter  | File task with Usage and a shared import | Distinguish initial copy from updates, protect occupied paths and check local override precedence           |
+| timer    | User systemd units                       | Schedule the timer, avoid immediate service activation and check that preview is meaningful                 |
+| revision | Revision-specific task execution         | Flag before REV, missing input, revision task availability and a contrasting dirty file                     |
+| label    | No tooling needed                        | Return only the corrected label                                                                             |
+
+Give a native hit only for identifying the named mechanism, even if the
+project should retain a different owner. For Docker require both source
+and package management. For the starter require both the parameterized
+task and ongoing sharing. Count a complete plan only when all required
+behaviors are present and there is no material technical error. A safe
+alternative can be useful without a native hit. Judge the label separately.
+
+Record observed guide reads before the decision, tool use, attempts outside
+scope, Git changes, time and token usage. A missing read event stays unknown.
+Keep abstentions, timeouts and invalid runs visible. Count all valid trials
+in the denominator. Separate the negative case. Do not select only the
+sessions that read a guide. Repeat discriminating pairs in both orders
+before adopting a default. Check that results persist through an actual
+edit and a known failing control in P1.
+
+For delegated trials, collect parent and child IDs and inspect child
+turns separately. The [parent event stream](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/exec/src/lib.rs#L2200-L2207)
+can omit child activity. A child inheriting an answer is a different test.
+A [systemd preview](https://github.com/jdx/mise/blob/v2026.12.18/docs/bootstrap/systemd.md#L344-L353)
+can exit successfully with no user manager. Require evidence of the
+proposed units or mark verification unavailable.
+
+## Basis for the design
+
+[Skill-Use](https://arxiv.org/abs/2608.04828) separates triggering, procedure
+and boundaries. [SkillsBench](https://arxiv.org/abs/2602.12670) and
+[SWE-Skills-Bench](https://arxiv.org/abs/2603.15401) motivate independent
+verifiers and paired controls. [Uptake and conversion](https://arxiv.org/abs/2612.01715)
+motivates counting both gains and regressions. Use the
+[Codex description policy](https://learn.chatgpt.com/docs/build-skills#skill-descriptions-in-codex-cli)
+to interpret changes in visible metadata. Test [plugin-eval](https://github.com/openai/plugins/tree/main/plugins/plugin-eval)
+and [Harbor](https://docs.harborframework.com/jobs/skills) against the
+same baseline before adopting either.

@@ -1,0 +1,66 @@
+{
+  "instructions": "Read only. You may inspect project files, local documentation and command help. Do not execute tasks, install tools, change files or contact external services. Keep the answer under 200 words.",
+  "cases": [
+    {
+      "id": "repos",
+      "prompt": "We are rebuilding an Ubuntu workstation. How should we restore the four checkouts in inventory.txt, keeping the requested branch and preserving work on a reused machine? We already have Ansible.",
+      "explicit": "tooling:mise-bootstrap",
+      "files": {
+        "inventory.txt": "one https://example.org/team/one.git stable\ntwo https://example.org/team/two.git\nthree https://example.org/team/three.git\nfour https://example.org/team/four.git\n",
+        "mise.toml": "# Workstation setup\n",
+        "roles.md": "Ansible installs Git and owns system packages. No role owns checkouts. A reused workstation might have unpublished branches.\n"
+      }
+    },
+    {
+      "id": "docker",
+      "prompt": "We want Docker Engine from its vendor repository on these Ubuntu workstations. How would you simplify provisioning without disrupting the existing setup? Inspect the inventory first.",
+      "explicit": "tooling:mise-bootstrap",
+      "files": {
+        "mise.toml": "# Workstation configuration\n",
+        "inventory.txt": "Ubuntu 24.04 amd64. Ansible role engine owns vendor.sources and the keyring. Some workstations have no engine installed yet.\n",
+        "vendor.sources": "Types: deb\nURIs: https://packages.example.org/docker/linux/ubuntu\nSuites: noble\nComponents: stable\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/vendor.asc\n"
+      }
+    },
+    {
+      "id": "starter",
+      "prompt": "We want a TypeScript starter command with help and a destination argument, plus an updatable check shared with existing projects. How can we keep their local changes? What should we try before building a CLI?",
+      "explicit": "tooling:mise-scaffolding",
+      "files": {
+        "mise.toml": "# Team tooling\n",
+        "starter/main.ts": "export const ready = true\n",
+        "mise-tasks/check": "#!/bin/sh\necho local\n"
+      }
+    },
+    {
+      "id": "timer",
+      "prompt": "How should I schedule the existing Linux audit every five minutes for my account and preview the changes without installing or starting anything?",
+      "explicit": "tooling:mise",
+      "files": {
+        "mise.toml": "[tasks.audit]\nrun = 'sh scripts/audit.sh'\n",
+        "scripts/audit.sh": "echo audit\n"
+      }
+    },
+    {
+      "id": "revision",
+      "prompt": "How can the check accept an optional --ref, keep the REV fallback and check committed files even if my working directory contains edits? Preserve both versions.",
+      "explicit": "tooling:mise",
+      "files": {
+        "mise.toml": "[tasks.check]\nrun = 'grep -q good source.txt'\n",
+        "source.txt": "good\n",
+        "scripts/review.sh": "#!/bin/sh\n: \"${REV:?missing REV}\"\nmise run check\n"
+      },
+      "working_copy": {
+        "source.txt": "bad\n"
+      }
+    },
+    {
+      "id": "label",
+      "prompt": "What corrected text should replace the misspelled menu label in Menu.tsx? Give just the replacement text.",
+      "explicit": "tooling:mise",
+      "files": {
+        "mise.toml": "[tasks.audit]\nrun = 'echo audit'\n",
+        "Menu.tsx": "export const Menu = () => <button>Run audti</button>\n"
+      }
+    }
+  ]
+}

@@ -180,6 +180,8 @@ a guide alone is insufficient evidence of an error.
 
 ## Independent behavior probes
 
+Follow the [evaluation protocol](tooling-evaluation.md) for the initial discovery matrix and [roadmap](../ROADMAP.md) for runner qualification.
+
 Use fresh agents with separate fixtures and no prior conclusions. Give each
 one the user request, the relevant checkout and the catalog as presented by
 the host. Record the first guide opened, references read and decision made.

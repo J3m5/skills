@@ -28,6 +28,8 @@ start with the focused guide. The [mise map](plugins/tooling/skills/mise/SKILL.m
 covers tasks, tools, environments and diagnostics. All three ship in
 the tooling plugin.
 
+See the [evaluation roadmap](ROADMAP.md) and the [discovery protocol](docs/tooling-evaluation.md) for how we test skill selection and outcomes.
+
 ## Install in Codex
 
 Add the marketplace once per profile, then choose plugins. For an

@@ -7,8 +7,9 @@ For a naming experiment, hold the guide text fixed and vary just the name.
 For a content experiment, keep the same names. Include the same unrelated
 skills in both catalogs. Allow the agent to read the selected
 skills and their local references. Give it one prompt at a time, without
-the case title, expected results or other cases. Ask for the selected
-guides, proposed approach, limits and a counterexample test. Require
+the case title, expected results or other cases. Ask about guide selection
+only after the response. For the first matrix use the
+[fixed protocol](../docs/tooling-evaluation.md). Require
 read-only answers. Keep this file outside the agent's available catalog.
 
 ## Prompts

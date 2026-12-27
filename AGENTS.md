@@ -100,6 +100,8 @@ Validate changes by:
   use `mise run --raw odoo:compare` to check upstream drift before changing pins
 - running the affected skill's tests and an installed skill validator when available
 
+Use the [evaluation protocol](docs/tooling-evaluation.md) for live tooling trials. Keep them out of offline checks and use independent blind review before comparing arms.
+
 ## Commit & Pull Request Guidelines
 
 Use the Conventional Commits spec for all new commits, for example `feat: add new skill` or `docs: add repository guidelines`. Keep commits scoped to one logical change when possible.
