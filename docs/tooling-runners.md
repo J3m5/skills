@@ -431,16 +431,58 @@ python3 -B scripts/tooling_harbor.py check "$lab/jobs/mixed"
 
 Check Docker resources by worker label and Compose project after exit.
 Keep job files private. The [control checker](../scripts/tooling_harbor.py)
-expects two distinct attempts without retries. Exit 2 means the expected
-incomplete batch, with one verified answer and one ungraded interruption.
-Exit 1 rejects inconsistent or missing evidence. The checker only validates
-this negative control. Run `mise run --raw tooling:test` to exercise the
-plan and accounting without Harbor or Docker.
+expects two distinct attempts by default, without retries. Exit 2 means
+the expected incomplete batch, with one verified answer and one
+ungraded interruption.
+Exit 1 rejects inconsistent or missing evidence. The checker validates
+the selected control plan. Run `mise run --raw tooling:test` to exercise
+the plan and accounting without Harbor or Docker.
 
 Harbor recorded both trials as finished and one as errored. Its process
 exited 0 and its mean was 1.0 over the sole graded answer. The native
 `override_error_policy` kept the interruption out of grading and retries.
 Use the per-trial check before accepting aggregate results. This exercise
 covers accounting and turn cancellation with a scripted provider. Keep
-the direct CLI as the live reference while testing preparation failure,
-timeouts and loss of the launcher through Harbor.
+the direct CLI as the live reference.
+
+### Infrastructure failures
+
+Add `--faults` to both `prepare` and `check` in the commands above. Use
+a fresh directory. This plan pairs the same positive control with four
+failures. Only the trusted launcher and an independent observer should
+see the injection plan. Each attempt needs a fresh controller and executor.
+
+| Task             | Injection point                                                 | Required evidence in Harbor               |
+| ---------------- | --------------------------------------------------------------- | ----------------------------------------- |
+| `label-prepare`  | Fail executor preparation after controller startup, before turn | `ControlError` with worker exit 78        |
+| `label-timeout`  | Withhold the provider response and expire the worker deadline   | `ControlError` with worker exit 124       |
+| `label-kill`     | Send SIGKILL to the launcher during the pending request         | `ControlError` with worker exit -9        |
+| `label-deadline` | Keep the request pending past Harbor's 45-second agent limit    | `AgentTimeoutError` with no worker result |
+
+For the first two cases, exit with the specified code only after checking
+the injection point and teardown. For the last two, the observer owns
+the cleanup check. Run it in the launcher's PID namespace and outside
+its process group. Confirm the two live worker containers and a pending
+request before triggering or accepting a timeout or kill. Target only
+the identified launcher. Observe removal before intervening and check
+Compose resources after the job. A signal code alone cannot establish
+who sent it. A deadline reached during startup invalidates the experiment.
+
+Harbor 0.31.0's [error policy](https://github.com/harbor-framework/harbor/blob/v0.31.0/src/harbor/models/trial/error_policy.py)
+can grade an agent timeout. The initial deadline and a missing launcher
+each produced a valid zero without an answer. The generated job disables
+grading and retries for agent deadlines. The adapter reports launch
+errors as ungraded control failures. A missing executable cannot stand
+in for an injected preparation failure.
+
+The checker requires one verified answer, four distinct failures, no
+verifier activity on those failures and no retries. Expect `incomplete`
+and exit 2. Check the observer records separately before accepting the
+run.
+
+The five-attempt job took 3 min 17 s. Harbor reported a mean of 1.0 on
+the sole verified answer and exited 0. The independent check returned 2.
+No trial containers, networks or volumes remained. The observer saw no
+worker containers within 0.4 seconds of launcher exit in each failure
+case. This is one observation per fault with Docker and Harbor running.
+It gives no recovery bound and does not cover scheduler or host failure.

@@ -12,10 +12,18 @@ FIXTURE = CASES["label"]["files"]
 PROMPT = (
     CASES["label"]["prompt"] + "\n" + json.loads(MANIFEST.read_text())["instructions"]
 )
-TASKS = ("label-ok", "label-interrupt")
+# Only accept the observed signal or error for each requested injection.
+INTERRUPTION = {"label-interrupt": ("TurnInterrupted", {"terminal": "interrupted"})}
+FAULTS = {
+    "label-prepare": ("ControlError", {"worker_exit": 78}),
+    "label-timeout": ("ControlError", {"worker_exit": 124}),
+    "label-kill": ("ControlError", {"worker_exit": -9}),
+    "label-deadline": ("AgentTimeoutError", None),
+}
+TASKS = ("label-ok", *INTERRUPTION, *FAULTS)
 
 
-def prepare(root):
+def prepare(root, failures=INTERRUPTION):
     root.mkdir(mode=0o700)
     policy = {"should_retry": False, "should_grade": False, "has_valid_reward": False}
     config = {
@@ -25,7 +33,10 @@ def prepare(root):
         "n_samples": 1,
         "retry": {"max_retries": 0},
         "environment": {"force_build": False},
-        "override_error_policy": {"TurnInterrupted": policy, "ControlError": policy},
+        "override_error_policy": {
+            name: policy
+            for name in ("TurnInterrupted", "ControlError", "AgentTimeoutError")
+        },
     }
     (root / "control.json").write_text(json.dumps(config))
     # Local BusyBox only. Harbor invokes bash for the POSIX verifier.
@@ -57,13 +68,14 @@ def prepare(root):
         f"{hashlib.sha256(content.encode()).hexdigest()}  {path}\n"
         for path, content in expected.items()
     )
-    for task in TASKS:
+    for task in ("label-ok", *failures):
+        timeout = 45 if task == "label-deadline" else 150
         case = root / "tasks" / task
         (case / "environment").mkdir(parents=True)
         (case / "tests").mkdir()
         (case / "task.toml").write_text(
             'schema_version = "1.4"\n[environment]\ndocker_image = "busybox:musl"\n'
-            "[agent]\ntimeout_sec = 150\n"
+            f"[agent]\ntimeout_sec = {timeout}\n"
         )
         (case / "instruction.md").write_text(PROMPT)
         (case / "environment/docker-compose.yaml").write_text(
@@ -78,15 +90,16 @@ def prepare(root):
         test.chmod(0o700)
 
 
-def reconcile(job):
+def reconcile(job, failures=INTERRUPTION):
     """Treat the plan as authoritative even if the job reports a perfect mean."""
+    planned = {"label-ok", *failures}
     summary = json.loads((job / "result.json").read_text())
     stats = summary["stats"]
     if (
         not summary["finished_at"]
-        or summary["n_total_trials"] != len(TASKS)
-        or stats["n_completed_trials"] != len(TASKS)
-        or stats["n_errored_trials"] != 1
+        or summary["n_total_trials"] != len(planned)
+        or stats["n_completed_trials"] != len(planned)
+        or stats["n_errored_trials"] != len(failures)
         or any(
             stats[k]
             for k in (
@@ -104,7 +117,7 @@ def reconcile(job):
         trial = json.loads(path.read_text())
         name = trial["task_name"]
         if (
-            name not in TASKS
+            name not in planned
             or name in trials
             or trial["trial_name"] != path.parent.name
             or not trial["finished_at"]
@@ -112,10 +125,10 @@ def reconcile(job):
         ):
             raise ValueError("Unexpected or duplicate attempt")
         trials[name] = trial
-    if set(trials) != set(TASKS):
+    if set(trials) != planned:
         raise ValueError("Missing attempt")
 
-    success, interrupted = (trials[name] for name in TASKS)
+    success = trials["label-ok"]
     if (
         success["agent_result"]["metadata"] != {"terminal": "completed"}
         or success["exception_info"] is not None
@@ -124,20 +137,23 @@ def reconcile(job):
         or success["verifier_result"]["rewards"] != {"reward": 1.0}
     ):
         raise ValueError("Missing independently verified success")
-    if (
-        interrupted["agent_result"]["metadata"] != {"terminal": "interrupted"}
-        or interrupted["exception_info"]["exception_type"] != "TurnInterrupted"
-        or interrupted["reward_valid"] is not False
-        or interrupted["verifier_result"] is not None
-        or interrupted["verifier"] is not None
-    ):
-        raise ValueError("Expected one confirmed, ungraded interruption")
+    for task, (error, metadata) in failures.items():
+        trial = trials[task]
+        if (
+            trial["agent_result"]["metadata"] != metadata
+            or trial["exception_info"]["exception_type"] != error
+            or trial["reward_valid"] is not False
+            or trial["verifier_result"] is not None
+            or trial["verifier"] is not None
+        ):
+            raise ValueError(f"Unexpected failure evidence for {task}")
     return {
         "status": "incomplete",
-        "planned": len(TASKS),
+        "planned": len(planned),
         "observed": len(trials),
         "verified": 1,
-        "interrupted": 1,
+        "interrupted": int("label-interrupt" in failures),
+        "failed": len(failures.keys() - INTERRUPTION.keys()),
     }
 
 
@@ -145,14 +161,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "check"))
     parser.add_argument("path", type=Path)
+    parser.add_argument(
+        "--faults",
+        action="store_true",
+        help="use the four infrastructure failures instead of turn cancellation",
+    )
     args = parser.parse_args()
+    failures = FAULTS if args.faults else INTERRUPTION
     if args.action == "prepare":
-        prepare(args.path)
+        prepare(args.path, failures)
         return 0
     try:
-        report = reconcile(args.path)
+        report = reconcile(args.path, failures)
     except (OSError, KeyError, TypeError, ValueError):
-        print(json.dumps({"status": "invalid", "planned": len(TASKS)}))
+        print(json.dumps({"status": "invalid", "planned": 1 + len(failures)}))
         return 1
     print(json.dumps(report))
     return 2

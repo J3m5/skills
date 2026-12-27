@@ -51,13 +51,13 @@ class HarborTests(unittest.TestCase):
             verifier_result=None,
         )
 
-    def check_batch(self, expected):
+    def check_batch(self, expected, *args):
         save(self.root / "result.json", self.summary)
         for record in [self.ok, self.interrupt]:
             if record:
                 save(self.root / record["trial_name"] / "result.json", record)
         result = subprocess.run(
-            [sys.executable, "-B", control.__file__, "check", self.root],
+            [sys.executable, "-B", control.__file__, "check", self.root, *args],
             capture_output=True,
             check=False,
             text=True,
@@ -73,7 +73,7 @@ class HarborTests(unittest.TestCase):
         cfg = json.loads((destination / "control.json").read_text())
         self.assertEqual(cfg["retry"]["max_retries"], 0)
         self.assertFalse(any(cfg["override_error_policy"]["TurnInterrupted"].values()))
-        for task in control.TASKS:
+        for task in ("label-ok", "label-interrupt"):
             case = destination / "tasks" / task
             self.assertEqual((case / "instruction.md").read_text(), control.PROMPT)
             compose = json.loads((case / "environment/docker-compose.yaml").read_text())
@@ -88,8 +88,82 @@ class HarborTests(unittest.TestCase):
                 "observed": 2,
                 "verified": 1,
                 "interrupted": 1,
+                "failed": 0,
             },
         )
+
+    def test_agent_timeout_skips_verification_in_both_plans(self):
+        for failures in (control.INTERRUPTION, control.FAULTS):
+            root = self.root / str(len(failures))
+            control.prepare(root, failures)
+            config = json.loads((root / "control.json").read_text())
+            self.assertEqual(
+                config["override_error_policy"]["AgentTimeoutError"],
+                {
+                    "should_grade": False,
+                    "should_retry": False,
+                    "has_valid_reward": False,
+                },
+            )
+            self.assertEqual(
+                {p.name for p in (root / "tasks").iterdir()}, {"label-ok", *failures}
+            )
+
+    def test_faults_require_distinct_exit_evidence_and_no_grades(self):
+        self.summary["n_total_trials"] = self.stats["n_completed_trials"] = 5
+        self.stats["n_errored_trials"] = 4
+        self.interrupt = None
+        records = {}
+        for name, code in (
+            ("prepare", 78),
+            ("timeout", 124),
+            ("kill", -9),
+            ("deadline", None),
+        ):
+            result = dict(
+                self.ok,
+                task_name="label-" + name,
+                trial_name=name,
+                agent_result={
+                    "metadata": None if code is None else {"worker_exit": code}
+                },
+                exception_info={
+                    "exception_type": "AgentTimeoutError"
+                    if code is None
+                    else "ControlError"
+                },
+                reward_valid=False,
+                verifier=None,
+                verifier_result=None,
+            )
+            records[name] = result
+            save(self.root / name / "result.json", result)
+        self.assertEqual(
+            self.check_batch(2, "--faults"),
+            {
+                "planned": 5,
+                "observed": 5,
+                "verified": 1,
+                "interrupted": 0,
+                "failed": 4,
+                "status": "incomplete",
+            },
+        )
+        self.check_batch(1)
+        for name, changes in (
+            (
+                "deadline",
+                {"reward_valid": True, "verifier_result": {"rewards": {"reward": 0.0}}},
+            ),
+            ("timeout", {"agent_result": records["prepare"]["agent_result"]}),
+            ("kill", {"agent_result": {"metadata": {"worker_exit": 137}}}),
+            ("prepare", {"agent_result": {"metadata": None}}),
+        ):
+            with self.subTest(name=name):
+                path = self.root / name / "result.json"
+                save(path, records[name] | changes)
+                self.check_batch(1, "--faults")
+                save(path, records[name])
 
     def test_missing_trial(self):
         self.interrupt = None

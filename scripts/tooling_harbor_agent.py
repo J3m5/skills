@@ -41,7 +41,7 @@ class LabelAgent(BaseAgent):
             if result.return_code or result.stdout != content:
                 raise ControlError("Unexpected fixture")
         request = {"task": task, "instruction": instruction, "files": FIXTURE}
-        result = await run_worker(request)
+        result = await run_worker(request, context)
         if result == {"terminal": "interrupted"}:
             context.metadata = result
             raise TurnInterrupted("Worker confirmed interruption")
@@ -59,18 +59,21 @@ class LabelAgent(BaseAgent):
             await environment.upload_file(path, "/tmp/answer")
 
 
-async def run_worker(request):
+async def run_worker(request, context):
     """The trusted launcher owns its children and has its own shorter deadline."""
     launcher = os.environ.get("TOOLING_WORKER", "")
     if not Path(launcher).is_absolute():
         raise ControlError("Set TOOLING_WORKER to an absolute executable path")
-    proc = await asyncio.create_subprocess_exec(
-        launcher,
-        env={"PATH": os.defpath},
-        stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            launcher,
+            env={"PATH": os.defpath},
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+    except OSError:
+        raise ControlError("Cannot start the worker executable") from None
     try:
         data, _ = await proc.communicate(json.dumps(request).encode())
     finally:
@@ -78,6 +81,7 @@ async def run_worker(request):
             proc.kill()
             await proc.wait()
     if proc.returncode:
+        context.metadata = {"worker_exit": proc.returncode}
         raise ControlError("Worker failed")
     try:
         return json.loads(data)

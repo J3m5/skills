@@ -28,9 +28,11 @@ Check whether descriptions help more than additional skill names.
   exposed incomplete cleanup after preparation errors. The separate
   [supervised worker](docs/tooling-runners.md#supervised-worker-qualification)
   passed interruption and recovery controls. The [mixed Harbor job](docs/tooling-runners.md#mixed-harbor-job)
-  detects one ungraded interruption despite a perfect reported mean.
-  Keep Harbor offline and repeat preparation, timeout and launcher
-  failure controls through the adapter before live use.
+  detects an ungraded interruption despite a perfect reported mean.
+  [Four infrastructure failures](docs/tooling-runners.md#infrastructure-failures)
+  stayed ungraded and left no trial resources. Next, compare one
+  supervised label trial with the direct CLI before extending the
+  adapter to other cases. Keep live runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to
