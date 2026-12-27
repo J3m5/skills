@@ -2,6 +2,12 @@
 
 ## 2026-12-27
 
+### Browser 0.2.1
+
+Check Unix socket access in restricted sessions before diagnosing a
+missing browser daemon. Keep the existing browser and permissions intact
+when the sandbox prevents a connection.
+
 ### Browser 0.2.0
 
 Invoke `$browser:browser-use` for existing Chromium sessions. Update saved

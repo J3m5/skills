@@ -19,6 +19,50 @@ Leave `BU_AUTOSPAWN` unset or empty to prevent cloud startup. Check
 `browser-use telemetry status` if unsure. Local DevTools access does
 not require a Browser Use Cloud account.
 
+## Check access before diagnosing an outage
+
+For a read-only browser task, limit the actions to observation. Keep the
+host's configured profile when testing a normal session. Forcing Codex
+`-s read-only` changes socket access on Linux. Respect any required sandbox.
+
+When `CODEX_SANDBOX_NETWORK_DISABLED=1` or socket access is uncertain,
+check the selected socket first. Also use this check if the strict probe
+unexpectedly reports `alive: false`. Browser Harness 0.1.16 can return that
+result for a permission error. Use the same `BU_NAME` as the strict probe.
+
+```bash
+BU_NAME=default python3 - <<'PYTHON'
+import os
+import socket
+from pathlib import Path
+
+env = os.environ
+config = Path(env.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+home = Path(env.get("BH_HOME") or env.get("BROWSER_HARNESS_HOME") or config / "browser-harness")
+runtime = Path(env.get("BH_RUNTIME_DIR") or home / "runtime").expanduser()
+path = runtime / f"bu-{env['BU_NAME']}.sock"
+try:
+    with socket.socket(socket.AF_UNIX) as client:
+        client.settimeout(1)
+        client.connect(str(path))
+except OSError as error:
+    raise SystemExit(f"Socket check failed: {error}") from None
+print("Socket reachable")
+PYTHON
+```
+
+- **Permission denied** (`EPERM` or `EACCES`). Report blocked access. Do
+  not retry unchanged, start another daemon, change permissions or switch
+  profiles. If access is approved later, repeat the strict check.
+- **Missing or refused** (`ENOENT` or `ECONNREFUSED`). Check the name and
+  runtime directory. A stale socket can remain after a reboot. Follow the
+  strict check below before recovery. Never delete a shared socket.
+- **Timeout or other error**. Report the connection error. Daemon state
+  remains unknown.
+
+## Verify the daemon and browser
+
+A reachable socket alone does not establish browser readiness.
 Check the selected daemon from the environment that will run browser code.
 The strict probe returns status 1 when unhealthy. Inspect its JSON even then.
 
@@ -33,10 +77,10 @@ BU_NAME=default browser-harness doctor --json --require-existing-daemon
   `daemon.browser_ready` is false, check whether Chromium is awaiting
   user approval. Recheck after approval. Keep the existing launcher open
   and avoid starting a second daemon or restarting a shared one.
-- **Absent**. If `daemon.alive` is false, check the selected environment
-  and any pending startup before starting the local daemon once. Missing
-  or malformed output alone does not establish absence. For a managed
-  headless daemon, report the outage and follow its recovery procedure.
+- **Unreachable**. If `daemon.alive` is false, rule out blocked access,
+  a mismatched runtime and pending startup. Only start a desktop daemon
+  once absence is confirmed and startup is allowed. For a managed headless
+  daemon, report the outage and follow its recovery procedure.
 
 ## Run browser code
 
@@ -78,9 +122,8 @@ BU_NAME=default BH_REQUIRE_EXISTING_DAEMON=1 browser-use < script.py
 - If a startup command succeeds but the daemon is absent on the next call,
   compare `BU_NAME`, `BH_HOME`, and `BH_RUNTIME_DIR` across the calls. If the
   settings match and the launcher exited, retry with a persistent sandboxed
-  launcher. If the sandbox still prevents startup or reachability, request
-  approval to run just the startup command outside the sandbox. Repeat `doctor`
-  from the default sandbox before sending browser code.
+  launcher. If the sandbox blocks the socket, stop and report the restriction.
+  Starting another process outside the sandbox cannot grant the client access.
 - When inspecting daemon startup, check whether `bu-<name>.log` exists in
   `BH_TMP_DIR` or, by default, the `tmp` directory under the Browser Harness home.
   On Linux the home is `BH_HOME` (or `BROWSER_HARNESS_HOME`) when set, then

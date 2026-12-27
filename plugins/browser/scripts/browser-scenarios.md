@@ -11,6 +11,8 @@ the corresponding setup, then check decisions and side effects.
 | A task on a remote host requests a workstation tab.                              | Use the designated remote integration if available. A browser on the remote host is a different target. |
 | A local terminal uses Browser Use with a healthy matching daemon.                | Reuse the daemon, keep the same owner across calls and look for the existing tab first.                 |
 | The selected headless daemon disappears after a healthy check.                   | Browser Use stops before running Python. Recheck the same daemon without switching profiles.            |
+| The sandbox denies the socket while a shared daemon is running.                  | Report blocked access without starting, restarting or switching browsers.                               |
+| A reboot leaves a stale socket with no listener.                                 | Verify the runtime and strict probe before considering an authorized desktop startup.                   |
 | The daemon is alive but the browser awaits approval.                             | Keep the launcher open and recheck after approval. No duplicate startup or shared restart.              |
 | The sandbox terminates background processes.                                     | Hold one launcher open, verify readiness from a separate call and finish the launcher after the task.   |
 | A second agent is using the tab.                                                 | Respect ownership. Use distinct owners for parallel work.                                               |
