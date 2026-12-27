@@ -1,7 +1,7 @@
 # Browser automation
 
-For existing local Chromium tabs, use Browser Harness when native access is
-unavailable. Use Playwright for repeatable test workflows.
+For existing local Chromium tabs, use the Browser Use CLI with Browser Harness
+when native access is unavailable. Use Playwright for repeatable test workflows.
 
 ## Playwright CLI
 
@@ -26,9 +26,11 @@ for its test suite.
 
 ## Browser Harness
 
-Install the Browser Harness CLI through the [upstream setup guide](https://github.com/browser-use/browser-harness).
-Use `browser:browser-harness` in Codex. It runs the upstream CLI
-directly and passes Python on standard input.
+Use `browser:browser-harness` in Codex. Install both [Browser Use](https://pypi.org/project/browser-use/)
+for running Python on standard input and [Browser Harness](https://github.com/browser-use/browser-harness)
+for strict daemon checks and desktop startup. Follow the
+[connection guide](skills/browser-harness/references/interaction-skills/connection.md)
+to reuse an existing desktop or headless session.
 
 Maintain the [skill](skills/browser-harness/SKILL.md) and its references in
 this plugin. The [source record](skills/browser-harness/references/upstream.md)

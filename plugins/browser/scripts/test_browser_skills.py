@@ -138,6 +138,32 @@ class BrowserCliTests(unittest.TestCase):
             self.assertFalse(state["daemon"]["alive"])
             self.assertFalse(state["daemon"]["browser_ready"])
 
+    @unittest.skipUnless(shutil.which("browser-use"), "needs Browser Use")
+    def test_browser_use_requires_the_selected_daemon(self):
+        with tempfile.TemporaryDirectory() as home:
+            response = subprocess.run(
+                ["browser-use"],
+                input='print("script ran")',
+                env={
+                    **os.environ,
+                    "BH_HOME": home,
+                    "BH_RUNTIME_DIR": home,
+                    "BU_NAME": "test-headless",
+                    "BH_REQUIRE_EXISTING_DAEMON": "1",
+                    "BU_AUTOSPAWN": "",
+                    "BH_TELEMETRY": "0",
+                    "ANONYMIZED_TELEMETRY": "false",
+                    "BROWSER_USE_NO_UPDATE_CHECK": "1",
+                },
+                check=False,
+                capture_output=True,
+                timeout=15,
+                text=True,
+            )
+            self.assertEqual(response.returncode, 1)
+            self.assertIn("required daemon 'test-headless'", response.stderr)
+            self.assertNotIn("script ran", response.stdout)
+
     @unittest.skipUnless(shutil.which("playwright-cli"), "needs Playwright CLI")
     def test_playwright_installation_and_command_discovery(self):
         for args in (["--version"], ["--help", "snapshot"]):

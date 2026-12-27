@@ -10,7 +10,7 @@ with a unique name and save the returned directory. Reuse the task's daemon
 and, if set, its `BH_OWNER` across calls. When the task is done, call
 `stop_recording()` and check that the directory contains frames.
 
-For a request made after the task, use `browser-harness recordings --latest`
+For a request made after the task, use `browser-use recordings --latest`
 and check that `meta.json` and `events.jsonl` match the task. If there is no
 matching recording, report that the work was uncaptured.
 
@@ -20,15 +20,14 @@ Use the verified recording directory. Keep the sequence grounded in the
 captured frames and events.
 
 ```bash
-browser-harness video init <recording> --require-explicit
+browser-use video init <recording> --require-explicit
 # write <recording>/edit-brief.json
-browser-harness video review <recording>
+browser-use video review <recording>
 # inspect video-review-contact-sheet.jpg and every image in .privacy-review/
-browser-harness video export <recording> --reviewed
+browser-use video export <recording> --reviewed
 ```
 
-Omit `--require-explicit` only for a verified post-task recording. In a source
-checkout use `./browser-harness`. Never edit generated `composition.js` or
+Omit `--require-explicit` only for a verified post-task recording. Never edit generated `composition.js` or
 `video.html`; change the brief or shared implementation. Export never
 overwrites an existing video, so use `--output video-v2.mp4` for another cut.
 
