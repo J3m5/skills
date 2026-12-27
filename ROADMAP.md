@@ -10,7 +10,8 @@ decision are separate observations.
 [Discovery study #3](https://github.com/J3m5/skills/issues/3) starts with
 the [six cases](scripts/tooling-p0.json) and the [protocol](docs/tooling-evaluation.md).
 The [first pass](docs/tooling-pilot.md) covered 48 fresh Codex sessions.
-Repeat the Docker and timer cases first. Keep the existing
+The [40 follow-up trials](docs/tooling-replication.md) covered Docker,
+timers and nearby text lookups. Keep the existing
 offline checks for packaging, examples, hooks and privacy. Live model
 runs are opt-in. Repeat close calls before changing prompts or defaults.
 
@@ -22,8 +23,9 @@ Check whether descriptions help more than additional skill names.
 ## P1. Qualify the environment and upstream integration
 
 - [Runner comparison #4](https://github.com/J3m5/skills/issues/4) starts
-  from the P0 fixtures. Compare the native CLI with OpenAI plugin-eval
-  and Harbor. Require the same installed plugin, verified activation,
+  from the P0 fixtures. The [first runner probes](docs/tooling-runners.md)
+  retain Codex CLI as the reference. Qualify plugin-eval and Harbor
+  before comparing outcomes. Require the same installed plugin, verified activation,
   real child traces and an independent failure control. Choose the
   smallest option that retains these properties.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)

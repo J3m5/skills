@@ -91,7 +91,13 @@ Independent checks on mise 2026.12.18 confirmed the following.
   environment. Inspect availability and unit details. Live activation,
   real checkouts and APT changes were outside this pilot.
 
-## Next comparison
+## Follow-up
+
+See the [targeted replication](tooling-replication.md) for the repeated
+Docker and timer trials and [runner comparison](tooling-runners.md) for
+the first delegated controls.
+
+## Original follow-up plan
 
 Repeat Docker and timer cases in counterbalanced order, including close
 negatives and paraphrases. Contrast B and C for Docker, C and F for

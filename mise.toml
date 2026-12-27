@@ -121,6 +121,7 @@ run = "python3 -B scripts/odoo_upstream.py"
 description = "Test tooling change detection and mise examples offline"
 run = [
   "python3 -B scripts/test_tooling_upstream.py",
+  "python3 -B scripts/test_tooling_fixture.py",
   "python3 -B plugins/tooling/skills/mise/tests/test_mise.py",
 ]
 

@@ -102,6 +102,8 @@ Validate changes by:
 
 Use the [evaluation protocol](docs/tooling-evaluation.md) for live tooling trials. Keep them out of offline checks and use independent blind review before comparing arms.
 
+Use the [shared fixture controls](docs/tooling-runners.md#shared-controls) for runner comparisons. Keep the P0 text-only case separate from the file edit.
+
 ## Commit & Pull Request Guidelines
 
 Use the Conventional Commits spec for all new commits, for example `feat: add new skill` or `docs: add repository guidelines`. Keep commits scoped to one logical change when possible.

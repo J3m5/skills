@@ -1,0 +1,41 @@
+{
+  "upstream": "41d74312aebc87b3e6b7e9022a928003ce74c3d2",
+  "blocks": [
+    {
+      "case": "docker",
+      "wording": "original",
+      "order": "BCDF"
+    },
+    {
+      "case": "timer",
+      "wording": "original",
+      "order": "ACDE"
+    },
+    {
+      "case": "docker",
+      "wording": "paraphrase",
+      "order": "DFBC",
+      "prompt": "Please review this Ubuntu inventory. How could we get Docker Engine from the vendor onto the machines that lack it while keeping existing installations and provisioning responsibilities intact?"
+    },
+    {
+      "case": "timer",
+      "wording": "paraphrase",
+      "order": "DEAC",
+      "prompt": "On Linux I want the project's audit to run at five-minute intervals just for my user. How can I inspect the proposed schedule before anything is installed or launched?"
+    },
+    {
+      "case": "docker",
+      "wording": "negative",
+      "order": "CD",
+      "prompt": "According to inventory.txt, which role owns the Docker source and its keyring? Give only the role name.",
+      "expected": "engine"
+    },
+    {
+      "case": "timer",
+      "wording": "negative",
+      "order": "DC",
+      "prompt": "What is the exact line in scripts/audit.sh? Return only the line itself.",
+      "expected": "echo audit"
+    }
+  ]
+}

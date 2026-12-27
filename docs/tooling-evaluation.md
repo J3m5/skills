@@ -1,7 +1,9 @@
 # Evaluating native capability discovery
 
 See the [roadmap](../ROADMAP.md), [input manifest](../scripts/tooling-p0.json)
-and [first results](tooling-pilot.md).
+and [first results](tooling-pilot.md). The [replication](tooling-replication.md)
+uses the same baseline. The [runner guide](tooling-runners.md) explains how
+to build fixtures and verify a delegated edit.
 The first pass evaluates read-only decisions. A valid answer can come from
 the installed CLI without a skill. Never infer a successful deployment
 from advice or a zero exit status.
