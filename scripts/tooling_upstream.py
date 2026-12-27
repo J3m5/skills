@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -30,16 +31,47 @@ def digest(value):
     return value
 
 
+def plugin_inventory(entries):
+    """Track complete plugin directories, including hooks and bundled guides."""
+    by_path = {entry["path"]: entry for entry in entries}
+    plugins = {}
+    for path, entry in by_path.items():
+        name = path.split("/")[-1]
+        if name not in ("marketplace.json", "plugin.json"):
+            continue
+        if entry["type"] != "blob" or entry["mode"] not in ("100644", "100755"):
+            raise ValueError("Unexpected plugin manifest")
+        blob = digest(entry["sha"])
+        if name == "marketplace.json":
+            plugins[path] = blob
+            continue
+        parent = path.split("/")[:-1]
+        if parent and parent[-1].startswith(".") and parent[-1].endswith("-plugin"):
+            parent.pop()
+        root = by_path.get("/".join(parent))
+        if not root or root["type"] != "tree":
+            raise ValueError("Missing plugin directory")
+        plugins[path] = digest(root["sha"])
+    return plugins
+
+
 def tree(tool, ref):
-    data = fetch(f"{tool}/git/trees/{quote(ref, safe='')}")
-    if data["truncated"]:
+    query = "?recursive=1" if tool == "mise" else ""
+    data = fetch(f"{tool}/git/trees/{quote(ref, safe='')}{query}")
+    if data["truncated"] is not False or not isinstance(data["tree"], list):
         raise ValueError("Incomplete tree")
     entries = {}
     for entry in data["tree"]:
+        if not isinstance(entry["path"], str) or not entry["path"]:
+            raise ValueError("Invalid tree path")
         if entry["path"] in ("skills", "docs"):
             if entry["type"] != "tree":
                 raise ValueError("Unexpected upstream layout")
             entries[entry["path"]] = digest(entry["sha"])
+    if tool == "mise":
+        if "docs" not in entries:
+            raise ValueError("Incomplete mise source")
+        entries["plugins"] = plugin_inventory(data["tree"])
     return digest(data["sha"]), entries
 
 
@@ -60,6 +92,8 @@ def snapshot(tool, tag=None):
     }
     if tool == "mise":
         result["docs"] = stable["docs"]
+        result["plugins"] = stable["plugins"]
+        result["main_plugins"] = main["plugins"]
     return result
 
 
@@ -79,6 +113,17 @@ def changes(old, new):
                 else "changed"
             )
             events.append(f"{key}-{action}")
+    for key in ("plugins", "main_plugins"):
+        if key not in new:
+            continue
+        before, after = old[key], new[key]
+        for path in sorted(before.keys() | after.keys()):
+            if path not in before:
+                events.append(f"{key}-added {path}")
+            elif path not in after:
+                events.append(f"{key}-removed {path}")
+            elif before[path] != after[path]:
+                events.append(f"{key}-changed {path}")
     return events
 
 
@@ -89,6 +134,14 @@ def compare(baseline):
         try:
             old = baseline[tool]
             new = snapshot(tool)
+            if tool == "mise":
+                for field in ("plugins", "main_plugins"):
+                    if not isinstance(old[field], dict) or not isinstance(
+                        new[field], dict
+                    ):
+                        raise TypeError("Expected plugin inventory mappings")
+                    for sha in old[field].values():
+                        digest(sha)
             events = changes(old, new)
             url = f"https://github.com/jdx/{tool}"
             results[tool] = {
@@ -97,11 +150,13 @@ def compare(baseline):
                 "events": events,
                 "release": f"{url}/releases/tag/{new['tag']}",
                 "compare": f"{url}/compare/{old['tag']}...{new['tag']}",
-                "main": f"{url}/tree/main/skills",
+                "main": f"{url}/tree/main"
+                if tool == "mise"
+                else f"{url}/tree/main/skills",
             }
             if events and code == 0:
                 code = 3
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except (HTTPException, OSError, ValueError, KeyError, TypeError) as error:
             results[tool] = {
                 "error": type(error).__name__,
                 "status": getattr(error, "code", None),

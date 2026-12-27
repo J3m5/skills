@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import patch
 
@@ -143,13 +144,91 @@ class WatchTests(unittest.TestCase):
         for tool, record in self.base.items():
             keys = {"skills", "main_skills", "tree", "tag"}
             if tool == "mise":
-                keys.add("docs")
+                keys.update(("docs", "plugins", "main_plugins"))
             self.assertEqual(keys, set(record))
             self.assertRegex(record["tag"], r"^v\d+\.\d+\.\d+$")
             monitor.digest(record["tree"])
             for key in keys - {"tag", "tree"}:
-                if record[key] is not None:
+                if key in ("plugins", "main_plugins"):
+                    for sha in record[key].values():
+                        monitor.digest(sha)
+                elif record[key] is not None:
                     monitor.digest(record[key])
+
+    def test_mise_marketplace_and_plugin_directory(self):
+        manifest = "pack/mise/.claude-plugin/plugin.json"
+        market = ".claude-plugin/marketplace.json"
+        docs = {"path": "docs", "type": "tree", "sha": "a" * 40}
+        stable = {"truncated": False, "sha": "b" * 40, "tree": [docs]}
+        blob = {"type": "blob", "mode": "100644", "sha": "c" * 40}
+        main = dict(
+            stable,
+            tree=[
+                docs,
+                dict(blob, path=market),
+                dict(blob, path=manifest),
+                dict(docs, path="pack/mise", sha="d" * 40),
+            ],
+        )
+        with patch.object(monitor, "fetch", side_effect=[stable, main]) as api:
+            row = monitor.snapshot("mise", "v1.0.0")
+        self.assertEqual(
+            [call.args[0] for call in api.call_args_list],
+            ["mise/git/trees/v1.0.0?recursive=1", "mise/git/trees/main?recursive=1"],
+        )
+        self.assertEqual(row["plugins"], {})
+        self.assertEqual(row["main_plugins"], {market: "c" * 40, manifest: "d" * 40})
+        # The manifest stays identical while a guide or hook changes its parent tree.
+        main["tree"][-1]["sha"] = "e" * 40
+        with patch.object(monitor, "fetch", side_effect=[stable, main]):
+            edited = monitor.snapshot("mise", "v1.0.0")
+        self.assertEqual(
+            monitor.changes(row, edited), [f"main_plugins-changed {manifest}"]
+        )
+        self.assertCountEqual(
+            monitor.changes(dict(row, main_plugins={}), row),
+            [f"main_plugins-added {market}", f"main_plugins-added {manifest}"],
+        )
+
+    def test_plugin_move_and_release(self):
+        before = "pack/mise/plugin.json"
+        after = "dist/mise/plugin.json"
+        tree = {"type": "tree", "sha": "f" * 40, "path": "dist/mise"}
+        blob = {"type": "blob", "mode": "100644", "sha": "b" * 40, "path": after}
+        inventory = monitor.plugin_inventory([tree, blob])
+        base = dict(self.base["mise"], plugins={before: "f" * 40})
+        self.assertCountEqual(
+            monitor.changes(base, dict(base, plugins=inventory)),
+            [f"plugins-removed {before}", f"plugins-added {after}"],
+        )
+
+    def test_incomplete_plugin_review(self):
+        for entries in (
+            [],
+            [
+                {"path": "docs", "type": "tree", "sha": "d" * 40},
+                {
+                    "path": "pack/plugin.json",
+                    "type": "blob",
+                    "mode": "100644",
+                    "sha": "c" * 40,
+                },
+            ],
+        ):
+            data = {"sha": "a" * 40, "truncated": False, "tree": entries}
+            with (
+                patch.object(monitor, "fetch", return_value=data),
+                self.assertRaises(ValueError),
+            ):
+                monitor.snapshot("mise", "v1.0.0")
+        with patch.object(monitor, "snapshot", side_effect=self.base.__getitem__):
+            for bad in (None, {"plugin.json": "invalid"}):
+                code, report = monitor.compare(
+                    dict(self.base, mise=dict(self.base["mise"], plugins=bad))
+                )
+                self.assertEqual(code, 2)
+                self.assertNotIn("events", report["mise"])
+                self.assertEqual(report["usage"]["events"], [])
 
     def test_no_drift(self):
         with patch.object(monitor, "snapshot", side_effect=self.base.__getitem__):
@@ -197,6 +276,18 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(report["hk"]["error"], "TimeoutError")
         self.assertIn("release", report["arbitre"]["events"])
+
+    def test_interrupted_mise_download_preserves_other_findings(self):
+        def download(tool):
+            if tool == "mise":
+                raise IncompleteRead(b"")
+            return dict(self.base[tool], tag="v99.1.2")
+
+        with patch.object(monitor, "snapshot", side_effect=download):
+            code, report = monitor.compare(self.base)
+        self.assertEqual(code, 2)
+        self.assertEqual(report["mise"]["error"], "IncompleteRead")
+        self.assertIn("release", report["hk"]["events"])
 
     def test_partial_tree_is_not_removal(self):
         with (

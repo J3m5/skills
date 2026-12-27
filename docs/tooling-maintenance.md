@@ -129,6 +129,81 @@ Update the owning guide and a discovery scenario for an uncovered need.
 Keep version-specific claims tied to the tested binary. Record a verified
 reason to defer if the behavior cannot replace the existing solution.
 
+## Official mise integrations
+
+Review both the release and main. The two mise tree requests are recursive.
+In the JSON inventory, `plugins` and `main_plugins` map each marketplace
+path to its file digest and each plugin manifest path to its **plugin
+directory** digest. This includes hooks, adapters and guides even when
+the version stays unchanged. A move shows as removal and addition.
+Inspect matches manually, including examples named plugin.json. A
+missing directory or truncated response makes the review incomplete.
+A source change alone says nothing about installation or activation.
+
+The first review compared [v2026.12.10](https://github.com/jdx/mise/tree/v2026.12.10)
+(no plugin manifests) with [main at 5902b8d](https://github.com/jdx/mise/tree/5902b8d72b4f87e45fff05d6c7e8071e29e934ac).
+Only those plugin fields were recorded. [v2026.12.19](https://github.com/jdx/mise/tree/v2026.12.19/packaging/claude-code/mise)
+and that main revision shared Claude 1.0.1 and both marketplace files.
+Check the SessionStart hook and its shell environment changes separately
+from the Codex guide.
+
+### Candidate review
+
+Open pull requests are outside the release and main comparison. At each
+review, check [mise #17618](https://github.com/jdx/mise/pull/17618) separately
+until it closes. Record the state and head before comparing the manifest,
+marketplaces and guide with the [evaluated revision](tooling-evaluation.md#reproduce-the-first-pass).
+
+```sh
+gh pr view 17618 --repo jdx/mise --json state,headRefOid,mergedAt
+```
+
+On 2026-12-27 the [candidate guide](https://github.com/jdx/mise/blob/a51e7b99eb3f578d549fa8eddf27fc3d4255111e/packaging/agents/mise/skills/mise/SKILL.md)
+and manifest had changed since the pilot despite an identical Codex
+marketplace file. The guide requires a successful
+`mise --cd / env --require-trust --paths` before project lookup. The
+released 2026.12.18 and 2026.12.19 binaries both rejected this option
+with exit 2. Stop there
+when testing that candidate. Recheck a compatible release before repeating
+the installed plugin comparison. Do not copy Claude hooks into Codex.
+
+### Check the selected manual
+
+In a fresh home, use one absolute binary with offline mode. Compare its
+version with the tool, version and path from `mise --cd / skills ls --json`.
+Check the actual guide and bundled docs. Repeat from a nested directory of
+a disposable project. Inspect `mise status --json` locally for the working
+directory and loaded config. Keep environment values out of the report.
+
+With both releases the initial guide belonged to mise and matched the
+binary version. Their entry pages were identical but bundled docs differed.
+A synthetic project declared a different skill named mise with source
+`path:guide`. Before trust, project listing failed. After trusting only
+the fixture, the default ignored experimental skills with a warning.
+With `MISE_EXPERIMENTAL=1`, the local guide won. Project sync linked that
+guide and global sync in the same disposable home linked the builtin.
+An existing unmanaged directory survived a successful sync with a warning.
+Check link targets and ownership records independently of the listing.
+Neither establishes which guide an agent reads.
+
+In 12 isolated Codex 0.180.0 profiles, cross the two candidate revisions
+above with descriptions hidden or shown and three project layouts. A
+regular local skill and a directory link to the 2026.12.18 builtin each
+exposed `mise`, `mise:mise` and `tooling:mise` together. With only SKILL.md
+symlinked, the plain name disappeared in all four profiles. The builtin
+and the candidate shared the same description despite different content.
+Use the directory link and confirm the resolved source in the prompt.
+This was a catalog check without a model, hooks or MCP.
+
+Keep the local need-based entry points, project ownership checks and
+cross-tool verification. Prefer the installed manual for command syntax.
+The [replication](tooling-replication.md) found the same native mechanisms
+with descriptions visible or hidden. The [pilot](tooling-pilot.md) tested
+[optional MCP](https://github.com/jdx/mise/blob/v2026.12.19/docs/mcp.md)
+separately. Keep it project-scoped and opt-in. Tool restrictions alone
+do not cover resource reads. Repeat these comparisons independently when
+the host or upstream guide changes.
+
 ## Triage and acceptance
 
 1. Investigate a changed tree at the same tag or a removed skill first.
@@ -172,8 +247,8 @@ For changes to discovery or integration advice, compare the
 - With Arbitre, compare expected and executed jobs. A missing required job,
   a failed run or a different outgoing revision must prevent CI reuse.
 
-The feed tracks the root skills directory, the released source tree and mise's
-released docs directory. It does not detect republished binaries with identical
+The feed tracks the root skills directory, the released source tree,
+mise's released docs and its agent plugin trees. It does not detect republished binaries with identical
 source, changes in external packaging or every intermediate release. Recheck
 the installed files and skill catalog when advancing the baseline. The age of
 a guide alone is insufficient evidence of an error.

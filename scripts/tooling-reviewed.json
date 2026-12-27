@@ -4,7 +4,13 @@
     "tree": "f14c5773159f1c1e4ad552b967f870cc0b3c5c6e",
     "skills": "565abc4aca726703b8acdb4d9cbbe94dc7444700",
     "main_skills": "7b6e5bd5fd9238580b16403526db7e22b8058ae5",
-    "docs": "d9f000437652ff5493163eacaad24b38c53f9bea"
+    "docs": "d9f000437652ff5493163eacaad24b38c53f9bea",
+    "plugins": {},
+    "main_plugins": {
+      ".claude-plugin/marketplace.json": "98289248c369aa987d609f3c7680713c296eb351",
+      "docs/public/claude-code/marketplace.json": "98289248c369aa987d609f3c7680713c296eb351",
+      "packaging/claude-code/mise/.claude-plugin/plugin.json": "e3d648b66254dc0afa65fc71eeb2e46d415caa42"
+    }
   },
   "hk": {
     "tag": "v2.17.0",
