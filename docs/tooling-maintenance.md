@@ -114,20 +114,66 @@ Git supporting `--no-lazy-fetch`. Run from this repository.
 python3 -B scripts/tooling_upstream.py --mise-diff ../mise v2026.12.10 v2026.12.18
 ```
 
-Add `--json` for machine output. The same 0, 3 and 2 exit codes apply to
-the selected pair only. No fetch, checkout or baseline update is required.
-Compare command headings from `docs/cli`, other Markdown paths and
-`schema/mise.json` sections and keys. Shared definitions appear under
-`$defs`, with `*` for array items and variable keys. Alternative shapes
-are combined. This inventory does not resolve references or detect
-changed defaults, removed flags, renamed aliases or behavioral changes.
-Read the linked changelog and relevant page diffs even for a zero result.
+Add `--json` for machine output. Exit 3 means the documented surface
+changed, 0 means no structural difference and 2 means incomplete input.
+The comparison covers command and flag names from generated Usage pages,
+alias targets, other Markdown paths and schema paths. It marks additions
+with `?` for no explicit guide mention and `@` for official guidance
+alone. A zero result can still hide changes to defaults, arguments or
+behavior. Read the changelog and relevant page diffs.
 
-For each relevant change, locate the user need in the capability map.
-Compare the existing route with the new option in a disposable project.
-Update the owning guide and a discovery scenario for an uncovered need.
-Keep version-specific claims tied to the tested binary. Record a verified
-reason to defer if the behavior cannot replace the existing solution.
+## Native mise coverage
+
+Use the same local clone to review a single tag against the current
+tooling checkout. Both modes read Git objects without fetching, checking
+out files, running the tagged binary or changing the review baseline.
+
+```sh
+mise run --raw tooling:compare -- --mise-inventory ../mise v2026.12.20 --json
+```
+
+A complete inventory exits 0 even with gaps. Incomplete input exits 2.
+Omit `--json` to scan commands and missing flags on mentioned commands.
+The text summary hides `--help` in those flag lists. For review, use
+the JSON fields below.
+
+- `inventory` maps commands to pages, scoped flags to declarations and
+  aliases to canonical names. It includes the root command and counts
+  each flag once per command. Schema paths combine alternatives and
+  keep `$defs` and dynamic `*` segments separate, without resolving references.
+- `evidence` maps explicit examples to file and line under
+  `plugins/tooling/skills/`. Start at each `SKILL.md` and follow local
+  Markdown links into `references/`. `official_evidence` scans only
+  `skills/mise/SKILL.md` at the tag and is `null` when absent.
+- `official_only` identifies potential reuse. `unmentioned` lists
+  commands, flags, sections and static keys missing from both scans.
+  The two-tag report narrows these lists to additions.
+
+Treat matches as review leads. The scanner recognizes inline code and
+single-line shell and TOML examples, including `mise x` as `mise exec`.
+Prose, multiline examples and indirect links can escape detection.
+A mention does not demonstrate activation, correct advice or user value.
+Avoid turning these counts into a release gate.
+
+### First review at v2026.12.20
+
+| User need                        | Evidence and next check                                                                                                                                                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Preview a dependency update      | Only the official guide mentions `mise upgrade --pr`. Neither guide explicitly shows `mise deps upgrade`. Test `mise deps upgrade npm --bump --dry-run --json` on a disposable project and check that its manifest and lockfile stay intact. |
+| Use a local flake                | Compare the experimental `mise x --flake` with `--no-flake` using a conflicting tool version. Record the resolved executable.                                                                                                                |
+| Maintain declared skills         | Compare `mise skills upgrade --bump` with a lock-only update. Inspect config changes and separately test `mise skills sync --agents-md` in a disposable checkout.                                                                            |
+| Distinguish package declarations | A mention of `[bootstrap.packages]` leaves `[packages]` unaccounted for. Verify which declaration fits the requested outcome.                                                                                                                |
+
+The change from v2026.12.11 to v2026.12.12 added `mise skills upgrade --bump`
+without adding a command. From v2026.12.18 to v2026.12.20, check the new
+`mise shell --flake`, `mise shell --no-flake`, `mise audit --inactive` and
+`[flake]` alongside the [agent documentation](https://github.com/jdx/mise/tree/v2026.12.20/docs/agents).
+The bundled skills tree stayed unchanged across that second comparison.
+
+For each relevant gap, check the capability map and tagged manual first.
+Compare existing and native routes on a matching binary before changing
+guidance. Add a discovery scenario for a demonstrated need. Prefer an
+official guide when it works and record the reason for local advice.
 
 ## Official mise integrations
 

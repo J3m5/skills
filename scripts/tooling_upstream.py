@@ -1,4 +1,4 @@
-"""Read-only comparison of tool releases and their official skill trees."""
+"""Compare releases, official skills and native mise capabilities without changing the baseline."""
 
 import argparse
 import json
@@ -9,6 +9,8 @@ from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
+
+from tooling_coverage import COVERAGE_GROUPS, OFFICIAL, candidates, coverage
 
 TOOLS = ("mise", "hk", "usage", "pitchfork", "arbitre")
 BASE = Path(__file__).with_name("tooling-reviewed.json")
@@ -186,6 +188,71 @@ def schema_keys(node, prefix=""):
                 yield from schema_keys(value, prefix)
 
 
+def cli_inventory(lines, ref, pages):
+    """Use generated Usage reference pages without running a tagged binary."""
+    commands, aliases, flags = {}, {}, {}
+    by_page = {}
+    expected_flags = set()
+    named_flags = set()
+    flagged = set()
+
+    def alias(name, target):
+        if name in aliases:
+            raise ValueError(f"Duplicate alias: {name}")
+        aliases[name] = target
+
+    for line in lines.splitlines():
+        path, text = line.split("\0")
+        path = path.removeprefix(ref + ":")
+        if path not in pages:
+            raise ValueError(f"Unknown CLI page: {path}")
+        if text.startswith("# "):
+            name = text.removeprefix("# `").removesuffix("`")
+            if name in commands or path in by_page:
+                raise ValueError(f"Ambiguous CLI page: {path}")
+            by_page[path] = name
+            commands[name] = path
+            continue
+        command = by_page[path]
+        if text.removeprefix("- ").startswith("**Usage:"):
+            if "[FLAGS]" in text:
+                expected_flags.add(command)
+            for name in re.findall(r"(?<![\w-])--?[\w-]*\w", text):
+                named_flags.add(f"{command} {name}")
+            continue
+        if text.startswith("- **Aliases:"):
+            parent = command.rsplit(" ", 1)[0]
+            if not re.fullmatch(r"- \*\*Aliases:\*\* `[\w-]+`(?:, `[\w-]+`)*", text):
+                raise ValueError(f"Unknown alias declaration: {path}")
+            for spelling in re.findall(r"`([\w-]+)`", text):
+                alias(f"{parent} {spelling}", command)
+            continue
+        match = re.match(
+            r"^- \*\*`((?:(-\w) )?(--[\w-]+|-\w)(?:[ \[][^`]*)?)`\*\*(?: |$)", text
+        )
+        if not match:
+            raise ValueError(f"Unknown flag declaration: {path}")
+        spec, short, name = match.groups()
+        flag = f"{command} {name}"
+        if flag in flags:
+            raise ValueError(f"Duplicate flag: {flag}")
+        flags[flag] = spec
+        if name != "--help":
+            flagged.add(command)
+        if short:
+            alias(f"{command} {short}", flag)
+    if expected_flags - flagged:
+        raise ValueError(
+            f"Missing flag declarations: {sorted(expected_flags - flagged)}"
+        )
+    for flag in named_flags:
+        if aliases.get(flag, flag) not in flags:
+            raise ValueError(f"Undocumented flag in usage: {flag}")
+    if aliases.keys() & (commands.keys() | flags):
+        raise ValueError("Ambiguous CLI alias")
+    return {"commands": commands, "aliases": aliases, "flags": flags}
+
+
 def mise_inventory(repo, tag):
     ref = "refs/tags/" + version(tag)
 
@@ -197,9 +264,13 @@ def mise_inventory(repo, tag):
         except subprocess.CalledProcessError as error:
             raise ValueError(f"git {args[0]} failed for {tag}") from error
 
-    paths = git("ls-tree", "-rz", "--name-only", ref, "--", "docs").split("\0")
-    pages = {path for path in paths if path.endswith(".md")}
-    headings = git(
+    paths = git("ls-tree", "-rz", "--name-only", ref, "--", "docs", OFFICIAL).split(
+        "\0"
+    )
+    pages = {
+        path for path in paths if path.startswith("docs/") and path.endswith(".md")
+    }
+    lines = git(
         "grep",
         "--no-heading",
         "--no-break",
@@ -207,61 +278,150 @@ def mise_inventory(repo, tag):
         "--no-column",
         "--no-color",
         "-zE",
-        r"^# `mise [^`]+`$",
+        r"^# `mise( [^`]+)?`$|^(- )?[*][*]Usage:|^- [*][*](Aliases:|`-)",
         ref,
         "--",
         "docs/cli/*.md",
     )
-    commands = set()
-    command_pages = set()
-    for line in headings.splitlines():
-        path, heading = line.split("\0")
-        command_pages.add(path.removeprefix(ref + ":"))
-        commands.add(heading.removeprefix("# `").removesuffix("`"))
-    if not command_pages <= pages:
-        raise ValueError("Unexpected CLI page in mise inventory")
-    pages -= command_pages
+    cli = cli_inventory(lines, ref, pages)
+    pages -= set(cli["commands"].values())
     schema = json.loads(git("cat-file", "blob", ref + ":schema/mise.json"))
-    if not commands or not pages or not schema["properties"] or not schema["$defs"]:
+    if (
+        not cli["commands"]
+        or not pages
+        or not schema["properties"]
+        or not schema["$defs"]
+    ):
         raise ValueError("Incomplete mise inventory")
     sections = set(schema["properties"])
+    official = (
+        git("cat-file", "blob", ref + ":" + OFFICIAL) if OFFICIAL in paths else None
+    )
     return {
-        "commands": commands,
+        **cli,
         "pages": pages,
         "sections": sections,
         "keys": set(schema_keys(schema)) - sections,
+    }, official
+
+
+def inventory_report(repo, tag):
+    inventory, official = mise_inventory(repo, tag)
+    return {
+        "tag": tag,
+        "inventory": {
+            key: value if isinstance(value, dict) else sorted(value)
+            for key, value in inventory.items()
+        },
+        **coverage(inventory, official=official),
     }
 
 
+def print_inventory(report):
+    inventory = report["inventory"]
+    missing = report["unmentioned"]
+    print("mise", report["tag"], "explicit guide mentions")
+    if report["official_evidence"] is None:
+        print("No official guide at", OFFICIAL)
+    print("Official only:", ", ".join(report["official_only"]) or "none")
+    for group in COVERAGE_GROUPS:
+        total = len(candidates(inventory, group))
+        print(group, total - len(missing[group]), "/", total)
+    print("Unmentioned sections:", " ".join(missing["sections"]))
+    print(
+        "Command mentions (+ found, ? unmentioned) and unmentioned flags on matched commands"
+    )
+    options = {}
+    for item in missing["flags"]:
+        command, flag = item.rsplit(" ", 1)
+        if flag != "--help":
+            options.setdefault(command, []).append(flag)
+    for command in sorted(inventory["commands"]):
+        marker = "?" if command in missing["commands"] else "+"
+        print(marker, command, *(options.get(command, []) if marker == "+" else []))
+
+
+def diff_names(group, items):
+    if group == "aliases":
+        return {f"{name} -> {target}" for name, target in items.items()}
+    return set(items)
+
+
 def mise_diff(repo, old, new):
-    before = mise_inventory(repo, old)
-    after = mise_inventory(repo, new)
+    before, _ = mise_inventory(repo, old)
+    after, official = mise_inventory(repo, new)
+    review = coverage(after, official=official)
+    changes = {}
+    for group in before:
+        previous = diff_names(group, before[group])
+        current = diff_names(group, after[group])
+        changes[group] = {
+            "added": sorted(current - previous),
+            "removed": sorted(previous - current),
+        }
     return {
         "from": old,
         "to": new,
         "changelog": f"https://github.com/jdx/mise/blob/{new}/CHANGELOG.md",
-        "changes": {
-            group: {
-                "added": sorted(after[group] - before[group]),
-                "removed": sorted(before[group] - after[group]),
-            }
-            for group in before
+        "changes": changes,
+        "official_only": sorted(
+            name
+            for name in review["official_only"]
+            if any(name in delta["added"] for delta in changes.values())
+        ),
+        "unmentioned": {
+            group: sorted(
+                set(changes[group]["added"]).intersection(review["unmentioned"][group])
+            )
+            for group in COVERAGE_GROUPS
         },
     }
+
+
+def print_diff(report):
+    print("mise", report["from"], "->", report["to"], report["changelog"])
+    print("? = no explicit guide mention, @ = official guide only")
+    for group, delta in report["changes"].items():
+        for action, names in delta.items():
+            if not names:
+                continue
+            print(group, action)
+            for name in names:
+                marker = " "
+                if action == "added":
+                    if name in report["official_only"]:
+                        marker = "@"
+                    elif name in report["unmentioned"].get(group, ()):
+                        marker = "?"
+                print(" " + marker, name)
 
 
 def main(args=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--mise-inventory",
+        nargs=2,
+        metavar=("REPO", "TAG"),
+        help="compare documented mise capabilities with local guide mentions",
+    )
+    mode.add_argument(
         "--mise-diff",
         nargs=3,
         metavar=("REPO", "FROM", "TO"),
-        help="compare documented commands, pages and schema keys at two local mise tags",
+        help="compare documented commands, aliases, flags, pages and schema paths at two local tags",
     )
     args = parser.parse_args(args)
-    if args.mise_diff:
+    if args.mise_inventory or args.mise_diff:
         try:
+            if args.mise_inventory:
+                report = inventory_report(*args.mise_inventory)
+                if args.json:
+                    print(json.dumps(report, indent=2, sort_keys=True))
+                else:
+                    print_inventory(report)
+                return 0
             report = mise_diff(*args.mise_diff)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             print(f"Incomplete mise comparison: {error}", file=sys.stderr)
@@ -270,13 +430,7 @@ def main(args=None):
         if args.json:
             print(json.dumps(report, indent=2))
         else:
-            print("mise", report["from"], "->", report["to"], report["changelog"])
-            for group, delta in groups.items():
-                for action, names in delta.items():
-                    if names:
-                        print(group, action)
-                        for name in names:
-                            print(" ", name)
+            print_diff(report)
         return 3 if any(any(delta.values()) for delta in groups.values()) else 0
     try:
         baseline = json.loads(BASE.read_text())

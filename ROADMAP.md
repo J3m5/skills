@@ -33,7 +33,9 @@ Check whether descriptions help more than additional skill names.
   runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
-  on main and in releases. Review candidate revisions separately. Use P0 to
+  on main and in releases. [Compare native capabilities](docs/tooling-maintenance.md#native-mise-coverage)
+  with explicit local and official examples. Prioritize a dependency preview,
+  flake selection and skill updates in disposable projects. Use P0 to
   decide whether to adopt a released guide or remove overlapping text.
   Recheck names, trust and activation before recommending a change.
   Keep MCP optional and scoped to the project.

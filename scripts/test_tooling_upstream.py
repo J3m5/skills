@@ -10,6 +10,7 @@ from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import patch
 
+import tooling_coverage as guides
 import tooling_upstream as monitor
 
 
@@ -90,6 +91,8 @@ class MiseDiffTests(unittest.TestCase):
                     "added": ["mise current ls"],
                     "removed": ["mise previous ls"],
                 },
+                "flags": {"added": [], "removed": []},
+                "aliases": {"added": [], "removed": []},
                 "pages": {"added": ["docs/after.md"], "removed": ["docs/before.md"]},
                 "sections": {"added": ["after"], "removed": ["before"]},
                 "keys": {
@@ -132,6 +135,186 @@ class MiseDiffTests(unittest.TestCase):
         ):
             monitor.mise_inventory("repo", "main")
         git.assert_not_called()
+
+    def test_official_entry_point_from_tag_not_manual_pages(self):
+        rows = self.inventory("v1.0.0", "skills", "tools")
+        rows[0] += "skills/mise/SKILL.md\0docs/cli/skills/index.md\0"
+        rows[1] += "refs/tags/v1.0.0:docs/cli/skills/index.md\0# `mise skills`\n"
+        rows.append("Run `mise skills ls`.")
+        with patch.object(subprocess, "check_output", side_effect=rows):
+            report = monitor.inventory_report("repo", "v1.0.0")
+        self.assertNotIn("skills/mise/SKILL.md", report["inventory"]["pages"])
+        self.assertEqual(
+            report["official_evidence"]["mise skills ls"], ["skills/mise/SKILL.md:1"]
+        )
+
+    def test_flag_only_release_and_alias_change(self):
+        old = self.inventory("v1.0.0", "skills", "tools")
+        new = self.inventory("v1.0.1", "skills", "tools")
+        for rows, tag, alias, flag in (
+            (old, "v1.0.0", "list", "--old"),
+            (new, "v1.0.1", "show", "-b --bump"),
+        ):
+            prefix = f"refs/tags/{tag}:docs/cli/skills.md\0"
+            rows[1] += (
+                f"{prefix}- **Aliases:** `{alias}`\n{prefix}- **`{flag}`** — details\n"
+            )
+        with (
+            patch.object(subprocess, "check_output", side_effect=old + new),
+            patch("sys.stdout", new_callable=io.StringIO) as output,
+        ):
+            code = monitor.main(["--json", "--mise-diff", "repo", "v1.0.0", "v1.0.1"])
+        self.assertEqual(code, 3)
+        report = json.loads(output.getvalue())
+        self.assertEqual(
+            report["changes"]["flags"],
+            {"added": ["mise skills ls --bump"], "removed": ["mise skills ls --old"]},
+        )
+        self.assertIn(
+            "mise skills ls -b -> mise skills ls --bump",
+            report["changes"]["aliases"]["added"],
+        )
+        self.assertEqual(report["unmentioned"]["flags"], ["mise skills ls --bump"])
+
+    def test_broken_flag_reference_is_incomplete(self):
+        rows = self.inventory("v1.0.0", "skills", "tools")
+        rows[1] += (
+            "refs/tags/v1.0.0:docs/cli/skills.md\0- **Usage:** `mise skills ls [FLAGS]`\n"
+        )
+        with (
+            patch.object(subprocess, "check_output", side_effect=rows),
+            patch("sys.stderr"),
+            patch("sys.stdout") as output,
+        ):
+            self.assertEqual(monitor.main(["--mise-inventory", "repo", "v1.0.0"]), 2)
+            output.write.assert_not_called()
+
+
+class GuideCoverageTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.skill = self.root / "mise/SKILL.md"
+        self.ref = self.root / "mise/references/tasks.md"
+        self.ref.parent.mkdir(parents=True)
+        self.skill.write_text("[Tasks](references/tasks.md#flags)\n")
+        self.ref.write_text("")
+        pages, lines = set(), []
+        for name, entries in {
+            "mise": ["- **`-E --env <ENV>`**"],
+            "mise exec": ["- **Aliases:** `x`", "- **`--flake[=FLAKE]`**"],
+            "mise dotfiles": ["- **Aliases:** `dot`"],
+            "mise dotfiles diff": ["- **`-n --dry-run`**"],
+            "mise deps": [],
+            "mise deps upgrade": ["- **`--bump`**"],
+            "mise run": [
+                "- **`--at <REV>`**",
+                "- **`--at-setup <CMD>`**",
+                "- **`-C --cd <DIR>`**",
+                "- **`--raw`**",
+            ],
+            "mise watch": ["- **`-n`**"],
+        }.items():
+            page = "docs/cli/" + name.replace(" ", "/") + ".md"
+            pages.add(page)
+            for entry in [f"# `{name}`", *entries]:
+                lines.append(f"tag:{page}\0{entry}")
+        self.inventory = {
+            **monitor.cli_inventory("\n".join(lines), "tag", pages),
+            "sections": {"bootstrap", "packages", "tasks"},
+            "keys": {
+                "bootstrap.packages",
+                "bootstrap.repeat",
+                "$defs.task",
+                "tasks.*.run",
+            },
+        }
+
+    def test_incomplete_docs_are_not_removals(self):
+        for entries in [
+            ["- **Usage:** `mise status [-J --json]`", "- **`-h --help`**"],
+            ["- **Usage:** `mise status [FLAGS]`", "- **`-h --help`**"],
+            ["- **`-f --first`**", "- **`-f --other`**"],
+            ["- **Aliases:** `x`, truncated"],
+            ["- **`--truncated"],
+        ]:
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                page = "docs/cli/status.md"
+                lines = "\n".join(
+                    f"tag:{page}\0{entry}" for entry in ["# `mise status`", *entries]
+                )
+                monitor.cli_inventory(lines, "tag", {page})
+
+    def test_command_flags_and_nested_sections(self):
+        self.ref.write_text(
+            "`mise x --flake=.` and `mise dot diff -n`\n"
+            "```sh\nMISE_TASK_LOGS=1 mise -E dev run -C sub --at-setup true --raw test\nmise watch -n\n```\n"
+            "`mise deps upgrade npm --bump`\n"
+            "```toml\n[bootstrap.packages]\n[tasks.test]\n```\n"
+        )
+        report = guides.coverage(self.inventory, self.root)
+        evidence = report["evidence"]
+        self.assertEqual(evidence["mise exec --flake"], ["mise/references/tasks.md:1"])
+        self.assertIn("mise dotfiles diff --dry-run", evidence)
+        self.assertIn("mise --env", evidence)
+        self.assertIn("mise run --cd", evidence)
+        self.assertIn("mise run --raw", evidence)
+        self.assertIn("mise run --at-setup", evidence)
+        self.assertIn("mise watch -n", evidence)
+        self.assertIn("mise deps upgrade --bump", evidence)
+        self.assertIn("mise run --at", report["unmentioned"]["flags"])
+        self.assertIn("bootstrap.packages", evidence)
+        self.assertEqual(report["unmentioned"]["sections"], ["packages"])
+        self.assertEqual(report["unmentioned"]["keys"], ["bootstrap.repeat"])
+
+    def test_pass_through_unlinked_and_prose_do_not_count(self):
+        self.ref.write_text(
+            "[Cycle](tasks.md)\n"
+            "`mise x -- tool --flake` and `mise run demo --at`\n"
+            "`mise deps` and plain prose about mise deps upgrade.\n"
+            "A standalone `--bump` or `--flake` has no owner.\n"
+        )
+        self.ref.with_name("unused.md").write_text("`mise deps upgrade`")
+        other = self.root / "mise/tests"
+        other.mkdir()
+        (other / "example.md").write_text("`mise deps upgrade`")
+        result = guides.coverage(self.inventory, self.root)
+        self.assertIn("mise deps upgrade", result["unmentioned"]["commands"])
+        for flag in ("mise exec --flake", "mise run --at", "mise deps upgrade --bump"):
+            self.assertIn(flag, result["unmentioned"]["flags"])
+
+    def test_official_guidance_is_separate_from_local_mentions(self):
+        self.ref.write_text("`mise x --flake`")
+        report = guides.coverage(
+            self.inventory,
+            self.root,
+            "`mise exec --flake` and `mise deps upgrade`. [Manual](docs/cli.md)",
+        )
+        self.assertEqual(report["official_only"], ["mise deps upgrade"])
+        self.assertEqual(
+            report["official_evidence"]["mise exec --flake"], ["skills/mise/SKILL.md:1"]
+        )
+        self.assertNotIn("mise deps upgrade", report["unmentioned"]["commands"])
+        self.assertIn("mise deps upgrade --bump", report["unmentioned"]["flags"])
+
+    def test_inventory_json_is_stable_and_read_only(self):
+        with (
+            patch.object(
+                monitor, "mise_inventory", return_value=(self.inventory, None)
+            ),
+            patch.object(monitor, "fetch") as api,
+        ):
+            with patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(
+                    monitor.main(["--mise-inventory", "repo", "v1.0.0", "--json"]), 0
+                )
+            report = json.loads(output.getvalue())
+            self.assertEqual(report["tag"], "v1.0.0")
+            self.assertEqual(report["inventory"]["aliases"]["mise x"], "mise exec")
+            self.assertIn("mise deps upgrade", report["inventory"]["commands"])
+            self.assertEqual(report["inventory"]["flags"], self.inventory["flags"])
+            api.assert_not_called()
 
 
 class WatchTests(unittest.TestCase):
