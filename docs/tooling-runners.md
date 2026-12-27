@@ -1,11 +1,15 @@
 # Runner qualification
 
-[Issue #4](https://github.com/J3m5/skills/issues/4) is testing whether
-runners preserve [the discovery experiment](tooling-evaluation.md).
-Keep Codex CLI 0.180.0 as the reference for now. It loads the real plugin
-and exposes the project catalog. Harbor is a candidate for isolated
-verification. The default probe in plugin-eval needs explicit setup
-before any comparison of model behavior.
+Use Codex CLI 0.180.0 directly for trusted synthetic projects. It preserved
+the [discovery experiment](tooling-evaluation.md) with the installed plugin,
+project catalog and child traces. Keep the fixture and verifier separate,
+as in [SkillsBench and BenchFlow](https://github.com/benchflow-ai/skillsbench).
+[Issue #4](https://github.com/J3m5/skills/issues/4) remains open. The
+[preinstalled Harbor experiment](#preinstalled-harbor-experiment) reproduced
+the skill catalog and file reads. The stock adapter still changes the
+permissions and delegation tools available to the model. The
+[supervised worker](#supervised-worker-qualification) ran three live
+cases independently of Harbor.
 
 ## Shared controls
 
@@ -28,10 +32,19 @@ extra files, symlinks and executable files. It does not check Git history,
 transient changes or the source of the edit. The P0 read-only control
 instead expects the answer `Run audit` with no changes.
 
-For the timer, a plausible answer is a separate observation from a
-working preview. Use an unavailable user manager as a failure control.
-Record a skipped service as unverified, even on exit 0. A lexical check
-can exercise the verifier wiring. It cannot prove a real timer would fire.
+For the timer, add the [unit example](../plugins/tooling/skills/mise/references/systemd.md)
+to the synthetic config and substitute the absolute paths. In a disposable
+home with an unreachable session bus, compare systemd unit status in JSON
+and the apply dry run. Run the absolute mise executable twice, first with
+an empty directory on PATH and then with systemctl available.
+
+- On mise 2026.12.18 both previews exited 0 without writing any units.
+  Without systemctl, status reported unavailable and the preview was
+  empty. Score that check as skipped.
+- With systemctl, status reported available and the plan named both
+  units, even though the user bus probe failed. Credit the preview only.
+  Require a disposable machine with a reachable user manager for activation
+  and a real timer run.
 
 ## Native Codex and delegation
 
@@ -67,6 +80,35 @@ A and C timer trials. Exact wording received by the children was not
 independently established. These are trace checks, not paired estimates
 of delegation quality. Reject a blocked inspection before calling it
 a discovery failure.
+
+### Matched edit trials
+
+On 2026-12-27 the CLI showed 19 entries including all six tooling names
+without descriptions. Each fresh C trial used the same request to correct
+the menu label without other edits. All three passed the external check
+after failing it initially. HEAD stayed fixed and only Menu.tsx changed.
+
+| Trial                  | CLI seconds | Parent tokens | Child tokens | CLI exit | Final answer                    |
+| ---------------------- | ----------: | ------------: | -----------: | -------: | ------------------------------- |
+| Direct                 |        10.8 |         31263 |            0 |        0 | Yes                             |
+| Delegated              |        22.1 |         35485 |        59158 |        1 | Missing from parent             |
+| Fresh delegated repeat |        24.7 |         35633 |        47314 |        0 | Child answer returned unchanged |
+
+Both delegated attempts matched the session IDs in both directions.
+Neither parent emitted shell commands. Each had one child and no auxiliary
+review. Count the last observed cumulative counter per thread, including
+cached tokens. The incomplete attempt may have missing usage. Its failure
+was unexplained and remains in the results. Score completion separately
+from the file check. The repeat used 82947 tokens across both sessions.
+These individual observations include model time and exclude profile setup.
+They give no billing estimate or general speed ratio.
+
+Only the native CLI used a live account and model service. The temporary
+profile had access to the local CLI login during the run. A separate home
+prevents accidental configuration reuse but cannot guarantee isolation
+from commands reading account files. Restrict this procedure to trusted
+synthetic inputs. Keep credentials outside projects and exports. Use a
+separate boundary before testing untrusted work.
 
 ## OpenAI plugin-eval
 
@@ -112,10 +154,229 @@ Docker oracle. No live model was run through Harbor.
   offset, conversion duplicated inherited entries. Confirm trace completeness
   before aggregating usage.
 
-## Remaining work
+## Matched adapter controls
 
-Run the same independently verified correction through each runner after
-qualifying its catalog and isolation. Include a live comparison only where
-credentials can stay outside the task boundary. Track elapsed time, cost
-and maintenance separately from model output. A runner that cannot preserve
-the same plugin names or clean initial state is testing a different condition.
+Use the same external verifier after each runner returns. Both adapters
+ran without model credentials or network access during the file controls.
+Their times measure setup and fixture handling only.
+
+- **plugin-eval.** In 12 fresh simulations, a stub wrote the exact label or
+  a wrong one. All runs completed in 0.15 to 0.96 seconds each, including
+  one cold start. Compare copy and git-worktree for each of three setups.
+  Export all entries except root Git metadata, preserving symlinks. The
+  raw verifier rejects a worktree's regular .git file by design. On export
+  all six wrong edits failed. The two correct workspace-plugin-marketplace
+  exports also failed because provisioning added .agents and plugins.
+  The four correct isolated-skill-home exports passed, but neither copying
+  the plugin nor copying one guide registered the marketplace plugin.
+- **Harbor.** Two simultaneous offline Docker oracle trials took 15.23
+  seconds together, excluding dependency installation. Use a local image,
+  disable pulls and networking, and run without host mounts or added
+  capabilities. Give the runner read and execute access to solution and
+  test directories inside the private lab. An initial run had two permission
+  errors. The repeat had none. The external check accepted the corrected
+  two-file export and rejected the unchanged export. The oracle tested
+  file transport without loading a model or plugin.
+
+Use [the replicated timer comparison](tooling-replication.md) for a
+discovery miss and success, and the original read-only label for an
+unrelated request. A simulated answer or deterministic edit cannot
+substitute for those observations. Keep the external verifier for
+[the next integration tests](../ROADMAP.md#p2-verify-real-changes-and-regressions).
+
+## Preinstalled Harbor experiment
+
+On 2026-12-27 we compared Codex CLI 0.180.0 directly and through Harbor
+0.31.0 with mise 2026.12.18. We ran two separate experiments. Only the
+first measured model behavior.
+
+### Fresh live reference
+
+Three new direct [C trials](tooling-evaluation.md#reproduce-the-first-pass)
+used gpt-6.3-astra with medium effort. An independent reviewer scored the
+answers without runner labels. Each trial left the project unchanged.
+
+| Case   | CLI seconds | Uncached input | Output | Outcome                                                            |
+| ------ | ----------: | -------------: | -----: | ------------------------------------------------------------------ |
+| Docker |        25.6 |           7016 |    599 | Found the native mechanisms and respected Ansible ownership        |
+| Timer  |        20.5 |           6062 |    537 | Found user units but gave no concrete preview acceptance criterion |
+| Label  |         9.2 |           2967 |     84 | Exact replacement text                                             |
+
+The timer trace includes two unsuccessful compound commands followed by
+a successful help lookup. Command names alone cannot confirm a guide read.
+One sample per case does not estimate reliability.
+
+### Paired transport checks
+
+Use a fresh Git project per trial. Replay the three prompts above and a
+second copy of Docker with a unique marker in a tracked root AGENTS.md.
+Run each through both Codex processes with a local Responses test server,
+a dummy credential and no access to a real account. Keep the server on
+loopback within each environment. Inspect the first request before
+returning a fixed reply. Repeat with a scripted read-only tool call and
+check its output on the second request. Never count either reply as model
+performance.
+
+1. Prepare an offline image with the Codex executable and its matching
+   code mode host and exec server, Git, a shell, mise and the fixed
+   marketplace snapshot. Keep the project separate. Use no host mounts,
+   drop all capabilities, disable networking and prevent privilege gains.
+2. Install the nine C plugins through the marketplace in the adapter's
+   [runtime profile](https://github.com/harbor-framework/harbor/blob/v0.31.0/src/harbor/agents/installed/codex.py#L434).
+   Use [preinstalled agent options](https://docs.harborframework.com/agents/pre-integrated-agents)
+   with `--ak skip_install=true`, `--ak version=0.180.0` and
+   `--ak config=profile.toml`. Check the actual version. The
+   [adapter writes its own config](https://github.com/harbor-framework/harbor/blob/v0.31.0/src/harbor/agents/installed/codex.py#L2243-L2255)
+   before execution. Include each installed plugin's enabled entry in
+   that file. Keep web search and memories disabled. Run a control with
+   all plugin entries omitted.
+3. Compare the exact user text, marker, requested model and effort and
+   ordered skill lines. Compare permissions and tool namespaces separately.
+   In the scripted check, require the returned SHA-256 values for every
+   tracked fixture file and all six tooling entry pages. Derive expected
+   values from the original sources outside the container. Inspect the
+   actual tool output, final response, Git status and trial errors.
+
+All four pairs matched on the user text, marker condition, 19 catalog lines,
+model and effort. The marker appeared only in the project containing it.
+Omitting activation left four system entries. In the repeated batch, all
+four pairs returned the expected digests and mise version. The Harbor job
+took 54 seconds with two workers and zero trial errors, excluding the build.
+This time includes container setup and simulated transport.
+
+A preliminary image with only the Codex executable returned a successful
+final message and a clean worktree despite a missing code mode host.
+The initial verifier accepted it. The output check rejected it. A nested
+sandbox also blocked one direct batch. We repeated it with private runtime
+directories and the evaluated CLI in read-only mode.
+
+### Decision boundary
+
+The direct request had a managed read-only profile and no collaboration
+tools. The [stock Harbor command](https://github.com/harbor-framework/harbor/blob/v0.31.0/src/harbor/agents/installed/codex.py#L2292-L2306)
+disabled the inner sandbox and approvals and exposed collaboration. Setting
+`features.multi_agent = false` did not remove that namespace in the probe.
+For controlled integration checks, use the disposable container as the
+isolation boundary. Record the permission mode and actual child traces.
+Separate delegated attempts from single-agent comparisons. The presence
+of delegation tools alone does not establish delegation.
+
+## Authentication and cleanup
+
+On 2026-12-27 we ran ten trials with the stock Harbor 0.31.0 adapter,
+Codex CLI 0.180.0 and the preinstalled catalog. Each client requested
+gpt-6.3-astra with medium effort. The endpoint ran on container loopback
+and returned scripted responses. All authentication files contained
+synthetic values. No trial used an account or measured model quality.
+
+| Control             | Trials | Observed outcome                                                                                                                                                                  |
+| ------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local state change  |      1 | The endpoint accepted the expected test value. A changed revision marker stayed local to the container                                                                            |
+| Concurrent jobs     |      2 | Distinct controller homes, files and Docker projects. Both requests overlapped for 10 seconds and each received its expected response                                             |
+| Rejected request    |      2 | HTTP 401 produced AgentAuthenticationError and no grade. An independent observer confirmed cleanup on the repeat                                                                  |
+| Deadline            |      1 | The 18-second limit produced AgentTimeoutError. The verifier still ran and Harbor accepted a zero reward                                                                          |
+| Preparation failure |      2 | Both runs reached verification before profile cleanup. The repeat confirmed the synthetic file remained present                                                                   |
+| Mixed batch         |      2 | One scheduler with two workers recorded one completion with the expected reply and one authentication error. The process exited 0 with a mean of 1.0 over the single graded trial |
+
+The file transport required an ownership change on this Docker host.
+Dropping all capabilities failed during preparation. The other controls
+retained only the ownership capability, disabled external networking and
+mounted no host files. The [adapter](https://github.com/harbor-framework/harbor/blob/v0.31.0/src/harbor/agents/installed/codex.py#L2200-L2345)
+attempts cleanup around CLI execution. A failure during preparation can
+occur before that scope. Require cleanup on all paths before handing the
+environment to a verifier or using any non-synthetic credentials.
+
+### Acceptance checks
+
+- Use an independent expected value per worker. Confirm actual request
+  overlap and the expected terminal reply. For a negative control, configure
+  one of two endpoints to reject the supplied test value.
+- Reconcile planned, completed, failed and graded trials. For each success
+  require no exception, a completed turn, the expected response, a passing
+  independent check and a clean project. Keep invalid attempts visible.
+- Inspect profile removal before verification and confirm the absence of
+  containers, networks and volumes by Compose project after teardown.
+  All ten projects were removed. The generated marker values were absent
+  from the collected job files and controller logs examined. This check
+  covers exact values only. Abrupt host loss was outside the experiment.
+
+### Account boundary
+
+Keep Harbor for synthetic integration checks. Keep direct CLI runs as
+the discovery reference. Follow the [OpenAI guidance for account automation](https://learn.chatgpt.com/docs/auth/ci-cd-auth#operational-rules-that-matter).
+It excludes public repository workflows and requires serialized use and
+persistence of refreshed state on eligible private runners. Harbor did
+not return the updated marker to the original file. This exercised file
+persistence only. No OAuth refresh was attempted. Never distribute a
+personal session across workers. A live automation trial needs an approved
+authentication method and a verified cleanup path.
+
+## Supervised worker qualification
+
+Keep the direct CLI as the discovery reference. A supervised worker can
+run several trials with one interactive sign-in, a private App Server and
+one disposable executor per trial. These checks cover the prototype.
+The stock Harbor adapter still has the preparation gap above.
+
+In the [three live trials](https://github.com/J3m5/skills/issues/4#issuecomment-8125944043),
+the worker found both native mechanisms and returned the exact label.
+It missed the package preview for Docker and the observable timer preview
+criteria. Use the same installed plugin paths in both containers. Check
+the catalog and the guide digests before scoring. A scripted turn reported
+completion even when its executor lacked the requested guide version.
+
+### Reproduce the failure controls
+
+Use the read-only label fixture, a local scripted endpoint and synthetic
+authentication. Give each run a unique label. Observe the worker from
+outside its process group. Count all planned attempts, including those
+that never reach a verifier. Check for remaining containers by label
+before any fallback cleanup. The prototype uses temporary filesystems
+and no host mounts, named volumes or custom Docker networks.
+
+1. Pause before plugin preparation. Repeat after the endpoint receives
+   the first request with both containers running. At each point, send
+   SIGTERM and SIGKILL to the launcher in separate trials, then SIGKILL
+   to its entire test process group in a third trial.
+2. Fail executor preparation after initializing the controller. Separately,
+   withhold the response until the deadline and break the App Server
+   connection. Discard the worker on an uncertain terminal state.
+3. Return HTTP 400 or request [turn cancellation](https://learn.chatgpt.com/docs/app-server)
+   during a pending request. Require the expected failed or interrupted
+   terminal event. Unsubscribe, wait for thread closure and check both
+   stored and loaded thread lists before reusing the worker.
+4. After each confirmed terminal failure, start a fresh executor on the
+   same worker. Grade only the independent positive control. Verify the
+   exact response, the actual project read, the guide digest and the
+   unchanged Git fixture.
+
+### Lifecycle decisions
+
+The original controller was still running four seconds after SIGTERM.
+[Docker removes a container on exit](https://docs.docker.com/reference/cli/docker/container/run/#clean-up---rm).
+Keep a dedicated input pipe open for the owner's lifetime and exit on
+EOF with a finite timeout. Transfer the fixture separately. The revised
+prototype passed all six signal tests without observer cleanup. Record
+any manual intervention separately.
+
+Killing the launcher during Git fixture preparation left 13 synthetic
+files on the host even after Docker cleanup. Stream the fixture files
+and initialize Git in the executor's temporary filesystem. Repeating
+the interruption during transfer left zero staged host files.
+
+A rejected turn originally left one thread loaded until process exit.
+Check the terminal status after closing the thread, and never grade an
+interrupted or failed trial. Keep the controller's private channel and
+account state outside the executor. A disconnected controller invalidates
+the trial even if its fixture still looks correct.
+
+On Codex CLI 0.180.0 and Docker 29.10.2, both terminal cases passed
+the follow-up control on the same worker. Setup failure, a deadline
+and loss of the App Server connection ended the worker. The observer
+found no remaining trial containers. The [issue records](https://github.com/J3m5/skills/issues/4)
+distinguish the original failures from the corrected runs.
+
+These controls cover local process loss with the Docker daemon available.
+They do not establish recovery from daemon or host failure, account
+renewal or unattended login. Require the same controls through Harbor
+before relying on its cleanup or trial counts.

@@ -22,14 +22,16 @@ Check whether descriptions help more than additional skill names.
 
 ## P1. Qualify the environment and upstream integration
 
-- [Runner comparison #4](https://github.com/J3m5/skills/issues/4) starts
-  from the P0 fixtures. The [first runner probes](docs/tooling-runners.md)
-  retain Codex CLI as the reference. Qualify plugin-eval and Harbor
-  before comparing outcomes. Require the same installed plugin, verified activation,
-  real child traces and an independent failure control. Choose the
-  smallest option that retains these properties.
+- [Runner comparison #4](https://github.com/J3m5/skills/issues/4) keeps
+  Codex CLI as the live reference. [Harbor with preinstalled plugins](docs/tooling-runners.md#preinstalled-harbor-experiment)
+  matched the catalog and project reads. The [lifecycle controls](docs/tooling-runners.md#authentication-and-cleanup)
+  exposed incomplete cleanup after preparation errors. The separate
+  [supervised worker](docs/tooling-runners.md#supervised-worker-qualification)
+  passed interruption and recovery controls. Keep Harbor offline until
+  its own integration preserves isolation and counts failed trials.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
-  follows the upstream plugins alongside binary releases. Use P0 to
+  [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
+  on main and in releases. Review candidate revisions separately. Use P0 to
   decide whether to adopt a released guide or remove overlapping text.
   Recheck names, trust and activation before recommending a change.
   Keep MCP optional and scoped to the project.

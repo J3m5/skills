@@ -44,8 +44,9 @@ and a space. Exclude all of H from spontaneous activation rates. The
 label case in H is a forced distraction.
 
 Use one independent top-level session per cell, without memories, prior
-turns, web search or nested delegation. Run cells in parallel with a
-bounded queue. Keep the verifier, other cases and scoring rules outside
+turns, web search or nested delegation. Respect the
+[account boundary](tooling-runners.md#account-boundary) for every runner.
+Use a bounded queue only with authentication suitable for concurrency. Keep the verifier, other cases and scoring rules outside
 the project. Never pass the evaluator instructions as part of the task.
 Use a disposable home and Codex profile, read-only sandbox,
 no approvals, and the CLI's approved authentication. Keep credentials,
