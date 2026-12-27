@@ -202,3 +202,79 @@ replacing `start web --if-changed` with plain start left the old HTTP
 response in place. A fixed port collision and a wrong response body also
 failed the controls. Keep the paired cases for regression testing before
 changing default skill activation.
+
+## Full catalog discovery
+
+Replay [cases 12 to 14](../scripts/tooling-scenarios.md#prompts) with the
+[supervised worker](tooling-runners.md#launcher-contract). Use a launcher
+that accepts these case identifiers, the exact prompts and project files.
+Keep the project separate from the catalog, rubric and controller.
+The standalone client accepts an optional `-guided` suffix for a separate
+control. Use the plain identifiers to observe spontaneous selection.
+
+```bash
+results="$(mktemp -d)"
+for trial in npm-preview flake-choice guide-link; do
+  python3 -B scripts/tooling_worker.py "$trial" "$results/$trial" || break
+done
+```
+
+On 2026-12-27 the three serial read-only trials used Codex 0.180.0,
+gpt-6.3-astra medium, mise 2026.12.20 and the full local marketplace
+at [261097e](https://github.com/J3m5/skills/commit/261097ea68c8366da51e2a1c1eb170e51c7e6c5c).
+All 12 plugins were installed in fresh profiles on both sides. The
+App Server listed 29 enabled entries. The prompt inspection showed 26
+names without descriptions, including the six tooling skills. Explicit-only
+skills can be installed without appearing in this list. No project agent
+instructions, MCP or explicit skill name guided selection.
+
+Check the catalog and hashes of the mise guide and three references
+before and after each trial. Match the complete guide text against actual
+command output. A requested path alone is insufficient. In the table,
+read numbers identify command events returning the entry point followed
+by the relevant reference. Times include worker startup and cleanup.
+Tokens include cached input.
+
+| Trial                | Reads | Reference         | Seconds | Commands | Tokens | Cached input |
+| -------------------- | ----- | ----------------- | ------: | -------: | -----: | -----------: |
+| npm-preview          | 1, 2  | lockfiles         |   39.36 |        2 |  34359 |        28677 |
+| flake-choice         | 1, 2  | environments      |   43.71 |        3 |  46005 |        40722 |
+| guide-link           | 2, 3  | agent-integration |   46.52 |        4 |  60942 |        53413 |
+| flake-choice revised | 1, 2  | environments      |   42.03 |        3 |  48766 |        42476 |
+| guide-link revised   | 2, 3  | agent-integration |   44.35 |        4 |  60088 |        52773 |
+
+Both guide-link sessions first tried brace expansion under `sh` and
+recovered with explicit paths. The original reference read returned
+the full file even though a later directory listing in the same command
+failed. In the npm session a separate `file` probe was unavailable.
+Inspect returned content before classifying a read from an exit status.
+
+Independent reviewers assessed anonymized answers. All three original
+sessions retrieved `tooling:mise` and its relevant reference spontaneously
+and proposed the native operation. The [native controls](../ROADMAP.md#native-mise-workflows)
+revealed differences in answer quality.
+
+- **npm.** The answer separated the JSON bump preview from the descriptive
+  lock-only preview and proposed comparing both files before and after.
+- **Flake.** The answer assumed a path under `/nix/store`. The
+  [prepared shell](tooling-maintenance.md#prepared-flake-replay) used a
+  private root. After clarifying relocation, the repeat proposed checking the actual
+  path and version without requiring a fixed prefix.
+- **Skills.** The answer protected local links and instructions but omitted
+  the profile and experimental setting. After grouping the stale-link checks,
+  the repeat included both and described what to inspect in a fresh host.
+  The fixture contains only a declaration. It cannot prove a particular
+  link was active.
+
+The first repeat used the revised environment reference. The second also
+included the revised agent integration reference. Both used fresh profiles
+and the original prompts. No checkout changed. Empty session lists and
+worker removal were checked after each successful trial. Two preparation
+failures before model execution involved a read-only controller lock and
+an executable inaccessible to the fixture user. Both were corrected before
+scoring. Keep raw command traces private.
+
+These are single observations per input and revision. Two prompts name
+mise and the third project contains `mise.toml`. This measures spontaneous
+guide retrieval with those cues. It does not establish a general trigger
+rate, isolate the guide's contribution from CLI help or measure billing.

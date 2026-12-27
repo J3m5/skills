@@ -25,7 +25,9 @@ does not ensure an offline shell is ready.
   unless explicitly requested after review. It executes project code on the host.
 - Compare `mise x --no-flake -- COMMAND` using the resolved executable,
   its version and a known variable. Check PATH order when both layers
-  supply the same command.
+  supply the same command. Record `command -v` and the version inside
+  each invocation. mise can relocate flake binaries under its private
+  Nix root. A hard-coded `/nix/store` path cannot prove selection.
 
 ## Values and files
 

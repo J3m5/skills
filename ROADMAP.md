@@ -168,6 +168,8 @@ This task runs separately from `check`.
 - Verify the builtin provider, version and path. Exercise local collisions,
   repeated instruction edits, pruning and refusal of an external guide link.
 
-Next, replay [cases 12 to 14](scripts/tooling-scenarios.md#prompts) with
-the complete catalog. Measure discovery separately from the answer
-quality seen when the guide is supplied.
+In the [full catalog replay](docs/tooling-evaluation.md#full-catalog-discovery),
+all three sessions retrieved the mise guide and relevant reference.
+Check answer accuracy against the native controls even when routing works.
+Repeat the natural prompts across fresh profiles before revisiting skill
+names or activation defaults.

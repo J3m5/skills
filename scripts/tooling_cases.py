@@ -1,5 +1,7 @@
 """Shared synthetic inputs for deterministic integration and read-only discovery."""
 
+import json
+
 from tooling_fixture import example
 
 GUIDE = "arbitre/references/integration.md"
@@ -38,8 +40,52 @@ proxy = false
     }
 
 
-# Only the read-only request and the project's starting files reach the worker.
+def npm_files():
+    manifest = {
+        "name": "demo",
+        "version": "1.0.0",
+        "dependencies": {"demo-lib": "^1.0.0"},
+    }
+    lock = {
+        "name": "demo",
+        "version": "1.0.0",
+        "lockfileVersion": 3,
+        "packages": {"": manifest, "node_modules/demo-lib": {"version": "1.0.0"}},
+    }
+    return {
+        "package.json": json.dumps(manifest) + "\n",
+        "package-lock.json": json.dumps(lock) + "\n",
+    }
+
+
+def flake_files():
+    return {
+        "mise.toml": '[env]\n_.path = ["./bin"]\n',
+        "bin/jq": "#!/bin/sh\necho project\n",
+        "flake.nix": """{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/dd3cfcafd3168dacca0c76edcb40f60247041ade";
+  outputs = { self, nixpkgs }:
+    let pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    in { devShells.x86_64-linux.default = pkgs.mkShell {
+      packages = [ pkgs.jq ];
+      shellHook = "touch hook-ran";
+    }; };
+}
+""",
+    }
+
+
+def guide_files():
+    return {
+        "mise.toml": '[skills.demo]\nsource = "github:git.example.com/team/guides"\nversion = "1.1"\n'
+    }
+
+
+# Numbers refer to the read-only prompts in tooling-scenarios.md.
 CASES = {
+    "npm-preview": ("tooling:mise", 12, npm_files),
+    "flake-choice": ("tooling:mise", 13, flake_files),
+    "guide-link": ("tooling:mise", 14, guide_files),
     "git-ci": (
         "tooling:arbitre",
         (

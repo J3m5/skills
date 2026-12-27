@@ -48,13 +48,21 @@ successful explicit invocation only proves that the guide can be loaded.
   the link. For GitHub imports, 2026.12.6 supports project patches without
   editing installed copies. Recheck patches against a new upstream commit.
 
-On 2026.12.18 and .20, check the experimental setting before interpreting
-an empty list. A disabled `[skills]` can be ignored with a warning.
 For a release selector, preview `mise skills upgrade --bump --dry-run`.
 A normal upgrade refreshes `mise.lock` within the configured selector.
-A bump can also rewrite the declaring config. Check the selected tag and commit, then
-resync and inspect the linked `SKILL.md`. A successful upgrade can leave
-the old link active.
+A bump can also rewrite the declaring config.
+
+## Diagnose stale instructions
+
+1. Match the agent's checkout and profile. On 2026.12.18 and .20,
+   check the experimental setting first. Disabled `[skills]` declarations
+   can be ignored with a warning even if `mise skills ls --json` succeeds.
+2. Compare selector, locked commit, listed path and resolved `SKILL.md`.
+   An upgrade can leave the old link active. When authorized, sync with
+   the same profile to retarget managed links. Check pruning settings
+   and leave `--agents-md` off to preserve team instructions.
+3. Recheck the target and the enabled path in the host's fresh catalog.
+   Verify which file the agent actually reads before changing the guide.
 
 ## Sync only the intended scope
 

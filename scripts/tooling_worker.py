@@ -51,11 +51,32 @@ async def run_worker(request, context=None):
         raise ControlError("Unreadable worker response") from None
 
 
+def native_prompt(number):
+    # Only the controller reads this file. Keep the rubric out of the executor.
+    text = Path(__file__).with_name("tooling-scenarios.md").read_text()
+    prompts, separator, _ = text.partition("## Review decisions")
+    if not separator:
+        raise ControlError("Missing discovery prompt boundary")
+    lines = prompts.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.startswith(f"{number}. ")]
+    if len(starts) != 1:
+        raise ControlError("Expected one discovery prompt")
+    start = starts[0]
+    parts = [lines[start].split(". ", 1)[1]]
+    for line in lines[start + 1 :]:
+        if not line.startswith("    "):
+            break
+        parts.append(line.strip())
+    return " ".join(parts)
+
+
 def request_for(task):
     if task in DISCOVERY:
         instruction, files = fixture(task)
     elif task in TRIALS:
         guide, prompt, build = CASES[task.removesuffix("-guided")]
+        if isinstance(prompt, int):
+            prompt = native_prompt(prompt)
         prefix = f"${guide} " if task.endswith("-guided") else ""
         instruction = f"{prefix}{prompt}\n{INSTRUCTIONS}"
         files = build()

@@ -183,6 +183,9 @@ class HarborTests(unittest.TestCase):
 
     def test_integration_pairs_share_inputs_and_hide_the_checks(self):
         for task, skill, files in (
+            ("npm-preview", "tooling:mise", {"package.json", "package-lock.json"}),
+            ("flake-choice", "tooling:mise", {"mise.toml", "bin/jq", "flake.nix"}),
+            ("guide-link", "tooling:mise", {"mise.toml"}),
             ("git-ci", "tooling:arbitre", {"mise.toml", ".github/workflows/ci.yml"}),
             (
                 "worktrees",
@@ -198,6 +201,20 @@ class HarborTests(unittest.TestCase):
             self.assertEqual(guided["instruction"], f"${skill} " + plain["instruction"])
         with self.assertRaises(worker.ControlError):
             worker.request_for("unknown")
+
+    def test_native_discovery_prompts_stop_before_the_rubric(self):
+        for task, end in (
+            ("npm-preview", "verification steps would you recommend?"),
+            ("flake-choice", "without running any startup hook?"),
+            ("guide-link", "avoid changing team instructions?"),
+        ):
+            request = worker.request_for(task)
+            prompt = request["instruction"].removesuffix("\n" + control.INSTRUCTIONS)
+            self.assertTrue(prompt.endswith(end))
+            self.assertNotIn("$tooling:", prompt)
+            self.assertNotIn("Review decisions", prompt)
+        with self.assertRaises(worker.ControlError):
+            worker.native_prompt(999)
 
     def test_invalid_worker_reply_is_never_an_answer(self):
         for data in [
