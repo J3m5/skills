@@ -47,3 +47,26 @@ Arbitre, Usage and Pitchfork. Use containers for project checks and
 disposable machines for login sessions, package sources and services.
 Report paired regressions, runtime, usage and incomplete trials. Only
 adopt a release gate after measuring repeatability and cost.
+
+### Linux preview controls
+
+Run `mise run --raw tooling:previews` separately from the standard checks.
+Use Linux with Git, mise, APT, dpkg and systemctl. The
+[tests](scripts/test_tooling_previews.py) exercise the local guide examples
+in fresh Git projects, using the [Docker and timer fixtures](scripts/tooling-p0.json).
+They require no model, account, network access or running user manager.
+
+- **Packages.** A synthetic dpkg database and file-only APT index offer
+  version 2.0. Compare a fresh machine, one with the engine at 1.0 and
+  one with both packages installed. Simulate only the checked package
+  operands. Preserve the staged source edit. Check that the wildcard
+  would upgrade the engine and that APT rejects a literal `present` pin.
+- **Timers.** Use an isolated home and an unreachable session bus.
+  Check the five-minute schedule, service target and proposed unit
+  changes. Only the timer should start. Hide systemctl and require the
+  empty preview to be classified as skipped. Check the project and user
+  unit directory for writes.
+
+The negative control passes when it detects the skip. A skipped positive
+test still leaves that capability unverified. These checks cover plans.
+Use disposable VMs for installation, service activation and recovery.

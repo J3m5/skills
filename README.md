@@ -159,6 +159,7 @@ The mise lock covers direct tools. uv and pnpm resolve their own dependencies.
 | Task                                                | Coverage                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `mise run --raw check`                              | Formatting, Markdown, privacy and marketplace validation                                                   |
+| `mise run --raw tooling:previews`                   | [Linux APT and systemd preview regressions](ROADMAP.md#linux-preview-controls) in disposable fixtures      |
 | `mise run --raw plugins:check`                      | Manifest consistency, skill names, metadata, references and regression tests                               |
 | `mise run --raw plugins:test` (alias `plugin-test`) | Local installation, catalog, explicit invocation and project overrides with Codex CLI and a loopback model |
 | `mise run --raw marketplace:sync`                   | Generate Claude Code entries from the shared plugin metadata                                               |

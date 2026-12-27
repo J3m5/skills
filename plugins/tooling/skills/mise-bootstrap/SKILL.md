@@ -75,11 +75,27 @@ in `[bootstrap.apt.sources]`. A source named `docker` writes
 in a differently named file. Inspect suite, component, architecture and
 Signed-By. Stop at a plan on overlap until migration and rollback are tested.
 
-Check `[bootstrap.packages]` entries such as `apt:docker-ce` and the
-vendor's current platform and signing instructions. A new source can
-change package selection after an index refresh. Check the actual origin,
-versions and service state in a disposable machine. Run the same plan again
-and account for remaining changes.
+Verify the repository URL, signing key and release against the vendor's
+instructions. If Ansible owns the source and keyring, leave both there.
+Only declare packages that no other manager owns. This example
+covers the Docker Engine and CLI packages.
+
+```toml
+[bootstrap.packages]
+"apt:docker-ce" = "latest"
+"apt:docker-ce-cli" = "latest"
+```
+
+With `apply`, [`latest` accepts an installed version](https://mise.jdx.dev/bootstrap/packages/#version-pins).
+Keep upgrades separate. A string such as `present` becomes a literal
+version pin. APT can expand `*` to a newer version.
+
+Review the source separately. Preview packages with
+`mise bootstrap packages apply --manager apt --dry-run`. Check candidate
+origins after refreshing metadata in a disposable machine. Compare fresh
+and existing installations. Only missing packages should be selected.
+Stop on an unexpected upgrade or removal. Verify service state and a
+second plan after installation.
 
 Use [services](https://mise.jdx.dev/bootstrap/services.html) for existing
 units, [systemd user units](../mise/references/systemd.md) for a recurring job and
