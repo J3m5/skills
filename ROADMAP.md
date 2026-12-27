@@ -30,9 +30,10 @@ Check whether descriptions help more than additional skill names.
   passed interruption and recovery controls. The [mixed Harbor job](docs/tooling-runners.md#mixed-harbor-job)
   detects an ungraded interruption despite a perfect reported mean.
   [Four infrastructure failures](docs/tooling-runners.md#infrastructure-failures)
-  stayed ungraded and left no trial resources. Next, compare one
-  supervised label trial with the direct CLI before extending the
-  adapter to other cases. Keep live runs out of automated checks.
+  stayed ungraded and left no trial resources. The [supervised label case](docs/tooling-runners.md#supervised-single-case)
+  matched the direct CLI after isolating plugin startup. Compare Docker
+  and timer discovery next, with independent review and matched timing
+  boundaries. Keep live runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to

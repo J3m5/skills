@@ -1,4 +1,4 @@
-"""Build and reconcile one offline Harbor lifecycle control."""
+"""Build and reconcile a Harbor label control."""
 
 import argparse
 import hashlib
@@ -68,8 +68,9 @@ def prepare(root, failures=INTERRUPTION):
         f"{hashlib.sha256(content.encode()).hexdigest()}  {path}\n"
         for path, content in expected.items()
     )
+    normal_timeout = 150 if failures else 270
     for task in ("label-ok", *failures):
-        timeout = 45 if task == "label-deadline" else 150
+        timeout = 45 if task == "label-deadline" else normal_timeout
         case = root / "tasks" / task
         (case / "environment").mkdir(parents=True)
         (case / "tests").mkdir()
@@ -148,7 +149,7 @@ def reconcile(job, failures=INTERRUPTION):
         ):
             raise ValueError(f"Unexpected failure evidence for {task}")
     return {
-        "status": "incomplete",
+        "status": "incomplete" if failures else "complete",
         "planned": len(planned),
         "observed": len(trials),
         "verified": 1,
@@ -161,13 +162,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "check"))
     parser.add_argument("path", type=Path)
-    parser.add_argument(
+    plan = parser.add_mutually_exclusive_group()
+    parser.set_defaults(failures=INTERRUPTION)
+    plan.add_argument(
+        "--single",
+        dest="failures",
+        action="store_const",
+        const={},
+        help="use only the positive control with the supplied launcher",
+    )
+    plan.add_argument(
         "--faults",
-        action="store_true",
+        dest="failures",
+        action="store_const",
+        const=FAULTS,
         help="use the four infrastructure failures instead of turn cancellation",
     )
     args = parser.parse_args()
-    failures = FAULTS if args.faults else INTERRUPTION
+    failures = args.failures
     if args.action == "prepare":
         prepare(args.path, failures)
         return 0
@@ -177,7 +189,7 @@ def main():
         print(json.dumps({"status": "invalid", "planned": 1 + len(failures)}))
         return 1
     print(json.dumps(report))
-    return 2
+    return 2 if failures else 0
 
 
 if __name__ == "__main__":

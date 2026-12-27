@@ -92,8 +92,23 @@ class HarborTests(unittest.TestCase):
             },
         )
 
+    def test_single_trial_requires_explicit_plan_and_verified_success(self):
+        plan = self.root / "plan"
+        subprocess.run(
+            [sys.executable, "-B", control.__file__, "prepare", plan, "--single"],
+            check=True,
+        )
+        self.assertEqual([p.name for p in (plan / "tasks").iterdir()], ["label-ok"])
+        self.interrupt = None
+        self.summary["n_total_trials"] = self.stats["n_completed_trials"] = 1
+        self.stats["n_errored_trials"] = 0
+        self.check_batch(1)
+        self.assertEqual(self.check_batch(0, "--single")["status"], "complete")
+        self.ok["verifier_result"] = None
+        self.check_batch(1, "--single")
+
     def test_agent_timeout_skips_verification_in_both_plans(self):
-        for failures in (control.INTERRUPTION, control.FAULTS):
+        for failures in (control.INTERRUPTION, control.FAULTS, {}):
             root = self.root / str(len(failures))
             control.prepare(root, failures)
             config = json.loads((root / "control.json").read_text())

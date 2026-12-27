@@ -9,7 +9,8 @@ as in [SkillsBench and BenchFlow](https://github.com/benchflow-ai/skillsbench).
 the skill catalog and file reads. The stock adapter still changes the
 permissions and delegation tools available to the model. The
 [supervised worker](#supervised-worker-qualification) ran three live
-cases independently of Harbor. The [mixed job](#mixed-harbor-job) checks
+cases independently of Harbor. A [supervised Harbor case](#supervised-single-case)
+matched the CLI's exact answer. The [mixed job](#mixed-harbor-job) checks
 interrupted trials through a separate Harbor agent offline.
 
 ## Shared controls
@@ -303,8 +304,8 @@ environment to a verifier or using any non-synthetic credentials.
 
 ### Account boundary
 
-Keep Harbor for synthetic integration checks. Keep direct CLI runs as
-the discovery reference. Follow the [OpenAI guidance for account automation](https://learn.chatgpt.com/docs/auth/ci-cd-auth#operational-rules-that-matter).
+Keep automated Harbor checks offline and use the direct CLI as the
+discovery reference. Follow the [OpenAI guidance for account automation](https://learn.chatgpt.com/docs/auth/ci-cd-auth#operational-rules-that-matter).
 It excludes public repository workflows and requires serialized use and
 persistence of refreshed state on eligible private runners. Harbor did
 not return the updated marker to the original file. This exercised file
@@ -399,7 +400,7 @@ launcher and its runtime are external to this repository. Harbor starts
 a fresh launcher per trial with only a system PATH. Read one JSON object
 from stdin with `task`, `instruction` and `files`. Keep the job directory,
 control channel and verifier out of both containers. Use an internal
-deadline shorter than Harbor's 150 seconds and clean up before returning.
+deadline shorter than the job limit and clean up before returning.
 
 - For `label-ok`, check the project read, mise version and guide digest.
   Return `{"terminal":"completed","answer":"..."}` with the actual reply.
@@ -486,3 +487,53 @@ No trial containers, networks or volumes remained. The observer saw no
 worker containers within 0.4 seconds of launcher exit in each failure
 case. This is one observation per fault with Docker and Harbor running.
 It gives no recovery bound and does not cover scheduler or host failure.
+
+## Supervised single case
+
+The [first accepted live Harbor trial](https://github.com/J3m5/skills/issues/4#issuecomment-8127254375)
+used the read-only label case, the C snapshot, Codex CLI 0.180.0,
+gpt-6.3-astra at medium effort and Harbor 0.31.0. Both runners returned
+the exact answer and preserved the project.
+
+| Runner                                       | Measured interval | Uncached input | Output |
+| -------------------------------------------- | ----------------: | -------------: | -----: |
+| [Recorded direct CLI](#fresh-live-reference) |             9.2 s |          2,967 |     84 |
+| Supervised Harbor, turn only                 |             6.9 s |          1,711 |     83 |
+
+The entire Harbor job took 43.54 s, including setup and teardown. The
+timers differ and the CLI observation came from the earlier comparison.
+This pair checks correctness. It cannot establish a speed or cost advantage.
+
+### Reproduce the plan
+
+Use `--single` with both `prepare` and `check` in the [control commands](#run-the-control).
+This selects only `label-ok` with a 270-second agent deadline and no retries.
+The launcher determines whether the provider is scripted or live. The
+checker requires one completed turn and the independent verifier's exact
+match. Expect exit 0 for a verified case and exit 1 for invalid evidence.
+Keep provider identity, project checks and cleanup under separate observation.
+
+For supervised use, sign in once on a dedicated private controller. Let
+Codex maintain its own file store and serialize access for the controller's
+entire lifetime. Only the private controller can mount the account directory.
+Recreate its plugin cache, home and thread state each time. The executor,
+Harbor task and verifier receive no account files. Confirm the plan on a
+second controller with empty stored and loaded thread lists. Restart and
+lock exclusion passed. Expiry, revocation and renewal remain untested.
+
+### Check the catalog after startup
+
+The first live attempt failed the post-turn MCP check and stayed ungraded.
+An idle controller reproduced three extra MCP servers after 10 to 12 seconds.
+In 0.180.0, `remote_plugin=false` alone did not prevent the
+[startup sync](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core-plugins/src/manager.rs#L3395-L3412)
+of [installed bundles](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core-plugins/src/manager.rs#L2056-L2069).
+
+In the isolated controller, install the pinned local plugins before making
+the account available. Start App Server with plugins, remote plugins and
+apps disabled. Enable `features.plugins` through `config/value/write` after
+initialization. Verify the local cache and empty MCP status before and
+after the turn. Compare the same discovery surface on each side. Both
+`codex debug prompt-input` probes listed 19 skills. App Server's
+`skills/list` separately returned 22 enabled entries. Recheck these
+observations when changing the CLI or plugin set.
