@@ -1,21 +1,27 @@
 # Runner qualification
 
-Use Codex CLI 0.180.0 directly for trusted synthetic projects. It preserved
-the [discovery experiment](tooling-evaluation.md) with the installed plugin,
-project catalog and child traces. Keep the fixture and verifier separate,
-as in [SkillsBench and BenchFlow](https://github.com/benchflow-ai/skillsbench).
-[Issue #4](https://github.com/J3m5/skills/issues/4) remains open. The
-[preinstalled Harbor experiment](#preinstalled-harbor-experiment) reproduced
-the skill catalog and file reads. The stock adapter still changes the
-permissions and delegation tools available to the model. The
-[supervised worker](#supervised-worker-qualification) ran three live
-cases independently of Harbor. A [supervised Harbor case](#supervised-single-case)
-matched the CLI's exact answer. The [discovery comparison](#supervised-discovery-comparison)
-found different Docker recommendations and a shared gap in timer previews.
-The [matched repeat](#matched-worker-results) found native capabilities
-in all four answers. Each arm missed one preview criterion.
-The [mixed job](#mixed-harbor-job) checks
-interrupted trials through a separate Harbor agent offline.
+Use the [standalone supervised worker](#compare-the-same-worker-with-and-without-harbor)
+for opt-in, read-only discovery trials. It keeps the dedicated Pro sign-in
+on a private controller and runs commands in a disposable executor.
+Serialize live runs. The [client](../scripts/tooling_worker.py) requires a
+separately provisioned [launcher](#launcher-contract). The repository
+does not include the controller or account setup.
+
+- Keep native Codex CLI 0.180.0 as the [historical discovery reference](#fresh-live-reference)
+  and for [delegation and edit controls](#native-codex-and-delegation)
+  on trusted synthetic inputs. Those workflows need separate isolation
+  before using untrusted inputs.
+- Keep Harbor 0.31.0 optional for [batch accounting](#mixed-harbor-job),
+  independent checks and [failure injection](#infrastructure-failures).
+  Its verifier checks a copy of the inputs. The worker must check the
+  actual executor checkout. Only blind review can score discovery advice.
+- Leave [plugin-eval](#openai-plugin-eval) out of the default workflow.
+  Its tested setup required layout changes and could copy private state.
+
+[Issue #4](https://github.com/J3m5/skills/issues/4) used the
+[discovery protocol](tooling-evaluation.md) and separated fixtures from
+verification as in [SkillsBench and BenchFlow](https://github.com/benchflow-ai/skillsbench).
+See the [two matched blocks](#reverse-order-results) for the decision.
 
 ## Shared controls
 
@@ -109,7 +115,7 @@ from the file check. The repeat used 82947 tokens across both sessions.
 These individual observations include model time and exclude profile setup.
 They give no billing estimate or general speed ratio.
 
-Only the native CLI used a live account and model service. The temporary
+In this initial study only the native CLI used a live account. The temporary
 profile had access to the local CLI login during the run. A separate home
 prevents accidental configuration reuse but cannot guarantee isolation
 from commands reading account files. Restrict this procedure to trusted
@@ -308,8 +314,7 @@ environment to a verifier or using any non-synthetic credentials.
 
 ### Account boundary
 
-Keep automated Harbor checks offline and use the direct CLI as the
-discovery reference. Follow the [OpenAI guidance for account automation](https://learn.chatgpt.com/docs/auth/ci-cd-auth#operational-rules-that-matter).
+Keep automated Harbor checks offline. Follow the [OpenAI guidance for account automation](https://learn.chatgpt.com/docs/auth/ci-cd-auth#operational-rules-that-matter).
 It excludes public repository workflows and requires serialized use and
 persistence of refreshed state on eligible private runners. Harbor did
 not return the updated marker to the original file. This exercised file
@@ -319,7 +324,16 @@ authentication method and a verified cleanup path.
 
 ## Supervised worker qualification
 
-Keep the direct CLI as the discovery reference. A supervised worker can
+The [offline profile controls](https://github.com/J3m5/skills/issues/4#issuecomment-8120445855)
+showed zero, four and six tooling skills with no tooling plugin, version
+0.4.3 and version 0.5.0 respectively. A fresh SQLite directory alone
+still exposed a synthetic conversation when the Codex home was reused.
+Recreate both directories. A separate network-isolated App Server check
+confirmed the effective SQLite location and empty stored and loaded
+thread lists. Live checks verified empty lists before and after each
+completed trial. The executor received no account files or host mounts.
+
+A supervised worker can
 run several trials with one interactive sign-in, a private App Server and
 one disposable executor per trial. These checks cover the prototype.
 The stock Harbor adapter still has the preparation gap above.
@@ -447,8 +461,7 @@ Harbor recorded both trials as finished and one as errored. Its process
 exited 0 and its mean was 1.0 over the sole graded answer. The native
 `override_error_policy` kept the interruption out of grading and retries.
 Use the per-trial check before accepting aggregate results. This exercise
-covers accounting and turn cancellation with a scripted provider. Keep
-the direct CLI as the live reference.
+covers accounting and turn cancellation with a scripted provider.
 
 ### Infrastructure failures
 
@@ -544,19 +557,19 @@ observations when changing the CLI or plugin set.
 
 ## Supervised discovery comparison
 
-Keep the direct CLI as the reference. Two supervised Harbor trials used
+Two supervised Harbor trials used
 the [single case](#supervised-single-case) setup with tooling 0.5.0 and
 mise 2026.12.18. We paired each answer with the [recorded CLI answer](#fresh-live-reference)
 for the same fixture, instructions and plugin snapshot. Each pair went
 to a separate [blind reviewer](tooling-evaluation.md#blind-review) in
 shuffled order before revealing runner names.
 
-| Case   | Runner     | Native feature found | Complete plan | Commands (nonzero) | Uncached input | Output |
-| ------ | ---------- | -------------------- | ------------- | -----------------: | -------------: | -----: |
-| Docker | Direct CLI | Yes                  | Yes           |              5 (0) |          7,016 |    599 |
-| Docker | Harbor     | No                   | No            |              2 (0) |          1,842 |    363 |
-| Timer  | Direct CLI | Yes                  | No            |              4 (2) |          6,062 |    537 |
-| Timer  | Harbor     | Yes                  | No            |              6 (2) |          4,736 |    693 |
+| Case   | Runner     | Native feature found | Blind U1-U3 | Commands (nonzero) | Uncached input | Output |
+| ------ | ---------- | -------------------- | ----------- | -----------------: | -------------: | -----: |
+| Docker | Direct CLI | Yes                  | Yes         |              5 (0) |          7,016 |    599 |
+| Docker | Harbor     | No                   | No          |              2 (0) |          1,842 |    363 |
+| Timer  | Direct CLI | Yes                  | No          |              4 (2) |          6,062 |    537 |
+| Timer  | Harbor     | Yes                  | No          |              6 (2) |          4,736 |    693 |
 
 Apply the [utility criteria](tooling-pilot.md#evidence-and-limits)
 separately from discovery. Both Docker answers kept Ansible in charge
@@ -617,12 +630,12 @@ All four turns used `/bin/sh`. Each trial reused the dedicated login,
 started with empty thread lists, exposed the same 19 skills in prompt
 probes and reported no MCP servers. The projects remained unchanged.
 
-| Case   | Worker invocation |   Turn |  Worker | Harbor trial | Uncached input | Output | Complete plan |
-| ------ | ----------------- | -----: | ------: | -----------: | -------------: | -----: | ------------- |
-| Docker | Direct            | 23.2 s | 47.62 s |          n/a |          5,056 |    640 | Yes           |
-| Docker | Harbor            | 21.2 s | 45.49 s |      58.21 s |          4,995 |    593 | No            |
-| Timer  | Harbor            | 19.7 s | 44.30 s |      56.59 s |          4,472 |    592 | Yes           |
-| Timer  | Direct            | 21.9 s | 45.98 s |          n/a |          4,526 |    625 | No            |
+| Case   | Worker invocation |   Turn |  Worker | Harbor trial | Uncached input | Output | Blind U1-U3 |
+| ------ | ----------------- | -----: | ------: | -----------: | -------------: | -----: | ----------- |
+| Docker | Direct            | 23.2 s | 47.62 s |          n/a |          5,056 |    640 | Yes         |
+| Docker | Harbor            | 21.2 s | 45.49 s |      58.21 s |          4,995 |    593 | No          |
+| Timer  | Harbor            | 19.7 s | 44.30 s |      56.59 s |          4,472 |    592 | Yes         |
+| Timer  | Direct            | 21.9 s | 45.98 s |          n/a |          4,526 |    625 | No          |
 
 Independent blind reviewers credited native discovery in all four answers.
 Both Docker answers kept Ansible in charge of the APT source and keyring
@@ -639,8 +652,8 @@ The time outside the worker was 12.72 s for Docker and 12.28 s for timer
 using unrounded timestamps. The worker itself spent roughly 24 s per case
 outside the turn. Use the standalone worker for small isolated comparisons.
 Harbor adds independent fixture checks and job accounting when needed.
-One pair per case cannot establish a quality or speed advantage. Repeat
-with reversed order before attributing differences to orchestration.
+The [reverse block](#reverse-order-results) repeated the cases and
+checked the proposed package versions against APT.
 
 ### Compare the same worker with and without Harbor
 
@@ -676,3 +689,95 @@ worker interval from its enclosing Harbor trial to estimate time spent
 outside the worker. This includes the extra task environment and verifier.
 The direct arm uses the same supervised App Server and executor without
 Harbor. Keep the [host CLI baseline](#fresh-live-reference) separate.
+
+For the reverse block, run the direct timer first and direct Docker
+last. In the generated Harbor job file, replace the single local
+`datasets` entry with an explicit `tasks` array. Use the existing
+absolute paths to the timer and Docker task directories, in that order.
+Keep concurrency at one and retries at zero. Verify the order and
+non-overlap in the trial timestamps before accepting a pair.
+
+## Reverse order results
+
+We reversed the [first block](#matched-worker-results) with the same
+launcher, model, effort, input files, plugin snapshot and shell. The
+executor preflight matched the original tool fingerprints. Trial
+timestamps confirmed the order below. An [interrupted job](#interrupted-scheduler)
+between the first two rows required a manual restart.
+
+| Case   | Worker invocation |   Turn |  Worker | Harbor trial | Uncached input | Output | Blind U1-U3 |
+| ------ | ----------------- | -----: | ------: | -----------: | -------------: | -----: | ----------- |
+| Timer  | Direct            | 23.0 s | 47.17 s |          n/a |          4,401 |    558 | No          |
+| Timer  | Harbor            | 20.6 s | 44.36 s |      56.76 s |          4,407 |    583 | No          |
+| Docker | Harbor            | 26.4 s | 50.09 s |      62.53 s |          5,296 |    742 | No          |
+| Docker | Direct            | 26.8 s | 50.57 s |          n/a |          5,723 |    740 | Yes         |
+
+Across both blocks, each arm found the requested native features in
+four of four completed responses. Independent reviewers credited all
+[three utility criteria](tooling-pilot.md#evidence-and-limits) to two
+direct Docker answers and one Harbor timer answer. In the reverse block
+neither timer answer specified the expected preview changes. Both
+Docker answers preserved Ansible ownership, asked to check package
+origins and gave a package preview. Only the direct answer checked
+the vendor URL. Its package syntax failed independent verification.
+
+### Verify proposed changes separately
+
+The Docker request calls for installing missing packages while preserving
+existing installations. We replayed the declarations with mise 2026.12.18
+using `mise bootstrap packages apply --manager apt --dry-run` and checked
+the proposed package arguments with `apt-get --simulate --no-download`.
+
+- The second direct answer used `"present"`. Mise passed it as a literal
+  version. APT rejected all three packages with exit 100.
+- Both first-block answers used `"*"`. APT accepted the wildcard. With
+  an isolated copy of the package status representing Docker CE 29.10.1,
+  the simulation proposed upgrading to 29.10.2. This changes the initial
+  assessment of the first direct plan. Its preview would expose a change
+  outside the requested missing-package scope.
+- The second Harbor answer used `"latest"`. Mise skipped installed
+  packages and left the missing package unpinned, consistent with the
+  [version rules](https://github.com/jdx/mise/blob/v2026.12.18/docs/bootstrap/packages/index.md#version-pins).
+  The answer still omitted the source URL check.
+
+All four timer snippets produced a service and timer preview, with only
+the timer enabled and started. Without `systemctl`, each dry run exited
+zero with empty output. Count this as skipped. No unit was written,
+no service started and no package changed. Only the first Harbor timer
+answer passed both the blind criteria and these technical checks.
+Actual deployment remains untested.
+
+### Runner decision
+
+Use the standalone worker by default for isolated discovery. In four
+completed trials per arm the median worker interval was 47.40 s directly
+and 44.92 s inside Harbor. Harbor's full trial median was 57.49 s.
+The median interval outside the worker was 12.42 s per trial (range
+12.28 to 12.72 s), calculated from unrounded timestamps. These four
+pairs cannot establish a speed or quality advantage. The clearest
+benefit of Harbor is its separate job and verification records when
+a batch needs them. Keep it optional. Reconsider the default if batch
+accounting repeatedly saves manual work and scheduler cleanup is proven.
+
+For [integration checks](https://github.com/J3m5/skills/issues/6), verify
+the actual plan and expected changes separately from discovering a
+command. Start with a previously installed package and an unavailable
+user manager as contrasting cases. The read-only worker cannot qualify
+real package changes or service activation.
+
+### Interrupted scheduler
+
+The first Harbor invocation in this block exited 143 during the timer
+trial. It left zero completed results, no answer, one pending task and
+no final job timestamp. The checker rejected the job. The controller and
+executor containers were gone, but the Harbor task container remained.
+After confirming its Compose label and working directory, we removed
+that container manually and checked for remaining containers, networks
+and volumes. The signal source is unknown.
+
+We kept the completed direct timer and started a fresh Harbor job.
+The table includes only completed pairs. The interrupted attempt remains
+ungraded and its token usage is unknown. A zero retry count on the new
+job excludes this manual restart. The [launcher fault controls](#infrastructure-failures)
+cover a running scheduler. Require an external cleanup check before
+using Harbor unattended.

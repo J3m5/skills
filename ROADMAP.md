@@ -22,24 +22,15 @@ Check whether descriptions help more than additional skill names.
 
 ## P1. Qualify the environment and upstream integration
 
-- [Runner comparison #4](https://github.com/J3m5/skills/issues/4) keeps
-  Codex CLI as the live reference. [Harbor with preinstalled plugins](docs/tooling-runners.md#preinstalled-harbor-experiment)
-  matched the catalog and project reads. The [lifecycle controls](docs/tooling-runners.md#authentication-and-cleanup)
-  exposed incomplete cleanup after preparation errors. The separate
-  [supervised worker](docs/tooling-runners.md#supervised-worker-qualification)
-  passed interruption and recovery controls. The [mixed Harbor job](docs/tooling-runners.md#mixed-harbor-job)
-  detects an ungraded interruption despite a perfect reported mean.
-  [Four infrastructure failures](docs/tooling-runners.md#infrastructure-failures)
-  stayed ungraded and left no trial resources. The [supervised label case](docs/tooling-runners.md#supervised-single-case)
-  matched the direct CLI after isolating plugin startup. In the
-  [discovery comparison](docs/tooling-runners.md#supervised-discovery-comparison),
-  Harbor missed native APT features. Both runners missed the timer
-  preview criterion. The [matched repeat](docs/tooling-runners.md#matched-worker-results)
-  found native features in all four answers. Each arm missed one
-  preview criterion. Keep the host CLI as the original reference and
-  use the standalone worker for small isolated comparisons. Use Harbor
-  when a batch needs independent verification and accounting. Reverse
-  the order for further comparisons. Keep live runs out of automated checks.
+- [Runner comparison #4](https://github.com/J3m5/skills/issues/4) selected
+  the [standalone supervised worker](docs/tooling-runners.md#reverse-order-results)
+  for opt-in read-only discovery. Keep the dedicated profile on its
+  controller and run trials serially. Use native Codex CLI for trusted
+  delegation and edit controls. Keep Harbor optional for batch accounting
+  and fault tests. Check cleanup independently after scheduler failures.
+  All eight matched answers found native features. Preview evidence and
+  package version handling need independent checks in #6. Keep live
+  runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to
