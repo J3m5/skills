@@ -9,6 +9,24 @@ PATH entry or clear a shell's cached command location. Check `mise env --paths`
 and the actual child process in the failing context. A compound shell command
 can change directories without running an activation hook in between.
 
+## Flake selection
+
+For a reviewed local Nix flake, check `mise x --help` and the matching
+[flake guide](https://mise.jdx.dev/dev-tools/backends/nix.html#project-flake).
+The selector is experimental on 2026.12.18 and .20. Use
+`MISE_EXPERIMENTAL=1` for the invocation. Preparation can download inputs
+or build locally. A successful `mise nix eval --dev-shell --json` alone
+does not ensure an offline shell is ready.
+
+- On .20, `[flake]` with `shell = "default"` contributes the shell below
+  the project's own tools and variables. A flake file alone does not opt in.
+- `mise x --flake -- COMMAND` puts the selected shell first. Use
+  `mise x --flake=.#ci -- COMMAND` for a named shell. Keep `--hook` off
+  unless explicitly requested after review. It executes project code on the host.
+- Compare `mise x --no-flake -- COMMAND` using the resolved executable,
+  its version and a known variable. Check PATH order when both layers
+  supply the same command.
+
 ## Values and files
 
 `[env]` sets process variables. `[vars]` supplies template values without exporting

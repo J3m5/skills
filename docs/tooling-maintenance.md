@@ -157,12 +157,57 @@ Avoid turning these counts into a release gate.
 
 ### First review at v2026.12.20
 
-| User need                        | Evidence and next check                                                                                                                                                                                                                      |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preview a dependency update      | Only the official guide mentions `mise upgrade --pr`. Neither guide explicitly shows `mise deps upgrade`. Test `mise deps upgrade npm --bump --dry-run --json` on a disposable project and check that its manifest and lockfile stay intact. |
-| Use a local flake                | Compare the experimental `mise x --flake` with `--no-flake` using a conflicting tool version. Record the resolved executable.                                                                                                                |
-| Maintain declared skills         | Compare `mise skills upgrade --bump` with a lock-only update. Inspect config changes and separately test `mise skills sync --agents-md` in a disposable checkout.                                                                            |
-| Distinguish package declarations | A mention of `[bootstrap.packages]` leaves `[packages]` unaccounted for. Verify which declaration fits the requested outcome.                                                                                                                |
+The initial scan at [2355373](https://github.com/J3m5/skills/commit/23553733dc1f5e16626ae5ff6891030d5d1eaa7a)
+found `mise upgrade --pr` in the official entry point but missed explicit
+examples of project dependency upgrades, flake selection and skill bumps
+in both sets of guides. A mention of `[bootstrap.packages]` also leaves
+`[packages]` to investigate separately.
+
+The [native checks](../ROADMAP.md#native-mise-workflows) passed with
+2026.12.18 and .20 on Linux x86-64. The experimental setting was scoped
+to the fixtures. These results explain why the local guide distinguishes
+the following decisions.
+
+- With npm lockfile v3, the plain update kept `^1.0.0` and locked 1.1.0.
+  The JSON bump preview flagged `^2.0.0` as breaking. Applying it resolved
+  2.0.0 and the next preview returned an empty list. No installation or
+  lifecycle script ran. Other providers need their own checks.
+- With a fresh release listing, `mise skills upgrade` kept selector `1.0`
+  and locked v1.0.1. The bump preview preserved the config and lock.
+  Applying the bump selected `1.1` and locked v1.1.0. With auto-sync off,
+  each link kept the previous content until sync. This tests published
+  version selection with a simulated API, outside real cache expiry.
+- Default project sync omitted the builtin guide and left personal paths
+  alone. The optional instruction survived link pruning. Inspect the
+  actual catalog before concluding an agent loaded a linked skill.
+
+### Prepared flake replay
+
+For the separate .20 run use a disposable Git checkout, private home,
+short private `MISE_NIX_ROOT` and a working Bubblewrap sandbox. Review
+the [tagged fixture](https://github.com/jdx/mise/blob/v2026.12.20/e2e/fixtures/nix_flake_workflow.sh)
+and keep its locked nixpkgs input and default Linux shell with jq,
+`MIXED=flake` and the marker hook. Add a project `bin/jq` that prints
+`project`. In `[env]` set `_.path = ["./bin"]` and `MIXED = "project"`.
+Trust only the fixture. Set `MISE_EXPERIMENTAL=1` for the experiment.
+
+Prepare once with `mise x --flake -- jq --version` with access to the
+signed cache. Add `[flake]` with `shell = "default"` to the project config.
+With `MISE_OFFLINE=1`, compare `command -v jq`, `jq --version`, `MIXED`
+and the order of both jq directories on PATH inside each command.
+
+| Invocation                     | First jq | MIXED   | Flake jq      |
+| ------------------------------ | -------- | ------- | ------------- |
+| `mise x -- COMMAND`            | project  | project | later on PATH |
+| `mise x --flake -- COMMAND`    | jq-1.8.2 | flake   | first         |
+| `mise x --no-flake -- COMMAND` | project  | project | absent        |
+
+The marker file stayed absent. The
+[documented precedence](https://github.com/jdx/mise/blob/v2026.12.20/docs/dev-tools/backends/nix.md#project-flake)
+explains why the first and third rows can look the same when checking
+only the executable. No host hook or machine-wide Nix setup was needed.
+
+### Review after a release
 
 The change from v2026.12.11 to v2026.12.12 added `mise skills upgrade --bump`
 without adding a command. From v2026.12.18 to v2026.12.20, check the new

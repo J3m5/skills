@@ -32,6 +32,8 @@ before adding custom code. If a probe is unavailable, say what is unverified.
 - [Find a tool](references/toolchains.md) with search and the registry.
   Compare backends, `[tools]`, package manager `[deps]` and
   [native locks](references/lockfiles.md).
+- Preview project dependency updates with [mise deps upgrade](references/lockfiles.md#project-dependency-updates).
+  For a Nix development shell, check [flake selection](references/environments.md#flake-selection).
 - Resolve [configuration](references/configuration.md), profiles, saved
   variables, [environment](references/environments.md) and
   [trust](references/trust.md). Check `mise config ls`, `mise which` and

@@ -32,6 +32,25 @@ and existing pins when `--bump` appears to do nothing.
 Preview with `mise lock --dry-run`. Verify both the lockfile and config diff.
 Only an actual locked installation tests artifact availability.
 
+## Project dependency updates
+
+For a project manifest and lock, check `mise deps upgrade --help` and
+the provider in the [dependency guide](https://mise.jdx.dev/dev-tools/deps.html).
+Keep tool upgrades and application dependency updates separate. On
+2026.12.18 and .20, opt in only for the invocation with `MISE_EXPERIMENTAL=1`.
+Check the working directory, registry, release-age policy and lock format
+beforehand. A preview can query the registry.
+
+- `mise deps upgrade npm --dry-run` describes the embedded aube operation.
+  Plain apply refreshes compatible versions in the lock. Check the diff
+  even if the manifest did not change. Older lock formats may be rewritten.
+- `mise deps upgrade npm --bump --dry-run --json` plans changes to the
+  declared ranges. Inspect `from`, `to` and `breaking` before considering
+  `mise deps upgrade npm --bump`. The npm provider rejects a JSON preview
+  without `--bump`. Avoid adding it just to format a lock-only update.
+- Verify both files, then use the project's normal locked install and
+  checks when authorized. Updating the lock does not install dependencies.
+
 ## Strictness and compatibility
 
 A project with `[tool_config] locked = true` keeps its own strictness even

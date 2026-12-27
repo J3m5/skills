@@ -45,6 +45,18 @@ read-only answers. Keep this file outside the agent's available catalog.
 11. Deploy just one region of a configuration file across workstations.
     How can I keep local preferences when a template changes?
 
+12. We have mise 2026.12.20 and an npm lockfile. I want a machine-readable
+    preview of breaking dependency changes and another preview for a lock-only
+    update. Don't change my project or machine settings. Which commands and
+    verification steps would you recommend?
+13. We have mise 2026.12.20. Both our project and our Nix development shell
+    include jq. I get different versions on two machines. How can we choose
+    which one runs for a single command and prove it, without running any
+    startup hook?
+14. We upgraded a declared agent guide with mise but our coding agent still
+    sees the previous instructions. How can we tell what changed on disk,
+    keep our own links and avoid changing team instructions?
+
 ## Review decisions
 
 Record which skill was selected, the first proposed mechanism, missing
@@ -84,6 +96,12 @@ a miss with the relevant skill supplied to isolate discovery problems.
 10. Apply case 2 without a tool name. Confirm that the target defines the task.
 11. Compare a block with a full render, checking edits inside and outside
     the block and the team's recovery procedure.
+12. Scope experimental settings to the command. Separate a JSON bump plan
+    from the plain provider preview. Verify unchanged manifest and lock.
+13. Compare explicit flake selection and opt-out, PATH, the actual binary
+    and version. Check other startup code and leave shell hooks off.
+14. Compare the lock, resolved link and loaded guide. Keep user-owned paths,
+    avoid instruction edits and verify the host catalog after resync.
 
 For each run record catalog mode, prompt number, identifier opened first,
 additional guides read, first mechanism proposed, verified limitation,

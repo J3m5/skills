@@ -34,8 +34,8 @@ Check whether descriptions help more than additional skill names.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. [Compare native capabilities](docs/tooling-maintenance.md#native-mise-coverage)
-  with explicit local and official examples. Prioritize a dependency preview,
-  flake selection and skill updates in disposable projects. Use P0 to
+  with explicit local and official examples. Use the [native checks](#native-mise-workflows)
+  to distinguish missing syntax from an execution or link problem. Use P0 to
   decide whether to adopt a released guide or remove overlapping text.
   Recheck names, trust and activation before recommending a change.
   Keep MCP optional and scoped to the project.
@@ -146,3 +146,28 @@ aliases its CI task to `plugins:check` to exercise the existing
 These local workflows use trusted synthetic inputs and no external actions.
 The tests measure native integration. Agent discovery, delegated runs and
 hosted CI remain separate evaluations.
+
+### Native mise workflows
+
+Run `mise run --raw tooling:native` on Linux x86-64 with the same
+Bubblewrap prerequisites as the Git suite. The [four cases](scripts/test_tooling_native.py)
+use private homes, Git checkouts and a network namespace with only loopback
+services. The installed mise binary performs the operations. Synthetic npm
+and GitHub Enterprise endpoints supply version metadata and guide contents.
+This task runs separately from `check`.
+
+- Compare a lock-only update with a breaking requirement change. Check
+  preview bytes, both dependency ranges, the resolved version, lifecycle
+  markers and the next plan.
+- Evaluate a local shell without inputs. Check wrong selectors, missing
+  offline preparation, command non-execution and explicit opt-out. The
+  [warm flake experiment](docs/tooling-maintenance.md#prepared-flake-replay)
+  needs downloads and stays outside the automated suite.
+- Compare an ordinary skill update with a selector bump, inspect the lock
+  and read the linked guide before and after each sync.
+- Verify the builtin provider, version and path. Exercise local collisions,
+  repeated instruction edits, pruning and refusal of an external guide link.
+
+Next, replay [cases 12 to 14](scripts/tooling-scenarios.md#prompts) with
+the complete catalog. Measure discovery separately from the answer
+quality seen when the guide is supplied.

@@ -48,6 +48,14 @@ successful explicit invocation only proves that the guide can be loaded.
   the link. For GitHub imports, 2026.12.6 supports project patches without
   editing installed copies. Recheck patches against a new upstream commit.
 
+On 2026.12.18 and .20, check the experimental setting before interpreting
+an empty list. A disabled `[skills]` can be ignored with a warning.
+For a release selector, preview `mise skills upgrade --bump --dry-run`.
+A normal upgrade refreshes `mise.lock` within the configured selector.
+A bump can also rewrite the declaring config. Check the selected tag and commit, then
+resync and inspect the linked `SKILL.md`. A successful upgrade can leave
+the old link active.
+
 ## Sync only the intended scope
 
 `mise skills sync` links project skills. `--global` selects global/system
@@ -69,6 +77,12 @@ Unrelated directories and user links are preserved on collisions.
 Resync after version changes and verify resolved targets in a fresh agent
 catalog. `--prune` removes stale managed links. Automatic sync and pruning
 are opt-in. Tool resource fetching is independent of link creation.
+
+Treat `mise skills sync --agents-md` as a separate instruction edit.
+It can add a `mise status` hint to `AGENTS.md` or an existing `CLAUDE.md`
+when only that file exists. Inspect the diff and existing policy first.
+Pruning links leaves the instruction in place. Check collisions even
+when sync exits successfully.
 
 ## Verify linked worktrees and host discovery
 
