@@ -24,15 +24,15 @@ to use Git objects in a local clone offline. Sync replaces `references/`,
 outside those paths. The project test runner remains the source of truth
 for its test suite.
 
-## Browser Harness
+## Browser Use
 
-Use `browser:browser-harness` in Codex. Install both [Browser Use](https://pypi.org/project/browser-use/)
+Use `browser:browser-use` in Codex. Install both [Browser Use](https://pypi.org/project/browser-use/)
 for running Python on standard input and [Browser Harness](https://github.com/browser-use/browser-harness)
 for strict daemon checks and desktop startup. Follow the
-[connection guide](skills/browser-harness/references/interaction-skills/connection.md)
+[connection guide](skills/browser-use/references/interaction-skills/connection.md)
 to reuse an existing desktop or headless session.
 
-Maintain the [skill](skills/browser-harness/SKILL.md) and its references in
-this plugin. The [source record](skills/browser-harness/references/upstream.md)
+Maintain the [skill](skills/browser-use/SKILL.md) and its references in
+this plugin. The [source record](skills/browser-use/references/upstream.md)
 identifies the upstream release used as the baseline. Keep the
-[upstream MIT license](skills/browser-harness/LICENSE) with the bundled material.
+[upstream MIT license](skills/browser-use/LICENSE) with the bundled material.

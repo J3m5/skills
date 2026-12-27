@@ -1,12 +1,12 @@
 ---
-name: browser-harness
+name: browser-use
 description: >-
   Use the Browser Use CLI with a shared Browser Harness daemon to control
   an existing Chrome or Chromium profile on Linux, including a designated
   headless session, when native browser access is unavailable.
 ---
 
-# Browser Use with Browser Harness
+# Browser Use
 
 Use the requested browser and profile. Prefer an available native extension
 for ordinary tab work. A remote agent's local browser belongs to the remote

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Browser Use"
+  short_description: "Control local Chromium with the Browser Use CLI"
+  default_prompt: "Use $browser:browser-use to interact with the intended local browser tab."
+
+policy:
+  allow_implicit_invocation: true

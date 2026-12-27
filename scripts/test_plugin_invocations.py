@@ -30,7 +30,7 @@ EXPECTED = {
         "arbitre",
         "dev-environment",
     ],
-    "browser": ["browser-harness", "playwright-cli"],
+    "browser": ["browser-use", "playwright-cli"],
     "web": ["modern-web-guidance"],
     "valibot": ["valibot"],
     "writing": ["write-and-publish"],

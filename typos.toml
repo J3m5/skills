@@ -2,7 +2,7 @@
 extend-exclude = [
   "mise.lock",
   "plugins/odoo/skills/**",
-  "plugins/browser/skills/browser-harness/references/interaction-skills/**",
+  "plugins/browser/skills/browser-use/references/interaction-skills/**",
   "plugins/browser/skills/playwright-cli/references/**",
   "plugins/testing/skills/test-engineering/assets/vitest/shared/**",
   "plugins/testing/skills/test-engineering/assets/vitest/v*/**",

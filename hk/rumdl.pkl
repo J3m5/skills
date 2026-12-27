@@ -7,7 +7,7 @@ checks {
   ["rumdl"] = (Builtins.rumdl) {
     // Keep in sync with .rumdl.toml. An all-excluded explicit list exits 2.
     exclude = List(
-      "plugins/browser/skills/browser-harness/references/interaction-skills/**",
+      "plugins/browser/skills/browser-use/references/interaction-skills/**",
       "plugins/browser/skills/playwright-cli/references/**",
       "plugins/testing/skills/test-engineering/assets/vitest/shared/**",
       "plugins/testing/skills/test-engineering/assets/vitest/v*/**",

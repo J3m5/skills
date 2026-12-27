@@ -16,7 +16,7 @@ remains a standalone skill.
 | [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                                                       |
 | [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                                                                |
 | [tooling](plugins/tooling/skills/)                              | `tooling:dev-environment`, `tooling:mise`, `tooling:mise-bootstrap`, `tooling:mise-scaffolding`, `tooling:hk`, `tooling:arbitre` |
-| [browser](plugins/browser/README.md)                            | `browser:browser-harness`, `browser:playwright-cli`                                                                              |
+| [browser](plugins/browser/README.md)                            | `browser:browser-use`, `browser:playwright-cli`                                                                                  |
 | [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                                                             |
 | [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                                                                |
 | [writing](plugins/writing/skills/write-and-publish/SKILL.md)    | `writing:write-and-publish`                                                                                                      |

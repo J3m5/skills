@@ -2,6 +2,12 @@
 
 ## 2026-12-27
 
+### Browser 0.2.0
+
+Invoke `$browser:browser-use` for existing Chromium sessions. Update saved
+prompts to use the new name. The previous skill name has no alias.
+Browser Use runs Python while Browser Harness checks and starts the daemon.
+
 ### Tooling 0.5.0
 
 Find machine setup with `tooling:mise-bootstrap` and reusable project
