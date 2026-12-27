@@ -170,8 +170,15 @@ def reconcile(job, failures=INTERRUPTION, *, discovery=False):
         ):
             raise ValueError("Missing independently verified success")
         if discovery:
-            answer = job / success["trial_name"] / "agent" / "answer.txt"
-            if not answer.read_text().strip():
+            logs = job / success["trial_name"] / "agent"
+            timing = json.loads((logs / "worker.json").read_text())
+            if (
+                timing["task"] != task
+                or type(timing["worker_ns"]) is not int
+                or timing["worker_ns"] <= 0
+            ):
+                raise ValueError("Invalid worker timing")
+            if not (logs / "answer.txt").read_text().strip():
                 raise ValueError("Missing answer for independent review")
     if discovery:
         return {

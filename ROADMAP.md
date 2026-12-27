@@ -34,9 +34,12 @@ Check whether descriptions help more than additional skill names.
   matched the direct CLI after isolating plugin startup. In the
   [discovery comparison](docs/tooling-runners.md#supervised-discovery-comparison),
   Harbor missed native APT features. Both runners missed the timer
-  preview criterion. Keep the CLI as the reference. Match shells,
-  available commands and timing boundaries before repeating the blind
-  comparison. Keep live runs out of automated checks.
+  preview criterion. The [matched repeat](docs/tooling-runners.md#matched-worker-results)
+  found native features in all four answers. Each arm missed one
+  preview criterion. Keep the host CLI as the original reference and
+  use the standalone worker for small isolated comparisons. Use Harbor
+  when a batch needs independent verification and accounting. Reverse
+  the order for further comparisons. Keep live runs out of automated checks.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to

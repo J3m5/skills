@@ -1,6 +1,7 @@
 """Offline Harbor controls. The normal suite needs neither Docker nor Harbor."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -8,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import tooling_harbor as control
+import tooling_worker as worker
 
 
 def save(path, data):
@@ -123,6 +125,7 @@ class HarborTests(unittest.TestCase):
                 "verifier_result": {"rewards": {"fixture_intact": 1}},
             }
             save(case / "result.json", record)
+            save(case / "agent/worker.json", {"task": name, "worker_ns": 200})
             (case / "agent/answer.txt").write_text("Deliberately unhelpful")
         self.assertEqual(
             self.check_batch(0, "--discovery"),
@@ -134,6 +137,18 @@ class HarborTests(unittest.TestCase):
             },
         )
         self.check_batch(1)
+        timing = case / "agent/worker.json"
+        timing.unlink()
+        self.check_batch(1, "--discovery")
+        for task, elapsed in [
+            ("docker", 4),
+            ("timer", -1),
+            ("timer", True),
+            ("timer", 0),
+        ]:
+            save(timing, {"task": task, "worker_ns": elapsed})
+            self.check_batch(1, "--discovery")
+        save(timing, {"task": "timer", "worker_ns": 200})
         answer = case / "agent/answer.txt"
         answer.write_text("   ")
         self.check_batch(1, "--discovery")
@@ -141,6 +156,40 @@ class HarborTests(unittest.TestCase):
         record["verifier_result"]["rewards"]["fixture_intact"] = 0
         save(case / "result.json", record)
         self.check_batch(1, "--discovery")
+
+    def test_direct_discovery_times_the_worker_and_preserves_input(self):
+        launcher = self.root / "launcher"
+        launcher.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, sys\n"
+            "print(json.dumps(dict(terminal='completed', answer=sys.stdin.read())))\n"
+        )
+        launcher.chmod(0o700)
+        for task in ("docker", "timer"):
+            folder = self.root / task
+            subprocess.run(
+                [sys.executable, "-B", worker.__file__, task, folder],
+                env={"PATH": os.defpath, "TOOLING_WORKER": str(launcher)},
+                check=True,
+            )
+            prompt, files = control.fixture(task)
+            self.assertEqual(
+                json.loads((folder / "answer.txt").read_text()),
+                {"task": task, "instruction": prompt, "files": files},
+            )
+            timing = json.loads((folder / "worker.json").read_text())
+            self.assertEqual(timing["task"], task)
+            self.assertGreater(timing["worker_ns"], 0)
+
+    def test_invalid_worker_reply_is_never_an_answer(self):
+        for data in [
+            None,
+            {"terminal": "interrupted"},
+            {"terminal": "completed", "answer": "  "},
+            {"terminal": "failed", "answer": "text"},
+        ]:
+            with self.assertRaises(worker.ControlError):
+                worker.completed_answer(data)
 
     def test_one_verified_and_one_interrupted_is_incomplete(self):
         self.assertEqual(

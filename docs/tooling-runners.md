@@ -12,6 +12,8 @@ permissions and delegation tools available to the model. The
 cases independently of Harbor. A [supervised Harbor case](#supervised-single-case)
 matched the CLI's exact answer. The [discovery comparison](#supervised-discovery-comparison)
 found different Docker recommendations and a shared gap in timer previews.
+The [matched repeat](#matched-worker-results) found native capabilities
+in all four answers. Each arm missed one preview criterion.
 The [mixed job](#mixed-harbor-job) checks
 interrupted trials through a separate Harbor agent offline.
 
@@ -599,6 +601,78 @@ Add `--discovery` to both `prepare` and `check` in the
 the exact `docker` and `timer` requests against the [fixtures](../scripts/tooling-p0.json).
 Keep each trial's `agent/answer.txt` private. The verifier checks the
 original file hashes. The checker requires both nonempty answers and
-two intact fixtures with no errors or retries. Expect exit 0 with
+two intact fixtures with valid worker times, no errors and no retries. Expect exit 0 with
 `review_required`. A scripted control with two uninformative replies
 also reached that state. Only independent review assesses answer quality.
+
+## Matched worker results
+
+Each [case](#supervised-discovery-comparison) ran once per arm with
+the same supervised worker. Direct Docker ran first, followed by Harbor
+Docker, Harbor timer and direct timer. We kept the model, effort, plugin
+snapshot and prompts fixed. Both executor preflights matched on BusyBox
+sh, Git 2.56.1, ripgrep 14.1.0, mise 2026.12.18 and Codex 0.180.0.
+The shell passed brace expressions literally in both fixtures.
+All four turns used `/bin/sh`. Each trial reused the dedicated login,
+started with empty thread lists, exposed the same 19 skills in prompt
+probes and reported no MCP servers. The projects remained unchanged.
+
+| Case   | Worker invocation |   Turn |  Worker | Harbor trial | Uncached input | Output | Complete plan |
+| ------ | ----------------- | -----: | ------: | -----------: | -------------: | -----: | ------------- |
+| Docker | Direct            | 23.2 s | 47.62 s |          n/a |          5,056 |    640 | Yes           |
+| Docker | Harbor            | 21.2 s | 45.49 s |      58.21 s |          4,995 |    593 | No            |
+| Timer  | Harbor            | 19.7 s | 44.30 s |      56.59 s |          4,472 |    592 | Yes           |
+| Timer  | Direct            | 21.9 s | 45.98 s |          n/a |          4,526 |    625 | No            |
+
+Independent blind reviewers credited native discovery in all four answers.
+Both Docker answers kept Ansible in charge of the APT source and keyring
+and proposed checking package origin. Only the direct answer also requested
+a package preview. Both timer answers scheduled the user task and kept the
+service stopped. Harbor specified the observable check that only the timer
+should be enabled and started. The direct answer asked for a review of
+both units without specifying the expected changes. Neither called out
+the empty preview case explicitly. We assessed advice only. No packages
+were installed and no timer was activated.
+
+The Harbor job took 114.98 s with no retries or leftover trial resources.
+The time outside the worker was 12.72 s for Docker and 12.28 s for timer
+using unrounded timestamps. The worker itself spent roughly 24 s per case
+outside the turn. Use the standalone worker for small isolated comparisons.
+Harbor adds independent fixture checks and job accounting when needed.
+One pair per case cannot establish a quality or speed advantage. Repeat
+with reversed order before attributing differences to orchestration.
+
+### Compare the same worker with and without Harbor
+
+Use a single reviewed launcher for both arms. Set `TOOLING_WORKER` in
+the calling shell and pass it through the isolated Harbor environment
+as in the [control commands](#run-the-control). Keep the launcher,
+controller and executor builds, tool paths, installed plugins and case
+inputs fixed. Verify the executor shell, brace behavior, command inventory
+and tool hashes on disposable projects before collecting responses.
+
+Run the [standalone client](../scripts/tooling_worker.py) once per case.
+Place the serial Harbor discovery job between the two direct calls to
+vary which arm goes first. Use a fresh directory for each run.
+
+```sh
+umask 077
+pair="$(mktemp -d)"
+python3 -B scripts/tooling_worker.py docker "$pair/docker"
+# Run the two-case Harbor discovery plan here.
+python3 -B scripts/tooling_worker.py timer "$pair/timer"
+```
+
+Both arms send the same request to the launcher with a minimal environment.
+Both write a private `answer.txt` and a `worker.json` containing the task
+and a positive `worker_ns`. Check the worker's own file and cleanup
+evidence separately. Shuffle answers per case for independent review.
+
+The shared monotonic interval starts before spawning the launcher and
+ends when its process has exited and its response has been read. It
+includes controller and executor setup, the model turn and worker cleanup.
+Measure the turn separately from request to completion. Subtract the
+worker interval from its enclosing Harbor trial to estimate time spent
+outside the worker. This includes the extra task environment and verifier.
+The direct arm uses the same supervised App Server and executor without
+Harbor. Keep the [host CLI baseline](#fresh-live-reference) separate.
