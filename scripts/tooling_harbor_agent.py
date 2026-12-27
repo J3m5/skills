@@ -1,0 +1,85 @@
+"""Opt-in Harbor agent for the supervised, read-only label control."""
+
+import asyncio
+import json
+import os
+import shlex
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from harbor.agents.base import BaseAgent
+from tooling_harbor import FIXTURE, PROMPT, TASKS
+
+
+class ControlError(Exception):
+    """No verified terminal result."""
+
+
+class TurnInterrupted(ControlError):
+    """Worker confirmed turn interruption and cleanup."""
+
+
+class LabelAgent(BaseAgent):
+    @staticmethod
+    def name():
+        return "supervised-label"
+
+    def version(self):
+        return "1"
+
+    async def setup(self, environment):
+        pass
+
+    async def run(self, instruction, environment, context):
+        task = environment.session_id.split("__", 1)[0]
+        if task not in TASKS or instruction != PROMPT:
+            raise ControlError("Unexpected task or instruction")
+        for path, content in FIXTURE.items():
+            result = await environment.exec(
+                command="cat " + shlex.quote("/task/" + path)
+            )
+            if result.return_code or result.stdout != content:
+                raise ControlError("Unexpected fixture")
+        request = {"task": task, "instruction": instruction, "files": FIXTURE}
+        result = await run_worker(request)
+        if result == {"terminal": "interrupted"}:
+            context.metadata = result
+            raise TurnInterrupted("Worker confirmed interruption")
+        answer = result.get("answer") if isinstance(result, dict) else None
+        if (
+            not isinstance(answer, str)
+            or not answer.strip()
+            or result != {"terminal": "completed", "answer": answer}
+        ):
+            raise ControlError("Invalid worker response")
+        context.metadata = {"terminal": "completed"}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "answer"
+            path.write_text(answer, encoding="utf-8")
+            await environment.upload_file(path, "/tmp/answer")
+
+
+async def run_worker(request):
+    """The trusted launcher owns its children and has its own shorter deadline."""
+    launcher = os.environ.get("TOOLING_WORKER", "")
+    if not Path(launcher).is_absolute():
+        raise ControlError("Set TOOLING_WORKER to an absolute executable path")
+    proc = await asyncio.create_subprocess_exec(
+        launcher,
+        env={"PATH": os.defpath},
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        data, _ = await proc.communicate(json.dumps(request).encode())
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+    if proc.returncode:
+        raise ControlError("Worker failed")
+    try:
+        return json.loads(data)
+    except ValueError:
+        raise ControlError("Unreadable worker response") from None

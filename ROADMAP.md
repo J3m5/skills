@@ -27,8 +27,10 @@ Check whether descriptions help more than additional skill names.
   matched the catalog and project reads. The [lifecycle controls](docs/tooling-runners.md#authentication-and-cleanup)
   exposed incomplete cleanup after preparation errors. The separate
   [supervised worker](docs/tooling-runners.md#supervised-worker-qualification)
-  passed interruption and recovery controls. Keep Harbor offline until
-  its own integration preserves isolation and counts failed trials.
+  passed interruption and recovery controls. The [mixed Harbor job](docs/tooling-runners.md#mixed-harbor-job)
+  detects one ungraded interruption despite a perfect reported mean.
+  Keep Harbor offline and repeat preparation, timeout and launcher
+  failure controls through the adapter before live use.
 - [Official integrations #5](https://github.com/J3m5/skills/issues/5)
   [tracks plugin changes](docs/tooling-maintenance.md#official-mise-integrations)
   on main and in releases. Review candidate revisions separately. Use P0 to

@@ -1,0 +1,122 @@
+"""Offline Harbor controls. The normal suite needs neither Docker nor Harbor."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import tooling_harbor as control
+
+
+def save(path, data):
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(data))
+
+
+class HarborTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.stats = {
+            "n_completed_trials": 2,
+            "n_errored_trials": 1,
+            "n_running_trials": 0,
+            "n_pending_trials": 0,
+            "n_cancelled_trials": 0,
+            "n_retries": 0,
+        }
+        self.summary = {"finished_at": "done", "n_total_trials": 2, "stats": self.stats}
+        self.ok = {
+            "task_name": "label-ok",
+            "trial_name": "ok",
+            "finished_at": "done",
+            "agent_info": {"name": "supervised-label"},
+            "agent_result": {"metadata": {"terminal": "completed"}},
+            "exception_info": None,
+            "reward_valid": True,
+            "verifier": {"finished_at": "done"},
+            "verifier_result": {"rewards": {"reward": 1.0}},
+        }
+        self.interrupt = dict(
+            self.ok,
+            task_name="label-interrupt",
+            trial_name="interrupt",
+            agent_result={"metadata": {"terminal": "interrupted"}},
+            exception_info={"exception_type": "TurnInterrupted"},
+            reward_valid=False,
+            verifier=None,
+            verifier_result=None,
+        )
+
+    def check_batch(self, expected):
+        save(self.root / "result.json", self.summary)
+        for record in [self.ok, self.interrupt]:
+            if record:
+                save(self.root / record["trial_name"] / "result.json", record)
+        result = subprocess.run(
+            [sys.executable, "-B", control.__file__, "check", self.root],
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+        self.assertEqual(result.returncode, expected, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_control_uses_same_prompt_and_disables_grading_on_interruption(self):
+        destination = self.root / "control"
+        control.prepare(destination)
+        with self.assertRaises(FileExistsError):
+            control.prepare(destination)
+        cfg = json.loads((destination / "control.json").read_text())
+        self.assertEqual(cfg["retry"]["max_retries"], 0)
+        self.assertFalse(any(cfg["override_error_policy"]["TurnInterrupted"].values()))
+        for task in control.TASKS:
+            case = destination / "tasks" / task
+            self.assertEqual((case / "instruction.md").read_text(), control.PROMPT)
+            compose = json.loads((case / "environment/docker-compose.yaml").read_text())
+            self.assertEqual(compose["services"]["main"]["network_mode"], "none")
+
+    def test_one_verified_and_one_interrupted_is_incomplete(self):
+        self.assertEqual(
+            self.check_batch(2),
+            {
+                "status": "incomplete",
+                "planned": 2,
+                "observed": 2,
+                "verified": 1,
+                "interrupted": 1,
+            },
+        )
+
+    def test_missing_trial(self):
+        self.interrupt = None
+        self.assertEqual(self.check_batch(1)["status"], "invalid")
+
+    def test_duplicate_trial(self):
+        save(self.root / "copy/result.json", dict(self.ok, trial_name="copy"))
+        self.check_batch(1)
+
+    def test_inconsistent_evidence(self):
+        for row, key, value in [
+            (self.stats, "n_retries", 1),
+            (self.stats, "n_errored_trials", 0),
+            (self.summary, "finished_at", None),
+            (self.interrupt, "exception_info", {"exception_type": "ControlError"}),
+            (self.interrupt, "verifier_result", self.ok["verifier_result"]),
+            (self.interrupt, "agent_result", None),
+            (self.ok, "verifier_result", {"rewards": {"reward": 0}}),
+            (self.ok, "exception_info", {"exception_type": "AgentTimeoutError"}),
+            (self.ok, "verifier", None),
+        ]:
+            with self.subTest(key=key):
+                original = row[key]
+                row[key] = value
+                self.check_batch(1)
+                row[key] = original
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,7 +9,8 @@ as in [SkillsBench and BenchFlow](https://github.com/benchflow-ai/skillsbench).
 the skill catalog and file reads. The stock adapter still changes the
 permissions and delegation tools available to the model. The
 [supervised worker](#supervised-worker-qualification) ran three live
-cases independently of Harbor.
+cases independently of Harbor. The [mixed job](#mixed-harbor-job) checks
+interrupted trials through a separate Harbor agent offline.
 
 ## Shared controls
 
@@ -378,5 +379,68 @@ distinguish the original failures from the corrected runs.
 
 These controls cover local process loss with the Docker daemon available.
 They do not establish recovery from daemon or host failure, account
-renewal or unattended login. Require the same controls through Harbor
-before relying on its cleanup or trial counts.
+renewal or unattended login. Repeat each fault through Harbor before
+relying on its cleanup for that failure.
+
+## Mixed Harbor job
+
+The [external agent](../scripts/tooling_harbor_agent.py) connects Harbor
+0.31.0 to an independently supervised worker for **one read-only control**.
+Harbor checks a copy of the label fixture and grades the returned bytes.
+The worker checks the actual Git checkout before and after the turn. It
+runs Codex CLI 0.180.0 against a scripted loopback provider in a private
+controller and sends tool calls to a separate disposable executor.
+Neither the prompt nor the provider receives the Harbor task identifier.
+
+### Launcher contract
+
+Supply a trusted local executable through `TOOLING_WORKER`. The prototype
+launcher and its runtime are external to this repository. Harbor starts
+a fresh launcher per trial with only a system PATH. Read one JSON object
+from stdin with `task`, `instruction` and `files`. Keep the job directory,
+control channel and verifier out of both containers. Use an internal
+deadline shorter than Harbor's 150 seconds and clean up before returning.
+
+- For `label-ok`, check the project read, mise version and guide digest.
+  Return `{"terminal":"completed","answer":"..."}` with the actual reply.
+- For `label-interrupt`, wait for the pending provider request. Send
+  `turn/interrupt`, require acknowledgement and the interrupted terminal
+  event, then return `{"terminal":"interrupted"}` without an answer.
+- In both cases confirm thread closure, empty stored and loaded thread
+  lists, unchanged project and worker removal. Write only the result to
+  stdout. Exit nonzero on any uncertainty.
+
+### Run the control
+
+Use an isolated Harbor installation with the reviewed local
+`busybox:musl` image and Docker access. Set `TOOLING_WORKER` to an
+absolute executable path. Run from the repository root.
+
+```sh
+umask 077
+lab="$(mktemp -d)"
+mkdir "$lab/home" "$lab/tmp"
+python3 -B scripts/tooling_harbor.py prepare "$lab/control"
+env -i HOME="$lab/home" TMPDIR="$lab/tmp" PATH="$PATH" \
+  HARBOR_TELEMETRY=0 DO_NOT_TRACK=1 LITELLM_LOCAL_MODEL_COST_MAP=True \
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/scripts" \
+  TOOLING_WORKER="${TOOLING_WORKER:?set the supervised launcher}" \
+  harbor run -c "$lab/control/control.json" --jobs-dir "$lab/jobs" --job-name mixed
+python3 -B scripts/tooling_harbor.py check "$lab/jobs/mixed"
+```
+
+Check Docker resources by worker label and Compose project after exit.
+Keep job files private. The [control checker](../scripts/tooling_harbor.py)
+expects two distinct attempts without retries. Exit 2 means the expected
+incomplete batch, with one verified answer and one ungraded interruption.
+Exit 1 rejects inconsistent or missing evidence. The checker only validates
+this negative control. Run `mise run --raw tooling:test` to exercise the
+plan and accounting without Harbor or Docker.
+
+Harbor recorded both trials as finished and one as errored. Its process
+exited 0 and its mean was 1.0 over the sole graded answer. The native
+`override_error_policy` kept the interruption out of grading and retries.
+Use the per-trial check before accepting aggregate results. This exercise
+covers accounting and turn cancellation with a scripted provider. Keep
+the direct CLI as the live reference while testing preparation failure,
+timeouts and loss of the launcher through Harbor.
