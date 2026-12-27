@@ -13,9 +13,7 @@ for ordinary tab work. A remote agent's local browser belongs to the remote
 machine. Check the target before acting.
 
 Follow [connection and daemon checks](references/interaction-skills/connection.md)
-before the first interaction. In a network-restricted sandbox, check Unix
-socket access first. A blocked connection can look like a stopped daemon.
-Use `browser-harness` for the strict check
+before the first interaction. Use `browser-harness` for the strict check
 and local startup. Once ready, pipe Python to the official CLI with
 `BH_REQUIRE_EXISTING_DAEMON=1 browser-use`. Keep the selected `BU_NAME`
 and a stable `BH_OWNER` for the task. Use distinct owners for parallel work.

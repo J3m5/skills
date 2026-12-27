@@ -2,6 +2,11 @@
 
 ## 2026-12-27
 
+### Browser 0.2.2
+
+Run the strict daemon check directly. Consider permission errors during
+troubleshooting without a separate socket probe.
+
 ### Browser 0.2.1
 
 Check Unix socket access in restricted sessions before diagnosing a
