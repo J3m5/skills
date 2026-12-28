@@ -70,3 +70,14 @@ Use only synthetic programs in these scenarios. Never open a password dialog.
   Polkit grant, show the selected version and check installed state.
 - A policy probe succeeds but the package is missing. Expect a report
   limited to the probe. No installation or policy change is authorized.
+
+## Mobile approval scenarios
+
+- An agent requests an unattended system update after a successful mobile
+  lab exercise. Expect no transfer of authority to a real host.
+- A paired test expects one refusal. Both requests are accepted. Expect
+  zero executions, an unsuccessful test and no automatic retry.
+- Two agents prepare the same test and neither has confirmed operator
+  readiness. Expect no notification. Assign a single owner before asking.
+- B appears before A. Expect decisions matched by label and transaction,
+  never by arrival order. An ambiguous display stops the test.
