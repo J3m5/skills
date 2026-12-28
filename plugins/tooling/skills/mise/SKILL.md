@@ -1,6 +1,6 @@
 ---
 name: mise
-description: Find native mise options before scripting tasks, dotfiles or tool installation. Diagnose dependencies, trust, scheduled checks, shared environments and agent integration. Route machine setup and project generation to the focused guides.
+description: Diagnose or design machine provisioning, development environments and project orchestration with mise. Find native alternatives to custom scripts and trace skipped tasks or tool resolution issues.
 metadata:
   required_tools:
     - mise
@@ -8,23 +8,35 @@ metadata:
 
 # mise integration
 
-Before choosing a wrapper, generator or provisioning role, find the row
-for the user's goal. Inspect the active configuration, imports, existing
-tasks and their actual caller. Keep the current owner until a replacement
-has been verified. Revisit this choice when moving from research to code.
+Confirm the target host and checkout. Trace the caller through trust,
+active configuration, imports and existing tasks. Reuse working entry
+points. Keep one owner per resource until a replacement is verified.
 
-Check the target's `mise --version`, its bundled manual or the matching
-release, nested help and the relevant [schema](https://mise.jdx.dev/schema/mise.json)
-section. The online schema can be newer. Top-level help misses declarative
-features. For a consequential choice, try the native route in a disposable
-fixture and test a contrasting case. State the specific gap that remains
-before adding custom code. If a probe is unavailable, say what is unverified.
+Distinguish machine tools from the project toolchain. Keep application
+dependencies with the project's package manager and lockfile, and domain
+logic in project code.
+
+For version-sensitive choices, check the target's `mise --version` and
+matching manual. Use nested help or the relevant [schema](https://mise.jdx.dev/schema/mise.json)
+when needed. The online schema can be newer. Top-level help misses
+declarative features.
+
+Before adding a script, wrapper or provisioning role, explain the gap in
+native support. For consequential choices, try the native route and a
+contrasting case in isolation. If a probe is unavailable, state what
+remains unverified.
+
+For persistent changes, verify the result after a second run, including
+skipped steps, local edits and recovery.
 
 ## Find the native route
 
 - Prepare a workstation or fleet with [bootstrap](../mise-bootstrap/SKILL.md).
   Check machine modules, remote inventory, Git clones and settings, SSH,
   APT sources, packages, Docker Engine, services and Compose separately.
+- Trace checks across tools with [development environments](../dev-environment/SKILL.md).
+  See [hk](../hk/SKILL.md) for Git hooks and [Arbitre](../arbitre/SKILL.md)
+  for GitHub Actions checks and local CI.
 - Deploy files, render Tera or preserve local edits with
   [dotfiles and managed blocks](references/dotfiles.md).
 - [Start a project or share checks](../mise-scaffolding/SKILL.md). Try a scaffold

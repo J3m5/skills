@@ -1,6 +1,6 @@
 ---
 name: doc-grounding
-description: Diagnose version mismatches, assess dependency compatibility and upgrades, verify API or tool behavior against primary sources, or manage documentation mirrors, docsync snapshots and shared upstream source clones for inspection and isolated trials.
+description: Verify API or tool behavior for a specific version, diagnose compatibility and upgrade issues, or manage local documentation mirrors and upstream source clones.
 ---
 
 # Versions and documentation
@@ -14,17 +14,20 @@ with upgrading. Check affected runtime, build, test and tooling consumers,
 including peer dependencies and type packages. When retiring a workaround,
 check whether the original issue still affects supported versions.
 
-For external behavior, prefer matching primary sources. Check a local mirror's
-scope and ref. A recent fetch or matching major version alone cannot establish
-an exact match. Resolve discrepancies using local wrappers, installed code
-or a focused test. State remaining uncertainty and defer changes that depend
-on unresolved compatibility.
-
 ## Source code and documentation
 
-Look for an existing project mapping or the machine's shared reference
-workspace before cloning. Check the project's pin and the local content.
-Keep original checkouts for reading. Run experiments in independent copies.
+Start with local evidence that matches the target version. A project may
+have its own docs, a DocSync selection or a shared upstream checkout.
+Check that the reference covers the question. A catalog entry or a recent
+fetch alone cannot establish a match.
+
+Use primary sources online for gaps, current information or requested
+research. Resolve discrepancies with installed code, local wrappers or
+a focused test. State remaining uncertainty and defer changes that depend
+on unresolved compatibility.
+
+Reuse existing references before cloning. Keep shared checkouts intact
+and run experiments in independent copies.
 
 - [Shared Git repositories, project pins and trials with mise](references/shared-workspace.md)
 - [docsync, provenance, immutable content and offline reconstruction](references/docsync.md)

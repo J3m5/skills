@@ -2,6 +2,18 @@
 
 ## 2026-12-28
 
+### Tooling 0.5.1
+
+Use the mise guide to find the relevant workflow for machine setup, project
+starters, hooks and local CI. Check the existing owner and verify replay
+before replacing a working setup.
+
+### Docs 0.3.0
+
+Check local evidence for the target version before looking online. Use
+primary sources for missing coverage, current information and requested
+research.
+
 ### Docs 0.2.0
 
 Find project-specific source and documentation pins in a shared local
