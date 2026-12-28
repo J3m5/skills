@@ -2,6 +2,11 @@
 
 ## 2026-12-28
 
+### Auth 0.5.1
+
+Guide isolated approval tests with a separate verifier account, a temporary
+phone enrollment and individual command results. Test refusals separately.
+
 ### Auth 0.5.0
 
 Confirm a supported diagnostic on Android before opening the operator's

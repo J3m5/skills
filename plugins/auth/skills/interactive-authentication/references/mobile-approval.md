@@ -9,6 +9,15 @@ guest separately. Never change sandbox settings to obtain elevation.
 Inspect the project's tasks and guest policy first. Where these tasks exist,
 run the matching offline case before contacting the operator.
 
+- To test a verifier running under a separate guest account, prefer
+  `mise run auth:isolated` with a single JSON line such as
+  `[{"argv":["/usr/bin/whoami"]}]`. Confirm the unpaired denial.
+  Run `mise run auth:isolated:mobile` interactively with the same input
+  format and a fresh disposable enrollment. Enter `start` after pairing,
+  announce the comparison labels, then enter `send` once. For a refusal
+  test, send one request with recognizable output. Each accepted request
+  can execute independently. Remove only the test enrollment afterward.
+  The host and the container administrator remain trusted.
 - For independent requests, use `mise run auth:session 24.04`. Submit one
   JSON line on stdin. Each entry contains an argument array and an offline
   decision, for example
