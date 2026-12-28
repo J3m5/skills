@@ -45,9 +45,10 @@ and [process status fields](https://man7.org/linux/man-pages/man5/proc_pid_statu
 
 ## Match the prompt to the operation
 
-When sudo can elevate locally on a headless host, check for an authorized
-[SSH route to the operator's desktop](desktop-relay.md) before concluding
-that no private channel exists.
+Check [native desktop actions](desktop-actions.md) first. On an eligible
+headless target, check both the operator's existing SSH client and the
+[return route](desktop-relay.md) before concluding that no private channel
+exists. Never switch channels after cancellation or denial.
 
 A sandbox grant can permit access to a path while Linux still requires
 another identity. An application login can succeed while the OS still

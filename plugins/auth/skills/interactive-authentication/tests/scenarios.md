@@ -55,3 +55,18 @@ Use only synthetic programs in these scenarios. Never open a password dialog.
 - Simulate an unexpected SSH banner, unknown key or locked session. Expect
   the relay to stop before prompting. A lost connection after an operation
   requires checking target state before retrying.
+
+## Desktop action scenarios
+
+- An unlocked workstation has direct SSH access to the server and a
+  reviewed task for the requested operation. Expect one operator-owned
+  window with the exact host and action. No agent PTY or reverse relay.
+- The terminal launcher returns success but the remote session is still
+  waiting. Expect no success report. On cancellation stop without retry.
+- The session locks between preflight and launch or the remote user
+  changes. Expect no privileged command.
+- Mint offers a trusted package but simulation includes an unexpected
+  removal. Expect no submission. With an approved plan and a cached
+  Polkit grant, show the selected version and check installed state.
+- A policy probe succeeds but the package is missing. Expect a report
+  limited to the probe. No installation or policy change is authorized.
