@@ -2,6 +2,11 @@
 
 ## 2026-12-28
 
+### Auth 0.5.2
+
+Distinguish reusable phone registrations from temporary guest enrollments.
+Check persistence across restarts and keep guest decisions scoped to the guest.
+
 ### Auth 0.5.1
 
 Guide isolated approval tests with a separate verifier account, a temporary

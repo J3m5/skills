@@ -9,6 +9,14 @@ guest separately. Never change sandbox settings to obtain elevation.
 Inspect the project's tasks and guest policy first. Where these tasks exist,
 run the matching offline case before contacting the operator.
 
+- When the project provides a persistent verifier, check the existing
+  registration with its read-only task before a guest test. Confirm which
+  machine owns the registration and which guest executes the command.
+  Compare the exact arguments and code before sending. Verify the same
+  registration after the verifier restarts. Keep the token between tests.
+  Stop on missing state or a failed check. Installation and enrollment
+  require separate operator intent. A decision relayed by the requester
+  cannot establish independent authorization for the host.
 - To test a verifier running under a separate guest account, prefer
   `mise run auth:isolated` with a single JSON line such as
   `[{"argv":["/usr/bin/whoami"]}]`. Confirm the unpaired denial.
