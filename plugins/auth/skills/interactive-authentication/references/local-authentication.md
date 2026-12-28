@@ -1,8 +1,51 @@
 # Local administration and desktop applications
 
+## Check Linux elevation before prompting
+
+When the action would require a change of identity, inspect the context that
+will actually launch sudo, after any required host approval. For remote
+sudo, check on the remote host. On Linux, run this read-only check in that
+execution context.
+
+```sh
+awk '$1 == "NoNewPrivs:" { print $2 }' /proc/self/status
+```
+
+- **1** means a child inherits the restriction. Executing a setuid program
+  cannot grant new privileges. This also applies to direct pkexec. Stop
+  attempts to elevate from that context. Changing sudo variants, granting
+  command approval or selecting an askpass helper cannot clear the flag.
+  Never start a detached job, relay or privileged service to escape it.
+- **0** allows the normal authorization check below. It does not establish
+  permission to run the operation or guarantee a visible prompt.
+- **Unknown** includes a missing field or unreadable procfs. Use available
+  platform evidence. A sudo diagnostic about the no new privileges flag
+  takes precedence over a check performed in another context.
+
+If the host denied the action or the operator cancelled, stop. Otherwise,
+when the operator must perform a separately authorized step, identify
+the target, exact action and expected effect. Offer one reviewed command
+for the operator to start in their own trusted terminal where elevation is
+permitted. A terminal opened by the agent can inherit the same restriction.
+
+For graphical authentication, let `sudo -A` invoke the trusted helper.
+Check that the operator's session can display it. If that session lacks
+the agent's `SUDO_ASKPASS` setting, include the verified absolute helper
+path in the command's environment for that invocation only. Never start the
+helper directly or handle its output. Cached authorization can make a
+prompt unnecessary. A successful operation alone cannot prove a dialog
+appeared.
+
+Check the result on the target before continuing. For example, verify the
+intended owner, group, mode and unchanged file content. If only some steps
+ran, report the remaining work. Avoid repeating a completed mutation.
+
+See the [Linux kernel documentation](https://docs.kernel.org/userspace-api/no_new_privs.html)
+and [process status fields](https://man7.org/linux/man-pages/man5/proc_pid_status.5.html).
+
 ## Match the prompt to the operation
 
-When sudo runs locally on a headless host, check for an authorized
+When sudo can elevate locally on a headless host, check for an authorized
 [SSH route to the operator's desktop](desktop-relay.md) before concluding
 that no private channel exists.
 

@@ -9,7 +9,8 @@ the target. A successful login establishes the remote account's access only.
 
 - **SSH login** belongs to the client. A configured SSH prompt can appear on
   the operator's desktop. Batch mode disables interactive login prompts.
-- **Remote sudo** belongs to the server. Check the destination's sudo
+- **Remote sudo** belongs to the server. Check [Linux elevation](local-authentication.md#check-linux-elevation-before-prompting)
+  in the target context before arranging any prompt. Check the destination's sudo
   implementation and the channel available in that session. For a trusted route
   from the server back to the operator's desktop, use the
   [sudo askpass relay](desktop-relay.md). SSH login and sudo each have
