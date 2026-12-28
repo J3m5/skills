@@ -2,6 +2,13 @@
 
 ## 2026-12-28
 
+### Auth 0.5.0
+
+Confirm a supported diagnostic on Android before opening the operator's
+private SSH terminal. Match the command and comparison code on both
+devices and verify the separate sudo result. Keep guest tests separate
+from host authentication.
+
 ### Auth 0.1.2
 
 Check Linux NoNewPrivs before prompting for local or remote sudo. Distinguish

@@ -4,9 +4,9 @@ description: >-
   Complete authorized tasks that need interactive authentication, including
   system installs and protected file changes. Coordinate local or remote sudo,
   Linux Mint package approvals with Polkit, SSH from the operator's desktop,
-  sudo askpass and Bitwarden prompts. Guide independent mobile approvals
-  for commands in disposable guests. Check Linux NoNewPrivs before sudo
-  and verify the result.
+  sudo askpass and Bitwarden prompts. Guide Android confirmation before
+  a private desktop sudo prompt, or mobile tests in disposable guests.
+  Check Linux NoNewPrivs before sudo and verify the result.
 ---
 
 # Interactive authentication
@@ -16,12 +16,13 @@ runs, which identity performs the action and where the operator can respond.
 Use existing authorized access when sufficient. Otherwise initiate the
 appropriate trusted prompt for the requested step.
 
-| Where approval is needed             | Channel                                                                    |
-| ------------------------------------ | -------------------------------------------------------------------------- |
-| Local administration or application  | [Local sudo, Polkit or application UI](references/local-authentication.md) |
-| Remote host                          | [SSH login and remote sudo](references/remote-authentication.md)           |
-| Vault on the operator's desktop      | [Bitwarden Desktop and CLI](references/bitwarden.md)                       |
-| Disposable guest with phone approval | [Mobile approval exercises](references/mobile-approval.md)                 |
+| Where approval is needed             | Channel                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| Local administration or application  | [Local sudo, Polkit or application UI](references/local-authentication.md)  |
+| Remote host                          | [SSH login and remote sudo](references/remote-authentication.md)            |
+| Vault on the operator's desktop      | [Bitwarden Desktop and CLI](references/bitwarden.md)                        |
+| Phone then operator SSH terminal     | [Android confirmation and native sudo](references/operator-confirmation.md) |
+| Disposable guest with phone approval | [Mobile approval exercises](references/mobile-approval.md)                  |
 
 Before requesting Linux sudo, check [NoNewPrivs on the target](references/local-authentication.md#check-linux-elevation-before-prompting).
 A blocked privilege transition occurs before password entry. Respect host
