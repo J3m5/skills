@@ -2,6 +2,12 @@
 
 ## 2026-12-28
 
+### Auth 0.1.2
+
+Check Linux NoNewPrivs before prompting for local or remote sudo. Distinguish
+a blocked elevation from a missing graphical prompt. Let the operator start
+the approved action when their own session is required, then verify the result.
+
 ### Tooling 0.5.1
 
 Use the mise guide to find the relevant workflow for machine setup, project

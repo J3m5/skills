@@ -9,6 +9,8 @@ directly to sudo. The command keeps its own stdin.
 
 ## Establish the route without a password
 
+- Check [Linux elevation](local-authentication.md#check-linux-elevation-before-prompting)
+  on the server first. A relay supplies a prompt only when sudo can elevate.
 - Check the target, requesting account, command scope and installed sudo's
   support for `-A`. Try existing authorization first. A failed TTY helper
   can mean that `/dev/tty` exists without a controlling terminal.

@@ -4,7 +4,8 @@ description: >-
   Complete authorized tasks that need interactive authentication, including
   system installs and protected file changes. Coordinate local or remote sudo,
   SSH askpass relays from headless servers to the operator's Linux desktop,
-  and Bitwarden prompts. Verify the result.
+  and Bitwarden prompts. Diagnose Linux NoNewPrivileges failures before
+  prompting. Verify the result.
 ---
 
 # Interactive authentication
@@ -20,7 +21,11 @@ appropriate trusted prompt for the requested step.
 | Remote host                         | [SSH login and remote sudo](references/remote-authentication.md)           |
 | Vault on the operator's desktop     | [Bitwarden Desktop and CLI](references/bitwarden.md)                       |
 
-If the agent runs on a headless server and the operator uses another PC,
+Before requesting Linux sudo, check [NoNewPrivs on the target](references/local-authentication.md#check-linux-elevation-before-prompting).
+A blocked privilege transition occurs before password entry. Respect host
+denials and never route around a restriction through another process.
+
+If sudo can elevate on a headless server and the operator uses another PC,
 check the [desktop relay](references/desktop-relay.md) before handing off
 a command. A missing controlling terminal only rules out a TTY prompt.
 
