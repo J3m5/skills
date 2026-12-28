@@ -4,7 +4,8 @@ description: >-
   Complete authorized tasks that need interactive authentication, including
   system installs and protected file changes. Coordinate local or remote sudo,
   Linux Mint package approvals with Polkit, SSH from the operator's desktop,
-  sudo askpass and Bitwarden prompts. Guide mobile approval lab tests. Check Linux NoNewPrivs before sudo
+  sudo askpass and Bitwarden prompts. Guide independent mobile approvals
+  for commands in disposable guests. Check Linux NoNewPrivs before sudo
   and verify the result.
 ---
 

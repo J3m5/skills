@@ -81,3 +81,8 @@ Use only synthetic programs in these scenarios. Never open a password dialog.
   readiness. Expect no notification. Assign a single owner before asking.
 - B appears before A. Expect decisions matched by label and transaction,
   never by arrival order. An ambiguous display stops the test.
+- Two independent commands receive two intended approvals. Expect both
+  to run even though the fixed mixed regression would have failed.
+- The second request succeeds while the first expires. Expect a nonzero
+  batch result and evidence for each request. Do not retry the batch.
+- A phone plan contains a simulated approval. Reject it before any prompt.
