@@ -1,0 +1,31 @@
+[tasks."refs:list"]
+description = "List machine-local project pins and document paths as JSON"
+run = "python3 -I -B refs.py list"
+
+[tasks."refs:check"]
+description = "Check local Git and file pins without fetching or repairing"
+run = "python3 -I -B refs.py check"
+
+[tasks."refs:path"]
+description = "Print the verified local path for one project reference"
+usage = '''
+arg "<project>"
+arg "<name>"
+'''
+run = 'python3 -I -B refs.py path "$usage_project" "$usage_name"'
+
+[tasks."refs:prepare"]
+description = "Materialize a detached reading tree from a local bare repository"
+usage = '''
+arg "<project>"
+arg "<name>"
+'''
+run = 'python3 -I -B refs.py prepare "$usage_project" "$usage_name"'
+
+[tasks."refs:trial"]
+description = "Make an independent temporary checkout without running upstream code"
+usage = '''
+arg "<project>"
+arg "<name>"
+'''
+run = 'python3 -I -B refs.py trial "$usage_project" "$usage_name"'

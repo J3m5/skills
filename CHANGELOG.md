@@ -1,5 +1,14 @@
 # Marketplace release notes
 
+## 2026-12-28
+
+### Docs 0.2.0
+
+Find project-specific source and documentation pins in a shared local
+workspace with mise. Check references offline, retain multiple revisions
+and create independent trials. See the [workspace guide](plugins/docs/skills/doc-grounding/references/shared-workspace.md)
+and [docsync guidance](plugins/docs/skills/doc-grounding/references/docsync.md).
+
 ## 2026-12-27
 
 ### Browser 0.2.2

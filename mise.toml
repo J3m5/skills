@@ -16,12 +16,17 @@ typos = "latest"
 [tasks.oxfmt]
 run = "oxfmt"
 
+[tasks."docs:test"]
+description = "Exercise documentation snapshots and the shared reference workspace"
+run = "python3 -B -m unittest discover -s plugins/docs/skills/doc-grounding/tests"
+
 [tasks.docs-check]
 description = "Check Markdown structure, local links and anchors offline"
 run = "rumdl check --no-cache --deny-config-warnings ."
 
 [tasks.check]
 depends = [
+  "docs:test",
   "hooks:test",
   "privacy-check",
   "privacy-test",
