@@ -29,7 +29,7 @@
     {
       "name": "docs",
       "source": "./plugins/docs",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "description": "Verify technical claims and versions, maintain documentation mirrors and organize project guidance.",
       "strict": false
     },

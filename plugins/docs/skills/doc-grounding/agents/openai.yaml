@@ -1,6 +1,6 @@
 interface:
   display_name: "Versions and Documentation"
-  short_description: "Check compatibility and maintain versioned documentation."
+  short_description: "Verify versions and share upstream code and documentation."
   default_prompt: "Use $docs:doc-grounding to check why the deployed API behaves differently from the local version."
 
 policy:

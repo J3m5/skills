@@ -1,6 +1,6 @@
 ---
 name: doc-grounding
-description: Diagnose version mismatches, assess dependency compatibility and upgrades, verify API or tool behavior against primary sources, or create and refresh documentation mirrors.
+description: Diagnose version mismatches, assess dependency compatibility and upgrades, verify API or tool behavior against primary sources, or manage documentation mirrors, docsync snapshots and shared upstream source clones for inspection and isolated trials.
 ---
 
 # Versions and documentation
@@ -19,6 +19,15 @@ scope and ref. A recent fetch or matching major version alone cannot establish
 an exact match. Resolve discrepancies using local wrappers, installed code
 or a focused test. State remaining uncertainty and defer changes that depend
 on unresolved compatibility.
+
+## Source code and documentation
+
+Look for an existing project mapping or the machine's shared reference
+workspace before cloning. Check the project's pin and the local content.
+Keep original checkouts for reading. Run experiments in independent copies.
+
+- [Shared Git repositories, project pins and trials with mise](references/shared-workspace.md)
+- [docsync, provenance, immutable content and offline reconstruction](references/docsync.md)
 
 ## Documentation mirrors
 
