@@ -13,6 +13,11 @@ hk = "2"
 python = "3.14"
 typos = "latest"
 
+[env]
+UV_PYTHON = { value = "{{ tools.python.path }}", tools = true }
+# uv python find without a request searches independently of UV_PYTHON.
+UV_PYTHON_PREFERENCE = "system"
+
 [tasks.oxfmt]
 run = "oxfmt"
 
