@@ -1,5 +1,13 @@
 # Marketplace release notes
 
+## 2026-12-29
+
+### Tooling 0.5.2
+
+Use the installed mise guide for syntax. Look for custom steps that native
+mise features can replace, check project trust and lazy installs, and verify
+the original workflow before removing an old entry point.
+
 ## 2026-12-28
 
 ### Auth 0.1.2

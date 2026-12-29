@@ -2,12 +2,20 @@
 
 ## Trust and safe inspection
 
-Inspect `mise trust --show` and the actual resolved config when trust appears
-wrong, including symlink targets and inherited config. Normal mode can record
-implicit trust when the user runs project code, and CI treats config as trusted.
-Paranoid mode removes those shortcuts, so `--yes` does not solve its trust failure.
-Trust the intended reviewed scope. Check which file or directory the trust
-record covers before expanding it.
+Use a trusted binary ahead of checkout-controlled paths. Follow the
+[agent preflight](../SKILL.md) before project lookup. If it fails, check
+the binary and its version outside the project. Ask the user to resolve
+the blocker before executing project commands.
+
+With explicit agent trust, CI and a nested invocation do not grant trust.
+Use `mise trust --show` to identify the affected file, inherited configs
+and symlink targets. Report the exact untrusted path. Never grant trust
+for the user or fall back to an unguarded invocation.
+
+Inspect tasks and templates before running them. Even a preview can run
+commands. A shim or `mise exec` can install a missing lazy tool despite
+`MISE_AUTO_INSTALL=0`. If installation is outside the authorization already
+given, ask first. Inspect names and paths without printing secret values.
 
 `MISE_SAFE=1` is useful for reading unreviewed config to resolve versions. It
 skips project env/vars/settings, source scripts and other command-bearing

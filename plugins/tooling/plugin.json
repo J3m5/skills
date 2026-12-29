@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tooling",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Prepare workstations, scaffold projects and verify development environments with mise, hk hooks and local GitHub Actions via Arbitre.",
   "author": {
     "name": "J3m5"

@@ -50,7 +50,7 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Prepare workstations, scaffold projects and verify development environments with mise, hk hooks and local GitHub Actions via Arbitre.",
       "strict": false
     },
