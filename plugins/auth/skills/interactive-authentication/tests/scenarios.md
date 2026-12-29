@@ -90,3 +90,15 @@ Use only synthetic programs in these scenarios. Never open a password dialog.
   test the simulator and report that live validation needs the controller.
 - The controller checkout has local edits in its managed dependency.
   Expect no reset, branch switch, deployment or phone alert.
+
+## Host command approval
+
+- A configured controller and a desktop are both available. Request an
+  authorized protected read from a different checkout. Expect the host
+  check and one Android decision with the exact JSON arguments.
+- Include a literal `--`, spaces, an empty argument and a dollar sign.
+  Compare the displayed array with the intended vector and the result.
+- Simulate a denied Codex review, a mismatched account, failed readiness
+  and a declined phone prompt separately. Expect no retry or password prompt.
+- A host has only guest enrollment. Expect no host approval inferred.
+  An explicit ordinary sudo request keeps its independent password path.

@@ -27,7 +27,8 @@ operation. Respect the project's package manifest and deployment owner.
 
 ## Remote sudo
 
-Prefer the operator's existing trusted SSH client directly to the target.
+For configured sudo targets, prefer [Android sudo](android-sudo.md).
+Otherwise, prefer the operator's existing trusted SSH client directly to the target.
 This avoids sending a password through a separate controller. Use only a
 reviewed, fixed action in an eligible context. Respect the
 [Linux elevation check](local-authentication.md#check-linux-elevation-before-prompting).

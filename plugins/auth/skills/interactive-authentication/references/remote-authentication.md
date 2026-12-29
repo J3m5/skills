@@ -12,6 +12,7 @@ the target. A successful login establishes the remote account's access only.
 - **Remote sudo** belongs to the server. Check [Linux elevation](local-authentication.md#check-linux-elevation-before-prompting)
   in the target context before arranging any prompt. Check the destination's sudo
   implementation and the channel available in that session. Prefer
+  [Android sudo](android-sudo.md) on configured targets. Otherwise use
   [direct SSH from the operator's desktop](desktop-actions.md#remote-sudo)
   when available. If only a trusted return route fits the operation, consider the
   [sudo askpass relay](desktop-relay.md). SSH login and sudo each have

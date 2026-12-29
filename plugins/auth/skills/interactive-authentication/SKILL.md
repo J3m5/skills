@@ -1,12 +1,10 @@
 ---
 name: interactive-authentication
 description: >-
-  Complete authorized tasks that need interactive authentication, including
-  system installs and protected file changes. Coordinate local or remote sudo,
-  Linux Mint package approvals with Polkit, SSH from the operator's desktop,
-  sudo askpass and Bitwarden prompts. Guide Android confirmation before
-  a private desktop sudo prompt, or mobile tests in disposable guests.
-  Check Linux NoNewPrivs before sudo and verify the result.
+  Choose the trusted approval channel for sudo, system installs, protected
+  files and remote administration. Prefer Android approval for sudo on
+  configured Linux hosts. Check NoNewPrivs and Codex review before prompting.
+  Coordinate SSH, desktop Polkit, askpass and Bitwarden. Verify the result.
 ---
 
 # Interactive authentication
@@ -15,6 +13,12 @@ Confirm the operation and target are in scope. Identify where the agent
 runs, which identity performs the action and where the operator can respond.
 Use existing authorized access when sufficient. Otherwise initiate the
 appropriate trusted prompt for the requested step.
+
+For Linux sudo, check the target account's
+[Android sudo configuration](references/android-sudo.md) first. Where
+configured, prefer it over a desktop or password prompt unless the operator
+explicitly chose another channel. A lab enrollment or a phone notification
+alone does not establish this route.
 
 | Where approval is needed             | Channel                                                                     |
 | ------------------------------------ | --------------------------------------------------------------------------- |
@@ -28,7 +32,7 @@ Before requesting Linux sudo, check [NoNewPrivs on the target](references/local-
 A blocked privilege transition occurs before password entry. Respect host
 denials and never route around a restriction through another process.
 
-Prefer a [native desktop action](references/desktop-actions.md) when it
+For other operations, prefer a [native desktop action](references/desktop-actions.md) when it
 covers the request. For a server, check existing project tasks that open
 a direct SSH session on the operator's desktop. Use the
 [desktop relay](references/desktop-relay.md) only for an eligible operation

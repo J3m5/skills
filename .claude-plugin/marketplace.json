@@ -43,7 +43,7 @@
     {
       "name": "auth",
       "source": "./plugins/auth",
-      "version": "0.5.3",
+      "version": "0.6.0",
       "description": "Coordinate interactive authorization for local and remote operations.",
       "strict": false
     },

@@ -2,6 +2,11 @@
 
 ## 2026-12-29
 
+### Auth 0.6.0
+
+Prefer per-command Android approval for sudo on configured hosts. Preserve
+argument boundaries and the normal host review. Stop on denial or ambiguity.
+
 ### Auth 0.5.3
 
 Distinguish offline approval labs from the deployment controller. Check

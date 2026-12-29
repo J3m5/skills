@@ -1,6 +1,6 @@
 interface:
   display_name: "Interactive Authentication"
-  short_description: "Coordinate Polkit, SSH, sudo and Bitwarden prompts"
+  short_description: "Coordinate Android sudo, SSH, Polkit and vault prompts"
   default_prompt: "Use $auth:interactive-authentication to complete the requested task, prompt me through the appropriate trusted interface when needed, and verify the result."
 
 policy:
