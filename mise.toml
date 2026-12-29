@@ -10,7 +10,7 @@ ruff = "latest"
 rumdl = "latest"
 betterleaks = "1.10.1"
 hk = "2"
-python = "3.12"
+python = "3.14"
 typos = "latest"
 
 [tasks.oxfmt]
