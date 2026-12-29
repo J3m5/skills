@@ -30,6 +30,7 @@ EXPECTED = {
         "arbitre",
         "dev-environment",
     ],
+    "herdr": ["herdr-core", "herdr-desktop"],
     "browser": ["browser-use", "playwright-cli"],
     "web": ["modern-web-guidance"],
     "valibot": ["valibot"],

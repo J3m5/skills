@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "herdr",
+  "version": "0.1.0",
+  "description": "Run persistent Herdr Core terminals, observe remote tasks and arrange Herdr Desktop windows.",
+  "author": {
+    "name": "J3m5"
+  },
+  "repository": "https://github.com/J3m5/skills",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Herdr"
+      }
+    }
+  }
+}

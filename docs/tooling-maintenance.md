@@ -36,9 +36,20 @@ avoid loading every guide or installing tools during an audit.
 The [monitor](../scripts/tooling_upstream.py) reads GitHub's
 [latest stable releases](https://docs.github.com/en/rest/releases/releases#get-the-latest-release)
 and [Git trees](https://docs.github.com/en/rest/git/trees#get-a-tree) for
-mise, hk, usage, pitchfork and arbitre. It compares them with the
+mise, hk, usage, pitchfork and arbitre. For [Core](https://github.com/herdrdev/herdr-core)
+and [Desktop](https://github.com/herdrdev/herdr-app), select the highest
+numeric vX.Y.Z Git tag. Neither project publishes GitHub Releases. Compare
+the skills directory and embedded manual on that tag and on master.
+The `main_*` fields always refer to the development branch. A missing skills
+directory is normal for Desktop. Review manual removals for moved files.
+
+Keep [local Herdr guidance](../plugins/herdr/skills/) focused on observation,
+terminal ownership and window changes. Read the installed manuals with
+`hc --skill` and `herdr-app --skill`. Compare upstream instructions before
+adopting changes to delegation or input permissions. The monitor compares
+the seven projects with the
 [reviewed inventory](../scripts/tooling-reviewed.json). A normal run makes
-15 public GET requests. It uses no credentials, downloads no executable code
+21 public GET requests. It uses no credentials, downloads no executable code
 and never advances the baseline. Keep the network check out of hooks and CI.
 The ordinary repository check includes the offline tests. On POSIX these
 also exercise the bootstrap and scaffolding examples in disposable homes
@@ -53,11 +64,11 @@ mise run --raw tooling:compare -- --json
 For scheduling, use the Python command directly. A nonzero status from the
 mise task can also mean the review queue is nonempty.
 
-| Status | Meaning                     | Response                                                 |
-| ------ | --------------------------- | -------------------------------------------------------- |
-| 0      | All five observations match | Keep the last successful observation time                |
-| 3      | At least one change         | Review the events together, retain the previous baseline |
-| 2      | Incomplete comparison       | Inspect errors, preserve other findings and retry later  |
+| Status | Meaning                      | Response                                                 |
+| ------ | ---------------------------- | -------------------------------------------------------- |
+| 0      | All seven observations match | Keep the last successful observation time                |
+| 3      | At least one change          | Review the events together, retain the previous baseline |
+| 2      | Incomplete comparison        | Inspect errors, preserve other findings and retry later  |
 
 A weekly local user timer is sufficient. Run again before upgrading a pin
 or publishing a plugin. First check [mise systemd units](../plugins/tooling/skills/mise/references/systemd.md).

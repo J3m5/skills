@@ -1,5 +1,12 @@
 # Marketplace release notes
 
+## 2026-12-29
+
+### Herdr 0.1.0
+
+Add separate guides for persistent terminals and Desktop layouts. Monitor
+both upstream tag streams and the manuals shipped with their binaries.
+
 ## 2026-12-28
 
 ### Auth 0.1.2

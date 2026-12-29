@@ -328,6 +328,8 @@ class WatchTests(unittest.TestCase):
             keys = {"skills", "main_skills", "tree", "tag"}
             if tool == "mise":
                 keys.update(("docs", "plugins", "main_plugins"))
+            if tool in monitor.HERDR:
+                keys.update(("manual", "main_manual"))
             self.assertEqual(keys, set(record))
             self.assertRegex(record["tag"], r"^v\d+\.\d+\.\d+$")
             monitor.digest(record["tree"])
@@ -412,6 +414,47 @@ class WatchTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertNotIn("events", report["mise"])
                 self.assertEqual(report["usage"]["events"], [])
+
+    def test_herdr_tags_and_manuals(self):
+        refs = [
+            {"ref": "refs/tags/" + tag}
+            for tag in ("v0.1.10", "v0.1.9", "v0.2.0-rc.1", "vnightly")
+        ]
+        for tool, path in monitor.HERDR.items():
+            manual = {"path": path, "type": "blob", "mode": "100644", "sha": "a" * 40}
+            stable = {"truncated": False, "sha": "b" * 40, "tree": [manual]}
+            main = dict(stable, tree=[dict(manual, sha="c" * 40)])
+            with patch.object(
+                monitor, "fetch", side_effect=[refs, stable, main]
+            ) as api:
+                row = monitor.snapshot(tool)
+            self.assertEqual(monitor.repository(tool), "herdrdev/" + tool)
+            self.assertEqual(
+                [call.args[0] for call in api.call_args_list],
+                [
+                    f"{tool}/git/matching-refs/tags/v",
+                    f"{tool}/git/trees/v0.1.10?recursive=1",
+                    f"{tool}/git/trees/master?recursive=1",
+                ],
+            )
+            self.assertEqual(row["manual"], "a" * 40)
+            self.assertEqual(row["main_manual"], "c" * 40)
+            self.assertEqual(
+                monitor.changes(row, dict(row, manual=None, main_manual="b" * 40)),
+                ["manual-removed", "main_manual-changed"],
+            )
+            with (
+                patch.object(monitor, "fetch", return_value=[]),
+                self.assertRaises(ValueError),
+            ):
+                monitor.snapshot(tool)
+            with (
+                patch.object(
+                    monitor, "fetch", return_value=dict(stable, truncated=True)
+                ),
+                self.assertRaises(ValueError),
+            ):
+                monitor.snapshot(tool, "v1.0.0")
 
     def test_no_drift(self):
         with patch.object(monitor, "snapshot", side_effect=self.base.__getitem__):
