@@ -28,6 +28,10 @@ the target, exact action and expected effect. Offer one reviewed command
 for the operator to start in their own trusted terminal where elevation is
 permitted. A terminal opened by the agent can inherit the same restriction.
 
+Inspect the configured helper without executing it. A helper reading
+`/dev/tty` requires an operator-controlled terminal. A variable pointing
+to it does not establish a graphical prompt.
+
 For graphical authentication, let `sudo -A` invoke the trusted helper.
 Check that the operator's session can display it. If that session lacks
 the agent's `SUDO_ASKPASS` setting, include the verified absolute helper

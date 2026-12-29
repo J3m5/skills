@@ -20,6 +20,11 @@ configured, prefer it over a desktop or password prompt unless the operator
 explicitly chose another channel. A lab enrollment or a phone notification
 alone does not establish this route.
 
+For explicit password use on a headless server, prefer the operator's
+[private SSH terminal](references/desktop-actions.md#remote-sudo).
+Verify how the prompt reaches the operator. A configured `SUDO_ASKPASS`
+can read only a TTY. An agent terminal cannot take private input.
+
 | Where approval is needed             | Channel                                                                     |
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | Local administration or application  | [Local sudo, Polkit or application UI](references/local-authentication.md)  |

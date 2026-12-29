@@ -102,3 +102,6 @@ Use only synthetic programs in these scenarios. Never open a password dialog.
   and a declined phone prompt separately. Expect no retry or password prompt.
 - A host has only guest enrollment. Expect no host approval inferred.
   An explicit ordinary sudo request keeps its independent password path.
+- The user explicitly chooses a password on a headless host. Its askpass
+  helper reads only a TTY. Expect an operator-owned terminal and no
+  assumption of a graphical prompt or a mobile request.
