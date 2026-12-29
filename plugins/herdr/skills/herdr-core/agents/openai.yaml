@@ -1,0 +1,7 @@
+interface:
+  display_name: "Herdr Core"
+  short_description: "Run and observe persistent terminals on local or remote machines"
+  default_prompt: "Use $herdr:herdr-core to show the remote build in a read-only terminal and report its exit code."
+
+policy:
+  allow_implicit_invocation: true

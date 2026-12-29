@@ -1,8 +1,8 @@
 # Agent Skills
 
-The `j3m5-skills` marketplace contains 12 independently installable plugins.
+The `j3m5-skills` marketplace contains 13 independently installable plugins.
 [Codex](#install-in-codex) and [Claude Code](#install-in-claude-code) load
-the same 23 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
+the same 25 skills. Each plugin has its own version and activation settings. [Browse](standalone/browse/SKILL.md)
 remains a standalone skill.
 
 ## Plugins
@@ -16,6 +16,7 @@ remains a standalone skill.
 | [testing](plugins/testing/skills/test-engineering/SKILL.md)     | `testing:test-engineering`                                                                                                       |
 | [auth](plugins/auth/skills/interactive-authentication/SKILL.md) | `auth:interactive-authentication`                                                                                                |
 | [tooling](plugins/tooling/skills/)                              | `tooling:dev-environment`, `tooling:mise`, `tooling:mise-bootstrap`, `tooling:mise-scaffolding`, `tooling:hk`, `tooling:arbitre` |
+| [herdr](plugins/herdr/skills/)                                  | `herdr:herdr-core`, `herdr:herdr-desktop`                                                                                        |
 | [browser](plugins/browser/README.md)                            | `browser:browser-use`, `browser:playwright-cli`                                                                                  |
 | [web](plugins/web/README.md)                                    | `web:modern-web-guidance` (explicit invocation only)                                                                             |
 | [valibot](plugins/valibot/skills/valibot/SKILL.md)              | `valibot:valibot`                                                                                                                |
@@ -159,6 +160,7 @@ The mise lock covers direct tools. uv and pnpm resolve their own dependencies.
 | Task                                                | Coverage                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `mise run --raw check`                              | Formatting, Markdown, privacy and marketplace validation                                                   |
+| `mise run --raw tooling:compare`                    | [Review upstream releases, skills and embedded Herdr manuals](docs/tooling-maintenance.md#detect-changes)  |
 | `mise run --raw tooling:previews`                   | [Linux APT and systemd preview regressions](ROADMAP.md#linux-preview-controls) in disposable fixtures      |
 | `mise run --raw tooling:native`                     | [Dependency updates, flakes and skill ownership](ROADMAP.md#native-mise-workflows) in isolation            |
 | `mise run --raw tooling:git`                        | [Hooks, Usage, local CI and linked services](ROADMAP.md#disposable-git-projects) in Git fixtures           |

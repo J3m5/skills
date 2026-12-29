@@ -8,6 +8,11 @@ Use the installed mise guide for syntax. Look for custom steps that native
 mise features can replace, check project trust and lazy installs, and verify
 the original workflow before removing an old entry point.
 
+### Herdr 0.1.0
+
+Add separate guides for persistent terminals and Desktop layouts. Monitor
+both upstream tag streams and the manuals shipped with their binaries.
+
 ## 2026-12-28
 
 ### Auth 0.1.2

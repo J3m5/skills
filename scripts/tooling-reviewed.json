@@ -35,5 +35,21 @@
     "tree": "89e2bcc95c89e7d4509061a19636c436f808a726",
     "skills": null,
     "main_skills": null
+  },
+  "herdr-core": {
+    "tag": "v0.1.23",
+    "tree": "d21484342a1431b018f41e753b328ad049983649",
+    "skills": "7ed21b8cf03b03853da8ae877151011dc82ad2ae",
+    "main_skills": "7ed21b8cf03b03853da8ae877151011dc82ad2ae",
+    "manual": "8479520d97744b3b30ace6418c70cbd4c4ed6946",
+    "main_manual": "676a5dfc4e4dd7cb35ffa626dd69508418cb16f1"
+  },
+  "herdr-app": {
+    "tag": "v0.1.21",
+    "tree": "4e6c8b3b3a146925aeae9069d4c06d328c2c44a1",
+    "skills": null,
+    "main_skills": null,
+    "manual": "48c6cad6a588acc41d7d753fdc12afb7bd678499",
+    "main_manual": "e4f654ef377d8f432ce56f11979f86615faa4746"
   }
 }
