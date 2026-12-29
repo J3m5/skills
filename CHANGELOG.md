@@ -2,6 +2,10 @@
 
 ## 2026-12-29
 
+### Auth 0.6.2
+
+Check whether the configured sudo helper uses a terminal or a graphical prompt.
+
 ### Auth 0.6.1 and Herdr 0.1.1
 
 Check Linux privilege restrictions in the reviewed execution context.

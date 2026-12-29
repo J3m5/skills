@@ -28,8 +28,8 @@ alone does not establish this route.
 
 For explicit password use on a headless server, prefer the operator's
 [private SSH terminal](references/desktop-actions.md#remote-sudo).
-Verify how the prompt reaches the operator. A configured `SUDO_ASKPASS`
-can read only a TTY. An agent terminal cannot take private input.
+Some `SUDO_ASKPASS` helpers read from `/dev/tty`. Check the configured helper
+before expecting a graphical prompt. An agent terminal cannot take private input.
 
 | Where approval is needed             | Channel                                                                     |
 | ------------------------------------ | --------------------------------------------------------------------------- |
