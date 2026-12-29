@@ -2,55 +2,28 @@
 
 ## Environment and discovery
 
-The CLI detects agent sessions for presentation. This does not activate
-a shell or install tools. A login shell can find shims while a GUI client
-cannot. Check the working directory in the actual worktree and compare
-`mise which` with the caller. Use `mise exec -- command` for a child that
-needs the project environment. Running a shell hook in one subprocess
-cannot update later independent subprocesses.
+Use the host's enabled skill catalog. The built-in `mise` guide covers
+commands and syntax. Use `tooling:mise` for migration choices and integration
+failures. The official Codex plugin points to that same built-in guide.
+It does not inject a project's environment into Codex shell commands.
 
-Check whether `mise --help` lists `status` before using it. Versions
-2026.12.11 and .12 support `mise status --json`. In .10 the same name can
-resolve to a task. Prefer the native summary before trust. It lists variable
-names and unloaded configs. Trusted templates can still execute commands.
-For a reviewed project, inspect the exit status, checks, errors and hints
-from `mise doctor project --json`. Verify the runner version before raising
-the minimum version.
+When discovery is incomplete and host policy allows it, run
+`mise --cd / skills ls --json` with a trusted binary. Match both name and
+provider to `mise`, check the version against `mise --version` and use the
+reported `SKILL.md` and adjacent `docs/index.md`. A global skill can shadow
+the built-in one. Respect disabled skills. If the guide is unavailable,
+use nested help outside the project. See the [official agent guide](https://mise.jdx.dev/agents/shells.html).
 
-`mise skills ls --json` exposes name, source, version and path. A listed
-skill may be absent from the agent's available catalog. Respect that host's
-discovery policy. An installed file or a link alone does not demonstrate
-that the host loaded it. For example, on 2026.12.18 the list included
-the builtin mise guide alongside two project path sources. Project
-`mise skills sync` did not link the builtin into the project.
-
-Check the catalog in a fresh session. Some hosts show only names and
-paths. Compare a natural request with an explicit invocation. Record
-which guide was read and which native capability the answer used. A
-successful explicit invocation only proves that the guide can be loaded.
+After the [trust checks](trust.md), compare `mise which` with the executable
+the actual caller resolves in the same directory. Prefer an existing
+`mise run` task or use `mise exec -- COMMAND` when shell activation is missing.
+A shell hook in one subprocess cannot update later independent subprocesses.
 
 ## Choose a source
 
-- Mise 2026.12.10 and 2026.12.12 expose a builtin `mise` skill, while
-  2026.12.1 lacks it. Inspect the active version's `skills --help`. For
-  instance, `skills remove` exists in 2026.12.12 and is absent in 2026.12.10.
-  The bundled docs follow the running binary. Check the link target if
-  another version has been used with the same data directory.
-- A tool can ship skills via Packslip. For example, hk provides
-  `hk-configure` and `hk-debug`. These track the installed tool. Compare
-  the version active in the project with any global link.
-- Experimental `[skills]` can declare GitHub directories or local `path:`
-  sources. `mise skills add` can replace a same-named entry and update
-  `mise.lock`. Preview with `--dry-run`. A full commit `ref` remains fixed.
-  A `version` selector follows releases. `mise skills upgrade` refreshes
-  declared sources, while tool-owned skills advance with their tools.
-- A local path links directly to the directory. Edits are visible through
-  the link. For GitHub imports, 2026.12.6 supports project patches without
-  editing installed copies. Recheck patches against a new upstream commit.
-
-For a release selector, preview `mise skills upgrade --bump --dry-run`.
-A normal upgrade refreshes `mise.lock` within the configured selector.
-A bump can also rewrite the declaring config.
+Use the bundled skills documentation for installation, selectors and upgrades.
+Tool-owned guides follow the selected tool. For declared skills, check the
+lock and any local patches. A path source reflects local edits immediately.
 
 ## Diagnose stale instructions
 

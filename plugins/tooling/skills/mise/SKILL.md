@@ -1,68 +1,46 @@
 ---
 name: mise
-description: Diagnose or design machine provisioning, development environments and project orchestration with mise. Find native alternatives to custom scripts and trace skipped tasks or tool resolution issues.
+description: Find and migrate existing scripts, installers, shell setup and CI to native mise features. Diagnose tool resolution, skipped tasks and differences between agents, shells and services. Use for provisioning and project orchestration decisions.
 metadata:
   required_tools:
     - mise
 ---
 
-# mise integration
+# Prefer native mise workflows
 
-Confirm the target host and checkout. Trace the caller through trust,
-active configuration, imports and existing tasks. Reuse working entry
-points. Keep one owner per resource until a replacement is verified.
+Use the installed `mise` skill and its bundled docs for syntax and supported
+features. If unavailable, use `mise --cd / <command> --help`. See
+[agent discovery](references/agent-integration.md) for missing or stale guides.
 
-Distinguish machine tools from the project toolchain. Keep application
-dependencies with the project's package manager and lockfile, and domain
-logic in project code.
+Use the same trusted mise executable throughout. Before project lookup, run
+`mise --cd / env --require-trust --paths` outside the checkout. If it fails,
+keep to static inspection. For every project invocation, including CI, set
+`__MISE_REQUIRE_EXPLICIT_TRUST=agent` and `MISE_AUTO_INSTALL=0`. Start with
+`mise status`. If trust is missing or unclear, stop and name the affected
+file. Only the user grants trust. Check for missing tools, including lazy
+ones, and confirm installation is authorized before use. Avoid dumping
+environment values. See [trust and side effects](references/trust.md).
 
-For version-sensitive choices, check the target's `mise --version` and
-matching manual. Use nested help or the relevant [schema](https://mise.jdx.dev/schema/mise.json)
-when needed. The online schema can be newer. Top-level help misses
-declarative features.
+## Migrate what the request touches
 
-Before adding a script, wrapper or provisioning role, explain the gap in
-native support. For consequential choices, try the native route and a
-contrasting case in isolation. If a probe is unavailable, state what
-remains unverified.
-
-For persistent changes, verify the result after a second run, including
-skipped steps, local edits and recovery.
+- Trace the actual caller, host, checkout, imports and existing tasks. Reuse
+  working entry points. Look for custom steps mise can replace even when the
+  project already uses mise.
+- For implementation, migrate the supported part in scope. Keep application
+  logic and package locks with their owners. Explain any remaining gap.
+  For reviews, identify the concrete replacement and what it would remove.
+- Test the original use case and a contrasting case. Check a second run,
+  local edits and recovery before retiring the old path.
 
 ## Find the native route
 
-- Prepare a workstation or fleet with [bootstrap](../mise-bootstrap/SKILL.md).
-  Check machine modules, remote inventory, Git clones and settings, SSH,
-  APT sources, packages, Docker Engine, services and Compose separately.
-- Trace checks across tools with [development environments](../dev-environment/SKILL.md).
-  See [hk](../hk/SKILL.md) for Git hooks and [Arbitre](../arbitre/SKILL.md)
-  for GitHub Actions checks and local CI.
-- Deploy files, render Tera or preserve local edits with
-  [dotfiles and managed blocks](references/dotfiles.md).
-- [Start a project or share checks](../mise-scaffolding/SKILL.md). Try a scaffold
-  task with Usage, config includes, remote task catalogs or task templates.
-- [Find a tool](references/toolchains.md) with search and the registry.
-  Compare backends, `[tools]`, package manager `[deps]` and
-  [native locks](references/lockfiles.md).
-- Preview project dependency updates with [mise deps upgrade](references/lockfiles.md#project-dependency-updates).
-  For a Nix development shell, check [flake selection](references/environments.md#flake-selection).
-- Resolve [configuration](references/configuration.md), profiles, saved
-  variables, [environment](references/environments.md) and
-  [trust](references/trust.md). Check `mise config ls`, `mise which` and
-  the executable actually reached by the shell, hook or agent.
-- Discover [tasks](references/tasks.md), tags and aliases. Expose parameters
-  with [Usage](references/usage.md). For committed files with local edits,
-  check [mise run --at](references/tasks.md#check-a-git-revision).
-- Distinguish skipped, restored and executed checks using
-  [task reports](references/task-results.md) and [cache inputs](references/caching.md).
-- Schedule recurring jobs with [systemd timers](references/systemd.md).
-  For live processes inspect [daemons](references/daemons.md) and
+- [Machine setup](../mise-bootstrap/SKILL.md), [managed files](references/dotfiles.md),
+  [project starters and shared checks](../mise-scaffolding/SKILL.md).
+- [Tools](references/toolchains.md), [locks and dependency previews](references/lockfiles.md),
+  [configuration scope](references/configuration.md), [shells and environments](references/environments.md).
+- [Tasks and committed revisions](references/tasks.md), [Usage](references/usage.md),
+  [task reports](references/task-results.md), [cache inputs](references/caching.md).
+- [User timers](references/systemd.md), [daemons](references/daemons.md),
   [Pitchfork](references/pitchfork.md).
-- Diagnose setup with [status, doctor and skills](references/agent-integration.md).
-  Verify which guide the agent actually sees and which version supplied it.
-
-Inspect inputs before execution. Even a plan can render executable templates,
-a remote preview can upload files and a package command can install tools.
-Even `pnpm exec` can install missing dependencies offline. Use static
-evidence for read-only audits. For authorized probes, check the resolved
-runtime directly.
+- [Development workflows](../dev-environment/SKILL.md), [Git hooks](../hk/SKILL.md),
+  [local CI](../arbitre/SKILL.md).

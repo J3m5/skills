@@ -1,0 +1,7 @@
+interface:
+  display_name: "Herdr Desktop"
+  short_description: "Arrange spaces, tabs and panes in the running Herdr window"
+  default_prompt: "Use $herdr:herdr-desktop to show the existing build in a new tab without moving the other panes."
+
+policy:
+  allow_implicit_invocation: true

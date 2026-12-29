@@ -71,7 +71,7 @@ a separate, reviewed `mise.origins.toml` in the workspace.
 
 ```toml
 [bootstrap.repos]
-"~/develop/references/repos/example/widget.git" = { url = "https://example.org/example/widget.git", bare = true, config = "remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*" }
+"repos/example/widget.git" = { url = "https://example.org/example/widget.git", bare = true, config = "remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*" }
 ```
 
 Inspect the effective scope, including global and parent configs. If other
