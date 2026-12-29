@@ -2,6 +2,25 @@
 
 ## 2026-12-29
 
+### Auth 0.6.2
+
+Check whether the configured sudo helper uses a terminal or a graphical prompt.
+
+### Auth 0.6.1 and Herdr 0.1.1
+
+Check Linux privilege restrictions in the reviewed execution context.
+Distinguish agent jobs, private operator input and safe observation in Herdr.
+
+### Auth 0.6.0
+
+Prefer per-command Android approval for sudo on configured hosts. Preserve
+argument boundaries and the normal host review. Stop on denial or ambiguity.
+
+### Auth 0.5.3
+
+Distinguish offline approval labs from the deployment controller. Check
+the pinned verifier before requesting live confirmation.
+
 ### Docs 0.3.1
 
 Resolve the example bare repository relative to the reference workspace so
@@ -19,6 +38,23 @@ Add separate guides for persistent terminals and Desktop layouts. Monitor
 both upstream tag streams and the manuals shipped with their binaries.
 
 ## 2026-12-28
+
+### Auth 0.5.2
+
+Distinguish reusable phone registrations from temporary guest enrollments.
+Check persistence across restarts and keep guest decisions scoped to the guest.
+
+### Auth 0.5.1
+
+Guide isolated approval tests with a separate verifier account, a temporary
+phone enrollment and individual command results. Test refusals separately.
+
+### Auth 0.5.0
+
+Confirm a supported diagnostic on Android before opening the operator's
+private SSH terminal. Match the command and comparison code on both
+devices and verify the separate sudo result. Keep guest tests separate
+from host authentication.
 
 ### Auth 0.1.2
 

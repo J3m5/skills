@@ -43,7 +43,7 @@
     {
       "name": "auth",
       "source": "./plugins/auth",
-      "version": "0.1.2",
+      "version": "0.6.2",
       "description": "Coordinate interactive authorization for local and remote operations.",
       "strict": false
     },
@@ -57,7 +57,7 @@
     {
       "name": "herdr",
       "source": "./plugins/herdr",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Run persistent Herdr Core terminals, observe remote tasks and arrange Herdr Desktop windows.",
       "strict": false
     },

@@ -1,5 +1,6 @@
 # Approve server sudo on the operator's Linux desktop
 
+Prefer [direct desktop SSH](desktop-actions.md#remote-sudo) where available.
 Use this route when the operator authorized the exact administrative action
 and expects the prompt on a trusted PC. Both machines and accounts must be
 trusted to handle the response. The agent runs the operation on the server.

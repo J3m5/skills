@@ -11,7 +11,12 @@ execution context.
 awk '$1 == "NoNewPrivs:" { print $2 }' /proc/self/status
 ```
 
-- **1** means a child inherits the restriction. Executing a setuid program
+A 1 inside the sandbox describes that process. If host execution is allowed,
+use the normal review flow for the exact operation. Check again in the
+reviewed context before invoking sudo. A reviewed diagnostic only covers
+that diagnostic. A refused review ends the attempt.
+
+- **1 after review** means a child inherits the restriction. Executing a setuid program
   cannot grant new privileges. This also applies to direct pkexec. Stop
   attempts to elevate from that context. Changing sudo variants, granting
   command approval or selecting an askpass helper cannot clear the flag.
@@ -22,11 +27,31 @@ awk '$1 == "NoNewPrivs:" { print $2 }' /proc/self/status
   platform evidence. A sudo diagnostic about the no new privileges flag
   takes precedence over a check performed in another context.
 
+To diagnose a persistent 1, compare Name, PPid, NoNewPrivs and Seccomp in
+the launcher and its parents under /proc. Avoid command lines and environment
+dumps. An app server can inherit the flag from a desktop process even with
+Seccomp at 0. A sibling daemon or login shell says little about this path.
+
+## Terminals and Herdr
+
+An authorized job can run in Herdr when the target, command and normal
+review are preserved and elevation is permitted there. Prefer the direct
+reviewed invocation for one-shot sudo. Never switch to a terminal, SSH or
+a daemon to evade a restriction. Android and askpass cannot clear it.
+
 If the host denied the action or the operator cancelled, stop. Otherwise,
 when the operator must perform a separately authorized step, identify
 the target, exact action and expected effect. Offer one reviewed command
 for the operator to start in their own trusted terminal where elevation is
-permitted. A terminal opened by the agent can inherit the same restriction.
+permitted. This can be their private Herdr terminal if they control it
+and it is safe for secrets. Never prefill, attach to or read that private
+terminal, even after authentication. Verify the effect independently.
+
+## Password prompts
+
+Inspect the configured helper without executing it. A helper reading
+`/dev/tty` requires an operator-controlled terminal. A variable pointing
+to it does not establish a graphical prompt.
 
 For graphical authentication, let `sudo -A` invoke the trusted helper.
 Check that the operator's session can display it. If that session lacks
@@ -45,9 +70,11 @@ and [process status fields](https://man7.org/linux/man-pages/man5/proc_pid_statu
 
 ## Match the prompt to the operation
 
-When sudo can elevate locally on a headless host, check for an authorized
-[SSH route to the operator's desktop](desktop-relay.md) before concluding
-that no private channel exists.
+For configured sudo targets, prefer [Android sudo](android-sudo.md).
+Otherwise, check [native desktop actions](desktop-actions.md) first. On an eligible
+headless target, check both the operator's existing SSH client and the
+[return route](desktop-relay.md) before concluding that no private channel
+exists. Never switch channels after cancellation or denial.
 
 A sandbox grant can permit access to a path while Linux still requires
 another identity. An application login can succeed while the OS still
