@@ -55,6 +55,13 @@
       "strict": false
     },
     {
+      "name": "herdr",
+      "source": "./plugins/herdr",
+      "version": "0.1.0",
+      "description": "Run persistent Herdr Core terminals, observe remote tasks and arrange Herdr Desktop windows.",
+      "strict": false
+    },
+    {
       "name": "browser",
       "source": "./plugins/browser",
       "version": "0.2.2",

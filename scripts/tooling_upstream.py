@@ -12,18 +12,29 @@ from urllib.request import urlopen
 
 from tooling_coverage import COVERAGE_GROUPS, OFFICIAL, candidates, coverage
 
-TOOLS = ("mise", "hk", "usage", "pitchfork", "arbitre")
+HERDR = {
+    "herdr-core": "crates/herdr-core/src/SKILL.md",
+    "herdr-app": "src/SKILL.md",
+}
+TOOLS = ("mise", "hk", "usage", "pitchfork", "arbitre", *HERDR)
+VERSION = re.compile(r"v[0-9]+(?:\.[0-9]+){2}")
 BASE = Path(__file__).with_name("tooling-reviewed.json")
 
 
 def version(tag):
-    if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+){2}", tag):
+    if not VERSION.fullmatch(tag):
         raise ValueError("Unexpected version")
     return tag
 
 
+def repository(tool):
+    return f"herdrdev/{tool}" if tool in HERDR else f"jdx/{tool}"
+
+
 def fetch(path):
-    with urlopen("https://api.github.com/repos/jdx/" + path, timeout=15) as response:
+    tool, endpoint = path.split("/", 1)
+    url = f"https://api.github.com/repos/{repository(tool)}/{endpoint}"
+    with urlopen(url, timeout=15) as response:
         return json.load(response)
 
 
@@ -57,8 +68,30 @@ def plugin_inventory(entries):
     return plugins
 
 
+def latest_tag(tool):
+    if tool in HERDR:
+        # Herdr publishes Git tags without corresponding GitHub Releases.
+        refs = fetch(f"{tool}/git/matching-refs/tags/v")
+        tags = []
+        for row in refs:
+            ref = row["ref"]
+            if not isinstance(ref, str) or not ref.startswith("refs/tags/v"):
+                raise ValueError("Unexpected tag reference")
+            tag = ref.removeprefix("refs/tags/")
+            if VERSION.fullmatch(tag):
+                tags.append(tag)
+        return max(
+            tags,
+            key=lambda tag: tuple(map(int, tag[1:].split("."))),
+        )
+    release = fetch(f"{tool}/releases/latest")
+    if release["draft"] or release["prerelease"]:
+        raise ValueError("Expected stable release")
+    return release["tag_name"]
+
+
 def tree(tool, ref):
-    query = "?recursive=1" if tool == "mise" else ""
+    query = "?recursive=1" if tool == "mise" or tool in HERDR else ""
     data = fetch(f"{tool}/git/trees/{quote(ref, safe='')}{query}")
     if data["truncated"] is not False or not isinstance(data["tree"], list):
         raise ValueError("Incomplete tree")
@@ -66,6 +99,10 @@ def tree(tool, ref):
     for entry in data["tree"]:
         if not isinstance(entry["path"], str) or not entry["path"]:
             raise ValueError("Invalid tree path")
+        if entry["path"] == HERDR.get(tool):
+            if entry["type"] != "blob" or entry["mode"] not in ("100644", "100755"):
+                raise ValueError("Unexpected manual type")
+            entries["manual"] = digest(entry["sha"])
         if entry["path"] in ("skills", "docs"):
             if entry["type"] != "tree":
                 raise ValueError("Unexpected upstream layout")
@@ -78,14 +115,9 @@ def tree(tool, ref):
 
 
 def snapshot(tool, tag=None):
-    if tag is None:
-        release = fetch(f"{tool}/releases/latest")
-        if release["draft"] or release["prerelease"]:
-            raise ValueError("Expected stable release")
-        tag = release["tag_name"]
-    version(tag)
+    tag = version(latest_tag(tool) if tag is None else tag)
     root, stable = tree(tool, tag)
-    _, main = tree(tool, "main")
+    _, main = tree(tool, "master" if tool in HERDR else "main")
     result = {
         "tag": tag,
         "tree": root,
@@ -96,6 +128,9 @@ def snapshot(tool, tag=None):
         result["docs"] = stable["docs"]
         result["plugins"] = stable["plugins"]
         result["main_plugins"] = main["plugins"]
+    if tool in HERDR:
+        result["manual"] = stable.get("manual")
+        result["main_manual"] = main.get("manual")
     return result
 
 
@@ -105,7 +140,7 @@ def changes(old, new):
         events.append("release")
     elif old["tree"] != new["tree"]:
         events.append("same-tag-tree-changed")
-    for key in ("skills", "main_skills", "docs"):
+    for key in ("skills", "main_skills", "docs", "manual", "main_manual"):
         if old.get(key) != new.get(key):
             action = (
                 "added"
@@ -145,20 +180,28 @@ def compare(baseline):
                     for sha in old[field].values():
                         digest(sha)
             events = changes(old, new)
-            url = f"https://github.com/jdx/{tool}"
+            url = f"https://github.com/{repository(tool)}"
+            branch = "master" if tool in HERDR else "main"
+            review_path = "/skills" if tool not in HERDR and tool != "mise" else ""
             results[tool] = {
                 "reviewed": old,
                 "observed": new,
                 "events": events,
-                "release": f"{url}/releases/tag/{new['tag']}",
+                "release": f"{url}/tree/{new['tag']}"
+                if tool in HERDR
+                else f"{url}/releases/tag/{new['tag']}",
                 "compare": f"{url}/compare/{old['tag']}...{new['tag']}",
-                "main": f"{url}/tree/main"
-                if tool == "mise"
-                else f"{url}/tree/main/skills",
+                "main": f"{url}/tree/{branch}{review_path}",
             }
             if events and code == 0:
                 code = 3
-        except (HTTPException, OSError, ValueError, KeyError, TypeError) as error:
+        except (
+            HTTPException,
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+        ) as error:
             results[tool] = {
                 "error": type(error).__name__,
                 "status": getattr(error, "code", None),

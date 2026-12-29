@@ -40,7 +40,7 @@ class ValidationTests(unittest.TestCase):
         validate(self.root, sync=True)
         catalog = json.loads(path.read_text())
         self.assertEqual(catalog["name"], "j3m5-skills")
-        self.assertEqual(len(catalog["plugins"]), 12)
+        self.assertEqual(len(catalog["plugins"]), 13)
         for entry in catalog["plugins"]:
             source = self.root / "plugins" / entry["name"]
             manifest = json.loads((source / "plugin.json").read_text())
