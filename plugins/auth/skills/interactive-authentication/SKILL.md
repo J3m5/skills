@@ -4,7 +4,8 @@ description: >-
   Choose the trusted approval channel for sudo, system installs, protected
   files and remote administration. Prefer Android approval for sudo on
   configured Linux hosts. Check NoNewPrivs and Codex review before prompting.
-  Coordinate SSH, desktop Polkit, askpass and Bitwarden. Verify the result.
+  Coordinate Herdr handoffs, SSH, desktop Polkit, askpass and Bitwarden.
+  Verify the result.
 ---
 
 # Interactive authentication
@@ -14,7 +15,12 @@ runs, which identity performs the action and where the operator can respond.
 Use existing authorized access when sufficient. Otherwise initiate the
 appropriate trusted prompt for the requested step.
 
-For Linux sudo, check the target account's
+For Linux sudo, [check NoNewPrivs](references/local-authentication.md#check-linux-elevation-before-prompting)
+in the target execution context after any required Codex review. If it
+remains set, stop before prompting. For Herdr, distinguish an authorized
+job from [operator input](references/local-authentication.md#terminals-and-herdr).
+
+When elevation is possible, check the target account's
 [Android sudo configuration](references/android-sudo.md) first. Where
 configured, prefer it over a desktop or password prompt unless the operator
 explicitly chose another channel. A lab enrollment or a phone notification
@@ -32,10 +38,6 @@ can read only a TTY. An agent terminal cannot take private input.
 | Vault on the operator's desktop      | [Bitwarden Desktop and CLI](references/bitwarden.md)                        |
 | Phone then operator SSH terminal     | [Android confirmation and native sudo](references/operator-confirmation.md) |
 | Disposable guest with phone approval | [Mobile approval exercises](references/mobile-approval.md)                  |
-
-Before requesting Linux sudo, check [NoNewPrivs on the target](references/local-authentication.md#check-linux-elevation-before-prompting).
-A blocked privilege transition occurs before password entry. Respect host
-denials and never route around a restriction through another process.
 
 For other operations, prefer a [native desktop action](references/desktop-actions.md) when it
 covers the request. For a server, check existing project tasks that open

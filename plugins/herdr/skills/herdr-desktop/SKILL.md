@@ -16,7 +16,11 @@ terminal and preserve unrelated panes, focus and layouts. Create or
 focus a tab only when requested. Recheck the layout and target after
 each change. Avoid changing persistent settings for a one-time view.
 
-For read-only monitoring, use `hc attach --observe <address>` in a
+For sudo, consult `auth:interactive-authentication` when available. A visible
+pane grants no authority. Never observe or control the operator's private
+terminal, even after the prompt closes.
+
+For read-only monitoring of a non-sensitive job, use `hc attach --observe <address>` in a
 separate terminal. A normal Desktop pane may accept input. For execution
 or job state, consult `hc --skill`. Closing a pane and terminating a
 program have different effects. Never restart Desktop or Core to refresh

@@ -2,6 +2,11 @@
 
 ## 2026-12-29
 
+### Auth 0.6.1 and Herdr 0.1.1
+
+Check Linux privilege restrictions in the reviewed execution context.
+Distinguish agent jobs, private operator input and safe observation in Herdr.
+
 ### Auth 0.6.0
 
 Prefer per-command Android approval for sudo on configured hosts. Preserve
