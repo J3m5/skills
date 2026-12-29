@@ -29,7 +29,7 @@
     {
       "name": "docs",
       "source": "./plugins/docs",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "description": "Verify technical claims and versions, maintain documentation mirrors and organize project guidance.",
       "strict": false
     },
@@ -50,7 +50,7 @@
     {
       "name": "tooling",
       "source": "./plugins/tooling",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "description": "Prepare workstations, scaffold projects and verify development environments with mise, hk hooks and local GitHub Actions via Arbitre.",
       "strict": false
     },

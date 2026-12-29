@@ -2,6 +2,17 @@
 
 ## 2026-12-29
 
+### Docs 0.3.1
+
+Resolve the example bare repository relative to the reference workspace so
+the same configuration works in any checkout location.
+
+### Tooling 0.5.2
+
+Use the installed mise guide for syntax. Look for custom steps that native
+mise features can replace, check project trust and lazy installs, and verify
+the original workflow before removing an old entry point.
+
 ### Herdr 0.1.0
 
 Add separate guides for persistent terminals and Desktop layouts. Monitor

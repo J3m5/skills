@@ -1,4 +1,4 @@
 interface:
   display_name: "mise"
-  short_description: "Find native machine, project and task capabilities"
-  default_prompt: "Use $tooling:mise to check native options and verify the smallest safe change before writing a script."
+  short_description: "Migrate existing workflows to native mise features"
+  default_prompt: "Use $tooling:mise to find native replacements for custom steps and verify the migration within scope."
