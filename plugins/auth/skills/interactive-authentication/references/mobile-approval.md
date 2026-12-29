@@ -4,6 +4,19 @@ Use only for an explicitly requested test in a disposable guest. Real host
 administration needs its own authorized channel. Check the caller and the
 guest separately. Never change sandbox settings to obtain elevation.
 
+## Identify the checkout
+
+Use `mise tasks` to distinguish the standalone verification project from
+the deployment controller. In the standalone project, run `mise run check`
+then use `lab:session` for simulated decisions or `lab:isolated` for an
+unpaired refusal. These tasks cannot request live approval.
+
+On the controller, review the pinned revision and use its documented
+`auth:setup` and `auth:test` tasks when preparing the integration.
+Keep the managed clone separate from development. Stop on local edits or
+a version mismatch. Never switch to a floating branch to get past a
+failed check. A source update does not upgrade a running verifier.
+
 ## Choose a scenario
 
 Inspect the project's tasks and guest policy first. Where these tasks exist,
@@ -26,14 +39,14 @@ run the matching offline case before contacting the operator.
   test, send one request with recognizable output. Each accepted request
   can execute independently. Remove only the test enrollment afterward.
   The host and the container administrator remain trusted.
-- For independent requests, use `mise run auth:session 24.04`. Submit one
+- For independent requests, use `mise run auth:session`. Submit one
   JSON line on stdin. Each entry contains an argument array and an offline
   decision, for example
   `[{"argv":["/usr/bin/whoami"],"simulate":"accept"}]`.
   Keep arguments separate, including empty strings. Use only harmless,
   synthetic diagnostics within the guest policy. Arguments are displayed
   and can be logged. Never include secrets.
-- For the phone exercise, use `mise run auth:session:mobile 24.04` with
+- For the phone exercise, use `mise run auth:session:mobile` with
   only the `argv` field per entry. One batch can contain several outstanding
   requests. Never supply a decision or replay a denied operation. A busy
   controller cannot accept a second batch.

@@ -1,5 +1,12 @@
 # Marketplace release notes
 
+## 2026-12-29
+
+### Auth 0.5.3
+
+Distinguish offline approval labs from the deployment controller. Check
+the pinned verifier before requesting live confirmation.
+
 ## 2026-12-28
 
 ### Auth 0.5.2
