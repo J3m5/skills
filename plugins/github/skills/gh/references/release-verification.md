@@ -1,4 +1,9 @@
-# Is a PR included in a release?
+# Verify a release
+
+For provenance, use `gh release verify TAG` to check the release attestation
+or `gh release verify-asset TAG FILE` to check a local file against it.
+
+## Is a PR included in the release?
 
 Identify the release by its tag, which can differ from its display name.
 Check that the PR was merged before interpreting its merge SHA. An open

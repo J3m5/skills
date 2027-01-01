@@ -1,5 +1,14 @@
 # Marketplace release notes
 
+## 2027-01-01
+
+### GitHub 0.2.0
+
+Describe when to use gh directly for repository creation, administration,
+Actions and other operations with limited Codex connector support.
+Wait for PR events and verify the current state after connecting.
+Cover review attachments, issue artifacts and expiring credentials.
+
 ## 2026-12-29
 
 ### Auth 0.6.2

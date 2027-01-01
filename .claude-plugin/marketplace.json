@@ -15,8 +15,8 @@
     {
       "name": "github",
       "source": "./plugins/github",
-      "version": "0.1.0",
-      "description": "Work with GitHub repositories, issues, pull requests and Actions through gh.",
+      "version": "0.2.0",
+      "description": "Use gh for GitHub repositories, issues, pull requests, event streams, Actions and releases.",
       "strict": false
     },
     {
